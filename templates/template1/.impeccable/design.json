@@ -1,0 +1,809 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09",
+  "title": "Design System: Space Agents",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Space Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.091 282)",
+          "oklch(25% 0.118 282)",
+          "oklch(35% 0.145 282)",
+          "oklch(47% 0.178 282)",
+          "oklch(59% 0.189 282)",
+          "oklch(71% 0.156 282)",
+          "oklch(83% 0.124 282)",
+          "oklch(95% 0.091 282)"
+        ]
+      },
+      "primary-content": {
+        "role": "primary",
+        "displayName": "Indigo Paper",
+        "tonalRamp": [
+          "oklch(15% 0.002 282)",
+          "oklch(25% 0.003 282)",
+          "oklch(35% 0.004 282)",
+          "oklch(47% 0.004 282)",
+          "oklch(59% 0.005 282)",
+          "oklch(71% 0.004 282)",
+          "oklch(83% 0.003 282)",
+          "oklch(95% 0.002 282)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.007 275)",
+          "oklch(25% 0.009 275)",
+          "oklch(35% 0.011 275)",
+          "oklch(47% 0.013 275)",
+          "oklch(59% 0.014 275)",
+          "oklch(71% 0.012 275)",
+          "oklch(83% 0.009 275)",
+          "oklch(95% 0.007 275)"
+        ]
+      },
+      "ink-content": {
+        "role": "neutral",
+        "displayName": "Ink Paper",
+        "tonalRamp": [
+          "oklch(15% 0.001 275)",
+          "oklch(25% 0.002 275)",
+          "oklch(35% 0.002 275)",
+          "oklch(47% 0.003 275)",
+          "oklch(59% 0.003 275)",
+          "oklch(71% 0.002 275)",
+          "oklch(83% 0.002 275)",
+          "oklch(95% 0.001 275)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "oklch(15% 0.001 275)",
+          "oklch(25% 0.001 275)",
+          "oklch(35% 0.001 275)",
+          "oklch(47% 0.002 275)",
+          "oklch(59% 0.002 275)",
+          "oklch(71% 0.002 275)",
+          "oklch(83% 0.001 275)",
+          "oklch(95% 0.001 275)"
+        ]
+      },
+      "paper-deep": {
+        "role": "neutral",
+        "displayName": "Paper Deep",
+        "tonalRamp": [
+          "oklch(15% 0.002 275)",
+          "oklch(25% 0.002 275)",
+          "oklch(35% 0.003 275)",
+          "oklch(47% 0.004 275)",
+          "oklch(59% 0.004 275)",
+          "oklch(71% 0.003 275)",
+          "oklch(83% 0.002 275)",
+          "oklch(95% 0.002 275)"
+        ]
+      },
+      "paper-edge": {
+        "role": "neutral",
+        "displayName": "Paper Edge",
+        "tonalRamp": [
+          "oklch(15% 0.003 275)",
+          "oklch(25% 0.004 275)",
+          "oklch(35% 0.005 275)",
+          "oklch(47% 0.006 275)",
+          "oklch(59% 0.007 275)",
+          "oklch(71% 0.005 275)",
+          "oklch(83% 0.004 275)",
+          "oklch(95% 0.003 275)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "tonalRamp": [
+          "oklch(15% 0.008 275)",
+          "oklch(25% 0.011 275)",
+          "oklch(35% 0.013 275)",
+          "oklch(47% 0.016 275)",
+          "oklch(59% 0.017 275)",
+          "oklch(71% 0.014 275)",
+          "oklch(83% 0.011 275)",
+          "oklch(95% 0.008 275)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.007 275)",
+          "oklch(25% 0.009 275)",
+          "oklch(35% 0.01 275)",
+          "oklch(47% 0.013 275)",
+          "oklch(59% 0.014 275)",
+          "oklch(71% 0.011 275)",
+          "oklch(83% 0.009 275)",
+          "oklch(95% 0.007 275)"
+        ],
+        "canonical": "oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h)"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "oklch(15% 0.008 275)",
+          "oklch(25% 0.011 275)",
+          "oklch(35% 0.013 275)",
+          "oklch(47% 0.016 275)",
+          "oklch(59% 0.017 275)",
+          "oklch(71% 0.014 275)",
+          "oklch(83% 0.011 275)",
+          "oklch(95% 0.008 275)"
+        ],
+        "canonical": "color-mix(in oklch, var(--color-base-content) 9%, transparent)"
+      },
+      "hover-wash": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "tonalRamp": [
+          "oklch(15% 0.008 275)",
+          "oklch(25% 0.011 275)",
+          "oklch(35% 0.013 275)",
+          "oklch(47% 0.016 275)",
+          "oklch(59% 0.017 275)",
+          "oklch(71% 0.014 275)",
+          "oklch(83% 0.011 275)",
+          "oklch(95% 0.008 275)"
+        ],
+        "canonical": "color-mix(in oklch, var(--color-base-content) 5%, transparent)"
+      },
+      "selected-wash": {
+        "role": "neutral",
+        "displayName": "Selected Wash",
+        "tonalRamp": [
+          "oklch(15% 0.008 275)",
+          "oklch(25% 0.011 275)",
+          "oklch(35% 0.013 275)",
+          "oklch(47% 0.016 275)",
+          "oklch(59% 0.017 275)",
+          "oklch(71% 0.014 275)",
+          "oklch(83% 0.011 275)",
+          "oklch(95% 0.008 275)"
+        ],
+        "canonical": "color-mix(in oklch, var(--color-base-content) 8%, transparent)"
+      },
+      "agent-bubble": {
+        "role": "neutral",
+        "displayName": "Agent Bubble",
+        "tonalRamp": [
+          "oklch(15% 0.001 275)",
+          "oklch(25% 0.002 275)",
+          "oklch(35% 0.002 275)",
+          "oklch(47% 0.003 275)",
+          "oklch(59% 0.003 275)",
+          "oklch(71% 0.002 275)",
+          "oklch(83% 0.002 275)",
+          "oklch(95% 0.001 275)"
+        ],
+        "canonical": "color-mix(in oklch, var(--color-base-content) 5.5%, var(--color-base-100))"
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "tonalRamp": [
+          "oklch(15% 0.064 155)",
+          "oklch(25% 0.083 155)",
+          "oklch(35% 0.102 155)",
+          "oklch(47% 0.125 155)",
+          "oklch(59% 0.132 155)",
+          "oklch(71% 0.109 155)",
+          "oklch(83% 0.087 155)",
+          "oklch(95% 0.064 155)"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "oklch(15% 0.068 75)",
+          "oklch(25% 0.089 75)",
+          "oklch(35% 0.109 75)",
+          "oklch(47% 0.134 75)",
+          "oklch(59% 0.142 75)",
+          "oklch(71% 0.117 75)",
+          "oklch(83% 0.093 75)",
+          "oklch(95% 0.068 75)"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.091 25)",
+          "oklch(25% 0.118 25)",
+          "oklch(35% 0.145 25)",
+          "oklch(47% 0.178 25)",
+          "oklch(59% 0.189 25)",
+          "oklch(71% 0.156 25)",
+          "oklch(83% 0.124 25)",
+          "oklch(95% 0.091 25)"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Dark Paper",
+        "tonalRamp": [
+          "oklch(15% 0.008 285)",
+          "oklch(25% 0.011 285)",
+          "oklch(35% 0.013 285)",
+          "oklch(47% 0.016 285)",
+          "oklch(59% 0.017 285)",
+          "oklch(71% 0.014 285)",
+          "oklch(83% 0.011 285)",
+          "oklch(95% 0.008 285)"
+        ]
+      },
+      "dark-paper-deep": {
+        "role": "neutral",
+        "displayName": "Dark Paper Deep",
+        "tonalRamp": [
+          "oklch(15% 0.008 285)",
+          "oklch(25% 0.01 285)",
+          "oklch(35% 0.012 285)",
+          "oklch(47% 0.015 285)",
+          "oklch(59% 0.016 285)",
+          "oklch(71% 0.013 285)",
+          "oklch(83% 0.011 285)",
+          "oklch(95% 0.008 285)"
+        ]
+      },
+      "dark-paper-edge": {
+        "role": "neutral",
+        "displayName": "Dark Paper Edge",
+        "tonalRamp": [
+          "oklch(15% 0.009 285)",
+          "oklch(25% 0.012 285)",
+          "oklch(35% 0.014 285)",
+          "oklch(47% 0.018 285)",
+          "oklch(59% 0.019 285)",
+          "oklch(71% 0.016 285)",
+          "oklch(83% 0.012 285)",
+          "oklch(95% 0.009 285)"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Dark Text",
+        "tonalRamp": [
+          "oklch(15% 0.003 275)",
+          "oklch(25% 0.004 275)",
+          "oklch(35% 0.004 275)",
+          "oklch(47% 0.005 275)",
+          "oklch(59% 0.006 275)",
+          "oklch(71% 0.005 275)",
+          "oklch(83% 0.004 275)",
+          "oklch(95% 0.003 275)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "tonalRamp": [
+          "oklch(15% 0.003 275)",
+          "oklch(25% 0.004 275)",
+          "oklch(35% 0.004 275)",
+          "oklch(47% 0.005 275)",
+          "oklch(59% 0.006 275)",
+          "oklch(71% 0.005 275)",
+          "oklch(83% 0.004 275)",
+          "oklch(95% 0.003 275)"
+        ],
+        "canonical": "oklch(from var(--color-base-content) calc(l - 0.24) c h)"
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Space Indigo (dark)",
+        "tonalRamp": [
+          "oklch(15% 0.068 282)",
+          "oklch(25% 0.089 282)",
+          "oklch(35% 0.109 282)",
+          "oklch(47% 0.134 282)",
+          "oklch(59% 0.142 282)",
+          "oklch(71% 0.117 282)",
+          "oklch(83% 0.093 282)",
+          "oklch(95% 0.068 282)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "tonalRamp": [
+          "oklch(15% 0.003 275)",
+          "oklch(25% 0.004 275)",
+          "oklch(35% 0.004 275)",
+          "oklch(47% 0.005 275)",
+          "oklch(59% 0.006 275)",
+          "oklch(71% 0.005 275)",
+          "oklch(83% 0.004 275)",
+          "oklch(95% 0.003 275)"
+        ]
+      },
+      "dark-ink-content": {
+        "role": "neutral",
+        "displayName": "Dark Ink Paper",
+        "tonalRamp": [
+          "oklch(15% 0.005 275)",
+          "oklch(25% 0.007 275)",
+          "oklch(35% 0.009 275)",
+          "oklch(47% 0.011 275)",
+          "oklch(59% 0.011 275)",
+          "oklch(71% 0.009 275)",
+          "oklch(83% 0.007 275)",
+          "oklch(95% 0.005 275)"
+        ]
+      },
+      "pane-top": {
+        "role": "neutral",
+        "displayName": "Pane Violet",
+        "tonalRamp": [
+          "oklch(15% 0.039 290)",
+          "oklch(25% 0.05 290)",
+          "oklch(35% 0.062 290)",
+          "oklch(47% 0.076 290)",
+          "oklch(59% 0.08 290)",
+          "oklch(71% 0.066 290)",
+          "oklch(83% 0.053 290)",
+          "oklch(95% 0.039 290)"
+        ]
+      },
+      "pane-bottom": {
+        "role": "neutral",
+        "displayName": "Pane Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.03 274)",
+          "oklch(25% 0.038 274)",
+          "oklch(35% 0.047 274)",
+          "oklch(47% 0.058 274)",
+          "oklch(59% 0.061 274)",
+          "oklch(71% 0.051 274)",
+          "oklch(83% 0.04 274)",
+          "oklch(95% 0.03 274)"
+        ]
+      },
+      "pane-paper": {
+        "role": "neutral",
+        "displayName": "Pane Paper",
+        "tonalRamp": [
+          "oklch(15% 0.039 288)",
+          "oklch(25% 0.05 288)",
+          "oklch(35% 0.062 288)",
+          "oklch(47% 0.076 288)",
+          "oklch(59% 0.08 288)",
+          "oklch(71% 0.066 288)",
+          "oklch(83% 0.053 288)",
+          "oklch(95% 0.039 288)"
+        ]
+      },
+      "pane-deep": {
+        "role": "neutral",
+        "displayName": "Pane Deep",
+        "tonalRamp": [
+          "oklch(15% 0.034 286)",
+          "oklch(25% 0.044 286)",
+          "oklch(35% 0.054 286)",
+          "oklch(47% 0.067 286)",
+          "oklch(59% 0.071 286)",
+          "oklch(71% 0.058 286)",
+          "oklch(83% 0.046 286)",
+          "oklch(95% 0.034 286)"
+        ]
+      },
+      "pane-text": {
+        "role": "neutral",
+        "displayName": "Pane Text",
+        "tonalRamp": [
+          "oklch(15% 0.006 288)",
+          "oklch(25% 0.008 288)",
+          "oklch(35% 0.01 288)",
+          "oklch(47% 0.012 288)",
+          "oklch(59% 0.013 288)",
+          "oklch(71% 0.011 288)",
+          "oklch(83% 0.009 288)",
+          "oklch(95% 0.006 288)"
+        ]
+      },
+      "pane-muted": {
+        "role": "neutral",
+        "displayName": "Pane Muted",
+        "tonalRamp": [
+          "oklch(15% 0.006 288)",
+          "oklch(25% 0.008 288)",
+          "oklch(35% 0.01 288)",
+          "oklch(47% 0.012 288)",
+          "oklch(59% 0.013 288)",
+          "oklch(71% 0.011 288)",
+          "oklch(83% 0.009 288)",
+          "oklch(95% 0.006 288)"
+        ],
+        "canonical": "oklch(from var(--color-base-content) calc(l - 0.24) c h)"
+      },
+      "pane-primary": {
+        "role": "primary",
+        "displayName": "Space Violet (pane)",
+        "tonalRamp": [
+          "oklch(15% 0.068 290)",
+          "oklch(25% 0.088 290)",
+          "oklch(35% 0.109 290)",
+          "oklch(47% 0.134 290)",
+          "oklch(59% 0.142 290)",
+          "oklch(71% 0.117 290)",
+          "oklch(83% 0.093 290)",
+          "oklch(95% 0.068 290)"
+        ]
+      },
+      "pane-primary-content": {
+        "role": "primary",
+        "displayName": "Pane Violet Ink",
+        "tonalRamp": [
+          "oklch(15% 0.027 290)",
+          "oklch(25% 0.035 290)",
+          "oklch(35% 0.043 290)",
+          "oklch(47% 0.053 290)",
+          "oklch(59% 0.057 290)",
+          "oklch(71% 0.047 290)",
+          "oklch(83% 0.037 290)",
+          "oklch(95% 0.027 290)"
+        ]
+      },
+      "pane-ink": {
+        "role": "neutral",
+        "displayName": "Pane Ink",
+        "tonalRamp": [
+          "oklch(15% 0.005 288)",
+          "oklch(25% 0.007 288)",
+          "oklch(35% 0.009 288)",
+          "oklch(47% 0.011 288)",
+          "oklch(59% 0.011 288)",
+          "oklch(71% 0.009 288)",
+          "oklch(83% 0.007 288)",
+          "oklch(95% 0.005 288)"
+        ]
+      },
+      "pane-ink-content": {
+        "role": "neutral",
+        "displayName": "Pane Ink Paper",
+        "tonalRamp": [
+          "oklch(15% 0.032 288)",
+          "oklch(25% 0.041 288)",
+          "oklch(35% 0.051 288)",
+          "oklch(47% 0.062 288)",
+          "oklch(59% 0.066 288)",
+          "oklch(71% 0.055 288)",
+          "oklch(83% 0.043 288)",
+          "oklch(95% 0.032 288)"
+        ]
+      },
+      "pane-success": {
+        "role": "success",
+        "displayName": "Success (pane)",
+        "tonalRamp": [
+          "oklch(15% 0.068 155)",
+          "oklch(25% 0.088 155)",
+          "oklch(35% 0.109 155)",
+          "oklch(47% 0.134 155)",
+          "oklch(59% 0.142 155)",
+          "oklch(71% 0.117 155)",
+          "oklch(83% 0.093 155)",
+          "oklch(95% 0.068 155)"
+        ]
+      },
+      "pane-warning": {
+        "role": "warning",
+        "displayName": "Warning (pane)",
+        "tonalRamp": [
+          "oklch(15% 0.059 75)",
+          "oklch(25% 0.077 75)",
+          "oklch(35% 0.094 75)",
+          "oklch(47% 0.116 75)",
+          "oklch(59% 0.123 75)",
+          "oklch(71% 0.101 75)",
+          "oklch(83% 0.081 75)",
+          "oklch(95% 0.059 75)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Agent name in the empty state; the only large type."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dialog titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Chat header name and brand lockup."
+      },
+      "message": {
+        "displayName": "Message",
+        "purpose": "Bubbles and composer input, one step above chrome."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base UI text."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Names in rows, routine and file titles, field labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Muted meta lines, previews, chips."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case muted group labels and panel section headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px -1px hsl(var(--shadow-color)/var(--shadow-strength-10))",
+        "purpose": "Rest lift: file cards, focused search (with hairline ring)."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 3px 5px -2px hsl(var(--shadow-color)/var(--shadow-strength-4)),0 7px 14px -5px hsl(var(--shadow-color)/var(--shadow-strength-6))",
+        "purpose": "Float: the composer (focus deepens its ring to a 20% text-mix hairline)."
+      },
+      {
+        "name": "shadow-4",
+        "value": "Open Props --shadow-4",
+        "purpose": "Details panel overlaying chat below 1100px."
+      },
+      {
+        "name": "shadow-5",
+        "value": "Open Props --shadow-5",
+        "purpose": "Edit-agent and new-agent dialog."
+      },
+      {
+        "name": "shadow-color",
+        "value": "light: 250 20% 20% @ 4%; dark: 250 30% 3% @ 40%",
+        "purpose": "Tint and strength feeding the Open Props scale per theme."
+      },
+      {
+        "name": "tile-lift",
+        "value": "inset 0 1px 0 oklch(100% 0 0 / 0.7), inset 0 0 0 1px oklch(40% 0.08 var(--h) / 0.12), 0 1px 2px oklch(30% 0.06 var(--h) / 0.12), 0 3px 8px -2px oklch(30% 0.06 var(--h) / 0.14)",
+        "purpose": "The 72px agent tile (.tile-lg) in light only. Every smaller tile keeps the two insets only; light tile ground is oklch(97% 0.018 h) to oklch(92.5% 0.032 h), dark oklch(32% 0.048 h) to oklch(25% 0.04 h); dark tiles use inset 0 1px 0 oklch(100% 0 0 / 0.1), inset 0 0 0 1px oklch(100% 0 0 / 0.06)."
+      },
+      {
+        "name": "icon-contact",
+        "value": "ellipse fill oklch(28% 0.07 var(--h) / 0.22)",
+        "purpose": "Contact shadow drawn inside an icon, under grounded objects only; free-floating bodies cast none."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Strong ease-out for enters, press feedback, row reordering."
+      },
+      {
+        "name": "ease-move",
+        "value": "cubic-bezier(.5,0,.5,1)",
+        "purpose": "Open Props ease-in-out-3 for pane resize and panel slide (240ms)."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) over 140ms",
+        "purpose": "Active state on every pressable; removed under reduced motion."
+      },
+      {
+        "name": "message-enter",
+        "value": "220ms, from translateY(6px) scale(0.98), opacity 0",
+        "purpose": "Fresh messages only."
+      },
+      {
+        "name": "chat-switch",
+        "value": "view transition: 140ms fade out, 200ms fade-up 4px in",
+        "purpose": "Agent switch crossfade; skipped for keyboard actions."
+      },
+      {
+        "name": "icon-work",
+        "value": "620ms ease-in-out, 2 iterations (orbit/spiral: 1240ms ease-move, 1 pass); whole beat within 1700ms (WORK_MS)",
+        "purpose": "Each pool icon plays its native motion on work, then rests (station arrays fold with the right pair 80ms late and the beacon blinks; the black hole's crescent and streaks turn once on the long pass and its halo breathes). One focal tile per agent; 24px tiles never animate."
+      },
+      {
+        "name": "icon-select",
+        "value": "data-once: 620ms ease-in-out x1 for both --run and --long; rocket flame 4 x 155ms; whole beat within 950ms (SELECT_MS)",
+        "purpose": "A pointer click on an agent in the list plays one cycle on that list tile only (AgentTile animate='select'). Keyboard selection does not animate."
+      },
+      {
+        "name": "icon-done",
+        "value": "1900ms (DONE_MS): ~190ms enter from scale 0.9 on ease, hold, ~200ms fade to scale 0.96",
+        "purpose": "Success check badge after work completes."
+      },
+      {
+        "name": "icon-paused",
+        "value": "filter: saturate(0.22), 200ms ease",
+        "purpose": "Paused agents desaturate."
+      },
+      {
+        "name": "icon-reduced",
+        "value": "whole-icon opacity 1 to 0.5 to 1, 620ms ease-in-out x2 (x1 for select); badge opacity-only",
+        "purpose": "Reduced-motion replacement for part motion and badge scale."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "1100px",
+        "purpose": "Sidebar 256px, panel overlays, suggestions single column."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The one committing action on a surface (Save changes).",
+      "html": "<button class=\"ds-btn-ink\">Save changes</button>",
+      "css": ".ds-btn-ink { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; font-size:14px; font-weight:600; height:40px; padding:0 16px; border:none; border-radius:10px; background:var(--color-neutral); color:var(--color-neutral-content); cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-btn-ink:hover { opacity:.9; } .ds-btn-ink:active { transform:scale(.97); } .ds-btn-ink:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Header and chrome actions: Run now, close, panel toggle (on state is full-ink icon, no fill).",
+      "html": "<button class=\"ds-btn-ghost\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z\"/></svg>Run now</button>",
+      "css": ".ds-btn-ghost { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:none; border-radius:10px; background:transparent; color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); font-size:14px; font-weight:600; cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-btn-ghost:hover { background:color-mix(in oklch, var(--color-base-content) 5%, transparent); color:var(--color-base-content); } .ds-btn-ghost:active { transform:scale(.97); } .ds-btn-ghost:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }"
+    },
+    {
+      "name": "Quiet Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline-quiet",
+      "description": "Secondary block action in the details panel (Edit agent).",
+      "html": "<button class=\"ds-btn-quiet\">Edit agent</button>",
+      "css": ".ds-btn-quiet { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; width:100%; height:32px; border-radius:10px; background:var(--color-base-100); color:var(--color-base-content); border:1px solid color-mix(in oklch, var(--color-base-content) 14%, transparent); font-size:14px; font-weight:550; cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-btn-quiet:hover { border-color:color-mix(in oklch, var(--color-base-content) 28%, transparent); } .ds-btn-quiet:active { transform:scale(.97); } .ds-btn-quiet:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }"
+    },
+    {
+      "name": "Composer",
+      "kind": "input",
+      "refersTo": "composer",
+      "description": "Floating pill message input; mic becomes an ink send button when text exists.",
+      "html": "<form class=\"ds-composer\"><button type=\"button\" class=\"ds-cbtn\" aria-label=\"Attach\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z\"/></svg></button><textarea rows=\"1\" placeholder=\"Message Inbox Triage\"></textarea><button type=\"button\" class=\"ds-cbtn ds-cbtn-send\" aria-label=\"Send\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z\"/></svg></button></form>",
+      "css": ".ds-composer { display:flex; align-items:flex-end; gap:6px; padding:6px; max-width:560px; border-radius:26px; background:var(--color-base-100); box-shadow:0 0 0 1px color-mix(in oklch, var(--color-base-content) 9%, transparent), 0 3px 5px -2px hsl(250 20% 20% / 7%), 0 7px 14px -5px hsl(250 20% 20% / 9%); transition:box-shadow 160ms ease; } .ds-composer:focus-within { box-shadow:0 0 0 1px color-mix(in oklch, var(--color-base-content) 20%, transparent), 0 3px 5px -2px hsl(250 20% 20% / 7%), 0 7px 14px -5px hsl(250 20% 20% / 9%); } .ds-composer textarea { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; flex:1; min-width:0; resize:none; min-height:40px; padding:9px 4px; border:none; background:none; outline:none; font-size:15px; line-height:22px; color:var(--color-base-content); caret-color:var(--color-primary); } .ds-composer textarea::placeholder { color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); } .ds-cbtn { display:grid; place-items:center; width:40px; height:40px; flex:none; border:none; border-radius:50%; background:transparent; color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-cbtn:hover { background:color-mix(in oklch, var(--color-base-content) 5%, transparent); color:var(--color-base-content); } .ds-cbtn:active { transform:scale(.97); } .ds-cbtn:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; } .ds-cbtn-send, .ds-cbtn-send:hover { background:var(--color-neutral); color:var(--color-neutral-content); }"
+    },
+    {
+      "name": "Message Bubbles",
+      "kind": "custom",
+      "refersTo": "bubble-user",
+      "description": "Agent turns in soft neutral, user turns in solid ink; grouped runs tighten joining corners to 6px.",
+      "html": "<div class=\"ds-thread\"><div class=\"ds-bubble ds-theirs ds-first\">I sorted 14 new emails. Three need you today.</div><div class=\"ds-bubble ds-theirs ds-last\">The invoice from Northwind is overdue.</div><div class=\"ds-bubble ds-mine\">Draft a polite reminder for Northwind.</div></div>",
+      "css": ".ds-thread { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:flex; flex-direction:column; gap:4px; max-width:560px; } .ds-bubble { max-width:82%; padding:10px 15px; border-radius:20px; font-size:15px; line-height:1.5; background:color-mix(in oklch, var(--color-base-content) 5.5%, var(--color-base-100)); color:var(--color-base-content); } .ds-theirs { align-self:flex-start; } .ds-first { border-bottom-left-radius:6px; } .ds-last { border-top-left-radius:6px; } .ds-mine { align-self:flex-end; margin-top:10px; background:var(--color-neutral); color:var(--color-neutral-content); }"
+    },
+    {
+      "name": "Agent Row",
+      "kind": "nav",
+      "refersTo": "list-row",
+      "description": "Sidebar agent row on the space-pane purple gradient: pool-icon tile in the agent hue (light or dark per app mode, same as the picker) with status dot, name and time, preview, unread dot.",
+      "html": "<div class=\"ds-rows\"><button class=\"ds-row ds-active\"><span class=\"ds-tile\" style=\"--h:282\"><svg class=\"ds-ai\" viewBox=\"0 0 64 64\"><defs><radialGradient id=\"dsr-a\" cx=\".34\" cy=\".3\" r=\".8\"><stop offset=\"0\" class=\"ds-a1\"/><stop offset=\"1\" class=\"ds-a2\"/></radialGradient></defs><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"url(#dsr-a)\" class=\"ds-edge\"/><path class=\"ds-shade\" d=\"M45 22Q53 36 40 46Q28 52 18 44Q36 44 45 22Z\"/><path class=\"ds-hl\" d=\"M21 27Q24 19 31 17\"/></svg><span class=\"ds-status\"></span></span><span class=\"ds-body\"><span class=\"ds-top\"><span class=\"ds-name\">Inbox Triage</span><time>9:41</time></span><span class=\"ds-preview\">Three emails need you today</span></span></button><button class=\"ds-row\"><span class=\"ds-tile\" style=\"--h:155\"><svg class=\"ds-ai\" viewBox=\"0 0 64 64\"><defs><linearGradient id=\"dsr-b\" x1=\"0\" y1=\"0\" x2=\".35\" y2=\"1\"><stop offset=\"0\" class=\"ds-a1\"/><stop offset=\"1\" class=\"ds-a2\"/></linearGradient></defs><path d=\"M32 6C40 12 42 24 41 38L40 46H24L23 38C22 24 24 12 32 6Z\" fill=\"url(#dsr-b)\" class=\"ds-edge\"/><circle cx=\"32\" cy=\"27\" r=\"5\" fill=\"oklch(30% 0.06 var(--h))\"/><path class=\"ds-hl\" d=\"M27 15Q25.5 24 26 36\"/></svg></span><span class=\"ds-body\"><span class=\"ds-top\"><span class=\"ds-name\">Report Builder</span><time>Mon</time></span><span class=\"ds-preview\">You: Use last week’s numbers</span></span><span class=\"ds-unread\"></span></button></div>",
+      "css": ".ds-rows { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:grid; gap:1px; width:272px; padding:8px; color-scheme:dark; --color-base-content:oklch(96% 0.014 288); --color-base-200:oklch(29% 0.08 286); --color-primary:oklch(74% 0.15 290); --color-success:oklch(74% 0.15 155); background:linear-gradient(180deg, oklch(31% 0.09 290), oklch(25.5% 0.075 276)); } .ds-row { position:relative; display:flex; align-items:center; gap:11px; width:100%; padding:8px 10px; border:none; border-radius:12px; background:transparent; color:var(--color-base-content); text-align:left; font:inherit; font-size:14px; cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-row:hover { background:color-mix(in oklch, var(--color-base-content) 5%, transparent); } .ds-row:active { transform:scale(.97); } .ds-row:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; } .ds-active { background:color-mix(in oklch, var(--color-base-content) 8%, transparent); } .ds-tile { position:relative; display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:9.6px; background:linear-gradient(170deg, oklch(97% 0.018 var(--h)), oklch(92.5% 0.032 var(--h))); box-shadow:inset 0 1px 0 oklch(100% 0 0 / 0.1), inset 0 0 0 1px oklch(100% 0 0 / 0.06); } .ds-ai { width:100%; height:100%; overflow:visible; } .ds-a1 { stop-color:oklch(84% 0.11 var(--h)); } .ds-a2 { stop-color:oklch(50% 0.18 var(--h)); } .ds-edge { stroke:oklch(94% 0.03 var(--h) / 0.45); stroke-width:1.4; } .ds-shade { fill:oklch(22% 0.06 var(--h) / 0.18); } .ds-hl { fill:none; stroke:#fff; stroke-opacity:.75; stroke-width:2; stroke-linecap:round; } .ds-status { position:absolute; right:-2px; bottom:-2px; width:12px; height:12px; border-radius:50%; border:2px solid var(--color-base-200); background:var(--color-success); } .ds-body { flex:1; min-width:0; display:grid; gap:1px; } .ds-top { display:flex; align-items:baseline; gap:8px; } .ds-name { flex:1; font-weight:550; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ds-top time { font-size:12px; color:oklch(from var(--color-base-content) calc(l - 0.24) c h); font-variant-numeric:tabular-nums; } .ds-preview { font-size:13px; color:oklch(from var(--color-base-content) calc(l - 0.24) c h); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:14px; } .ds-unread { position:absolute; right:12px; bottom:14px; width:8px; height:8px; border-radius:50%; background:var(--color-primary); } .ds-row:has(.ds-unread) .ds-preview { color:var(--color-base-content); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Sidebar search on a wash; turns paper with a hairline ring and rest shadow on focus.",
+      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z\"/></svg><input type=\"search\" placeholder=\"Search\"><kbd>Ctrl K</kbd></label>",
+      "css": ".ds-search { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:flex; align-items:center; gap:8px; width:248px; height:36px; padding:0 8px 0 11px; border-radius:10px; background:color-mix(in oklch, var(--color-base-content) 6%, transparent); color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); transition:background-color 140ms ease, box-shadow 140ms ease; } .ds-search:focus-within { background:var(--color-base-100); box-shadow:0 0 0 1px color-mix(in oklch, var(--color-base-content) 9%, transparent), 0 1px 2px -1px hsl(250 20% 20% / 13%); } .ds-search input { flex:1; min-width:0; border:none; background:none; outline:none; font:inherit; font-size:14px; color:var(--color-base-content); caret-color:var(--color-primary); } .ds-search input::placeholder { color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); } .ds-search kbd { font:inherit; font-size:11px; padding:1px 5px; border-radius:6px; border:1px solid color-mix(in oklch, var(--color-base-content) 9%, transparent); font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Source Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Hairline pill naming a data source under the empty state.",
+      "html": "<span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72Zm0,128H40V56H92.69l27.31,27.31A15.86,15.86,0,0,0,131.31,88H216Z\"/></svg>Shared Drive / Invoices</span>",
+      "css": ".ds-chip { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12.5px; color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--color-base-content) 9%, transparent); }"
+    },
+    {
+      "name": "Suggestion Card",
+      "kind": "card",
+      "refersTo": "suggestion-card",
+      "description": "Empty-state suggested request; the arrow lifts on hover.",
+      "html": "<button class=\"ds-suggestion\">Summarize today’s unread email<svg width=\"14\" height=\"14\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z\"/></svg></button>",
+      "css": ".ds-suggestion { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; font-feature-settings: \"cv11\",\"ss03\"; display:flex; align-items:center; justify-content:space-between; gap:12px; width:320px; padding:13px 14px 13px 16px; border:none; border-radius:16px; background:var(--color-base-100); color:var(--color-base-content); box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--color-base-content) 9%, transparent); font-size:14px; text-align:left; cursor:pointer; transition: transform 140ms cubic-bezier(0.23,1,0.32,1), background-color 140ms ease, color 140ms ease; } .ds-suggestion svg { color:oklch(from var(--color-base-content) calc(l + 0.29) calc(c * 0.8) h); transform:rotate(45deg); transition:transform 160ms cubic-bezier(0.23,1,0.32,1), color 160ms ease; } .ds-suggestion:hover { background:var(--color-base-200); } .ds-suggestion:hover svg { color:var(--color-base-content); transform:rotate(45deg) translateY(-2px); } .ds-suggestion:active { transform:scale(.97); } .ds-suggestion:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }"
+    },
+    {
+      "name": "Icon Picker",
+      "kind": "custom",
+      "refersTo": "icon-pick",
+      "description": "Agent icon and hue picker in the agent dialog: full 8x2 radio grid of all 16 pool icons, then a Color swatch row. Selected = inset primary ring plus check badge; focus = dashed neutral outline at 3px offset.",
+      "html": "<fieldset class=\"ds-picker\"><legend>Icon</legend><div class=\"ds-icons\" role=\"radiogroup\" aria-label=\"Icon\"><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 1\" checked><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"14\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 2\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"15\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 3\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"16\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 4\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"17\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 5\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"18\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 6\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"19\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 7\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label><label class=\"ds-pick\" style=\"--h:236\"><input type=\"radio\" name=\"ds-icon\" aria-label=\"Icon 8\"><span class=\"ds-pick-tile\"><svg viewBox=\"0 0 64 64\" width=\"84%\" height=\"84%\"><circle cx=\"32\" cy=\"32\" r=\"21\" fill=\"oklch(70% 0.13 236)\" stroke=\"oklch(32% 0.09 236 / 0.6)\" stroke-width=\"1.4\"/><path d=\"M22 27Q25 19 31 17\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".75\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></span></label></div><span class=\"ds-label\">Color</span><div class=\"ds-hues\" role=\"radiogroup\" aria-label=\"Color\"><label class=\"ds-swatch\" style=\"--h:286\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 1\"><span></span></label><label class=\"ds-swatch\" style=\"--h:236\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 2\" checked><span></span></label><label class=\"ds-swatch\" style=\"--h:196\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 3\"><span></span></label><label class=\"ds-swatch\" style=\"--h:162\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 4\"><span></span></label><label class=\"ds-swatch\" style=\"--h:132\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 5\"><span></span></label><label class=\"ds-swatch\" style=\"--h:52\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 6\"><span></span></label><label class=\"ds-swatch\" style=\"--h:28\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 7\"><span></span></label><label class=\"ds-swatch\" style=\"--h:338\"><input type=\"radio\" name=\"ds-hue\" aria-label=\"Color 8\"><span></span></label></div></fieldset>",
+      "css": ".ds-picker { font-family: Inter, \"Segoe UI Variable Text\", \"Segoe UI\", system-ui, sans-serif; display:grid; gap:10px; width:480px; border:0; padding:0; margin:0; color:var(--color-base-content); } .ds-picker legend, .ds-label { font-size:13px; font-weight:550; } .ds-picker legend { margin-bottom:6px; } .ds-icons { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:6px; } .ds-pick, .ds-swatch { position:relative; cursor:pointer; } .ds-pick input, .ds-swatch input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; } .ds-pick-tile { position:relative; display:grid; place-items:center; aspect-ratio:1; border-radius:13px; background:linear-gradient(170deg, oklch(96% 0.03 var(--h)), oklch(89% 0.055 var(--h))); box-shadow:inset 0 0 0 1px oklch(from var(--color-base-content) l c h / 0.09); transition:box-shadow 140ms ease, transform 140ms cubic-bezier(0.23,1,0.32,1); } .ds-pick:hover .ds-pick-tile { box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--color-base-content) 28%, transparent); } .ds-pick:active .ds-pick-tile { transform:scale(.96); } .ds-pick input:checked + .ds-pick-tile { box-shadow:inset 0 0 0 2px var(--color-primary); } .ds-pick input:checked + .ds-pick-tile::after { content:\"\"; position:absolute; top:-5px; right:-5px; width:16px; height:16px; border-radius:50%; background:var(--color-primary) no-repeat center / 10px url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\"); box-shadow:0 0 0 2px var(--color-base-100); } .ds-pick input:focus-visible + .ds-pick-tile, .ds-swatch input:focus-visible + span { outline:2px dashed var(--color-base-content); outline-offset:3px; } .ds-hues { display:flex; gap:8px; } .ds-swatch span { display:block; width:22px; height:22px; border-radius:50%; background:linear-gradient(170deg, oklch(80% 0.11 var(--h)), oklch(57% 0.16 var(--h))); box-shadow:inset 0 0 0 1px oklch(0% 0 0 / 0.1); } .ds-swatch input:checked + span { box-shadow:0 0 0 2px var(--color-base-100), 0 0 0 4px oklch(57% 0.16 var(--h)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Desk",
+    "overview": "One calm, near-white surface where the user's agents sit like colleagues at nearby desks: each shows its latest result, and the conversation in the middle is the center of gravity. The system is restrained on purpose. Cool neutrals carry the conversation, the two side panes sit on a deep space-purple layer in both light and dark mode, and a single indigo-violet accent appears only where something needs the eye: focus, selection highlight, unread, and on/off state.\n\nDensity is operational, not editorial. A compact 12 to 15px type cluster with one 24px display step, hairline dividers instead of boxes, washes instead of fills for hover and selection, and soft offset shadows reserved for things that float (composer, dialog, file card, overlay panel). Personality comes from the agent tiles: each agent wears a small illustrated space object (one of 16 shared, job-neutral icons the user picks) painted in its own hue on a soft dimensional tile, so the sidebar reads as a set of distinct individuals without any color competing with the accent. Tiles are the one place the system is allowed to look lit and three-dimensional.\n\nThe world is light first, with a full dark counterpart (space-dark) that keeps the same roles: ink becomes near-white, the deep layer goes darker than the main surface, the chat ground takes a faint purple undertone (hue 285), and shadows strengthen. The purple panes are the same in both modes.",
+    "keyCharacteristics": [
+      "Near-white cool neutrals (hue 275) for the chat, deep space-purple side panes (hue 274 to 290), one indigo-violet accent (hue 282).",
+      "Solid ink for the user's voice and for committing actions; soft neutral for the agent's voice.",
+      "Hairlines and translucent washes, never heavy borders or filled hover states.",
+      "Generous, rounded silhouettes: 12px rows, 20px bubbles, a 26px pill composer.",
+      "Agent identity through a user-picked pool icon plus one of 8 preset hues on a squircle tile, never photos.",
+      "Motion is short and settling: 140 to 240ms, strong ease-out on enters, transform and opacity only. Agent icons are the one longer voice: a native motion played twice on work, once when the user clicks the agent, then rest."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Indigo appears only on focus, unread, toggles, the brand mark, text selection and the selected option in the icon picker. It is never a fill for large areas, never a row background, and never a button fill. Inside the panes the same role is played by `pane-primary`, a lighter violet for contrast on purple; it is the same accent, not a second one, and the purple pane ground is a surface, not an accent fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Colour Budget Rule",
+        "body": "Purple is the identity: the panes, the accent, the badge, toggles and selection. Agent hues live only inside agent tiles and the picker. Green, amber and red appear only for state: the running dot and done badge, paused, errors (the PDF glyph). Everything else is neutral: routine icons are base-content on the hover wash and let the toggle carry on/off; the file card square is a neutral 6% mix with only its glyph in red; gold sparkles show only on 72px tiles and in the picker; only the 72px tile casts an outer lift.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Commits Rule",
+        "body": "The user's own words and the action that commits them (send, save) are solid ink. Primary actions are ink, not indigo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wash Not Fill Rule",
+        "body": "Hover and selection are translucent washes of the text color (5% and 8%), so they work on any layer, the purple panes included, in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Per-Scope Token Rule",
+        "body": "Tokens built from theme colours (`--muted`, `--line`, `--hover`, `--selected`) are declared on `:root, [data-theme]`, never on `:root` alone, so each themed scope resolves them against its own content colour. Dark-surface rules target `:is([data-theme=\"space-dark\"], [data-theme=\"space-pane\"])` so the panes get the dark treatment in light mode too.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Before Size Rule",
+        "body": "Distinguish names, labels and meta with 550/600 weight and muted color inside the 12–15px band; reach for 24px only for the single empty-state title. No UI text is set below 12px; only people-avatar initials scale with their disc (38% of the box).",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels are sentence case at 12px with no tracking; nothing in the system is uppercase.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Floaters Cast Rule",
+        "body": "Shadows belong to the composer, cards that sit in the conversation, overlays, dialogs and the agent tile's own small lift. Rows, panes, bubbles and suggestions stay flat and use a hairline ring if they need an edge.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep indigo (`primary`) to focus, unread, toggles, the brand mark and selection; everything else is neutral.",
+      "**Do** spend colour by the Colour Budget: purple for identity, hue inside tiles, green/amber/red for state only.",
+      "**Do** use ink (`ink`) for the user's bubbles and for the one committing action on a surface.",
+      "**Do** use the 5% hover wash and 8% selected wash for interactive rows and ghost buttons.",
+      "**Do** draw edges with the 9% hairline, preferably as an inset ring.",
+      "**Do** give every agent an icon from the shared pool and one of the eight preset hues, and keep that hue inside the tile and the picker.",
+      "**Do** derive every icon color from `--h`, except the fixed gold of flames, suns, stars, rings, beacons and sparkles and the white crescent; cast a contact shadow only under grounded objects.",
+      "**Do** keep icon motion to its native gesture, twice on work or once on a click selection and then still, on one focal tile at a time.",
+      "**Do** use Inter at 12–15px with 550/600 weights for hierarchy, tabular numerals for times.",
+      "**Do** put the sidebar and details panel under `data-theme=\"space-pane\"`, and declare theme-derived tokens per scope (`:root, [data-theme]`).",
+      "**Do** keep enters at 140–240ms on `cubic-bezier(0.23, 1, 0.32, 1)`, transform and opacity only, with reduced motion keeping fades."
+    ],
+    "donts": [
+      "**Don't** fill buttons, rows or large areas with indigo.",
+      "**Don't** put shadows on rows, panes, bubbles or suggestion cards; only floating things cast.",
+      "**Don't** use uppercase or tracked labels; section labels are sentence case.",
+      "**Don't** use photos, characters or job-specific pictures for agents; they are pool icons on hue tiles (brand commitment).",
+      "**Don't** loop icon motion, animate 24px tiles, or animate on hover or keyboard selection.",
+      "**Don't** add a second accent: the theme's secondary, accent and info slots are unused and stay that way unless the system is revised.",
+      "**Don't** return the side panes to a gray or neutral layer; they are space purple in both modes.",
+      "**Don't** animate on keyboard actions (search-enter opens without transition)."
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+/* Starter tokens for template2, alternative to tokens.css.
+   Extracted 2026-12-10 from the public apple.com homepage stylesheets (one page, marketing site).
+   Variable names match tokens.css where the meaning matches, so the two files can be swapped.
+   Colors are the source values; all pass WCAG AA except --color-text-tertiary (noted).
+   No logos, imagery or fonts were taken: the source font is licensed for Apple platforms only. */
+
+:root {
+  color-scheme: light;
+
+  /* Text */
+  --color-text: #1d1d1f;
+  --color-text-secondary: #6e6e73;        /* 5.1:1 on white, 4.7:1 on --color-bg-chrome */
+  --color-text-tertiary: #86868b;         /* 3.6:1. Large text, icons and hints only */
+  --color-text-accent: #0066cc;           /* links */
+  --color-text-danger: #e30000;
+  --color-text-success: #008009;
+  --color-text-warning: #b64400;
+
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-bg-chrome: #f5f5f7;             /* the source's signature light gray band */
+  --color-bg-elevated: #ffffff;
+  --color-bg-card: #fafafc;
+  --color-bg-tertiary: #f5f5f7;
+  --color-bg-hover: #ededf2;
+  --color-bg-active: #00000014;
+  --color-border: #d2d2d7;
+
+  /* Fills */
+  --color-fill-emphasis: #1d1d1f;         /* dark pill button */
+  --color-fill-emphasis-ink: #ffffff;
+  --color-fill-secondary: #e8e8ed;
+  --color-fill-accent: #0071e3;           /* blue pill button; hover #0076df, active #006edb */
+  --color-fill-accent-hover: #0076df;
+  --color-fill-accent-active: #006edb;
+  --color-fill-accent-ink: #ffffff;       /* 4.7:1 */
+  --color-focus: #0071e3;
+  --opacity-disabled: 0.42;
+
+  /* Type. system-ui renders the OS font: Segoe UI on Windows, the source font on macOS. */
+  --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  /* size / line-height / letter-spacing, as paired in the source */
+  --text-caption: 12px;     --leading-caption: 1.3334;  --tracking-caption: -0.01em;
+  --text-body-sm: 14px;     --leading-body-sm: 1.4286;  --tracking-body-sm: -0.016em;
+  --text-body: 17px;        --leading-body: 1.4706;     --tracking-body: -0.022em;
+  --text-subhead: 21px;     --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
+  --text-title: 24px;       --leading-title: 1.1667;    --tracking-title: 0.009em;
+  --text-headline: 32px;    --leading-headline: 1.125;  --tracking-headline: 0.002em;
+  --text-display: 48px;     --leading-display: 1.0835;  --tracking-display: -0.002em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;   /* every headline in the source is 600 */
+
+  /* Radius */
+  --radius-xs: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-full: 980px;     /* pill buttons */
+
+  /* Elevation: the source is almost flat; this is its only shadow. */
+  --shadow-popover: 3px 5px 30px #00000038;
+
+  /* Glass (top nav). Check performance in the desktop webview. */
+  --glass-toolbar: saturate(180%) blur(20px);
+
+  /* Motion */
+  --duration: 0.32s;
+  --duration-fast: 0.14s;
+  --ease-standard: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-out: cubic-bezier(0.28, 0.11, 0.32, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text: #f5f5f7;
+  --color-text-secondary: #86868b;        /* 5.8:1 on black, 4.65:1 on --color-bg-elevated */
+  --color-text-tertiary: #6e6e73;         /* 4.1:1. Large text, icons and hints only */
+  --color-text-accent: #2997ff;
+  --color-text-danger: #ff3037;
+  --color-text-success: #03a10e;
+  --color-text-warning: #ff791b;
+
+  --color-bg: #000000;
+  --color-bg-chrome: #161617;
+  --color-bg-elevated: #1d1d1f;
+  --color-bg-card: #161617;
+  --color-bg-tertiary: #1d1d1f;
+  --color-bg-hover: #272729;
+  --color-bg-active: #18181a;
+  --color-border: #424245;
+
+  --color-fill-emphasis: #f5f5f7;
+  --color-fill-emphasis-ink: #000000;
+  --color-fill-secondary: #333336;
+  --color-focus: #ffffff;
+  --opacity-disabled: 0.36;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0s; --duration-fast: 0s; }
+}

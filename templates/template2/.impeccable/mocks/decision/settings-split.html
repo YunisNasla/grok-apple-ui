@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Settings-style split</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font:14px/1.43 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.016em;color:#0a0a0a;background:#fcfcfc;display:grid;grid-template-columns:280px 1fr}
+.side{background:#fbfbfb;border-right:.5px solid #0000001a;padding:16px 12px;display:flex;flex-direction:column;gap:16px}
+.search{height:32px;border-radius:8px;background:#0000000d;color:#0000006b;display:flex;align-items:center;padding:0 10px;font-size:13px}
+.group{border-radius:10px;background:#fff;box-shadow:0 0 0 .5px #1c1c1c1f}
+.group .row{height:40px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:13px;border-top:.5px solid #1c1c1c14}
+.group .row:first-child{border-top:0}
+.row.on{background:#006ceb;color:#fff;border-radius:10px 10px 0 0}
+.row.on small{color:#ffffffcc}
+.row small{margin-left:auto;color:#0000008c;font-size:12px}
+.label{font-size:12px;color:#0000008c;padding:0 10px 6px}
+.tile{width:24px;height:24px;border-radius:6px;background:#0000000d}
+main{padding:32px 48px;overflow:hidden}
+.head{display:flex;align-items:center;gap:16px}
+.head .tile{width:56px;height:56px;border-radius:14px;background:#156e7a1f}
+.head h1{font-size:24px;font-weight:600;letter-spacing:.009em;line-height:1.17}
+.head p{color:#0000008c;font-size:13px;display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:#18785a;display:inline-block}
+.grow{flex:1}
+.btn{height:32px;padding:0 16px;border-radius:980px;font-size:13px;border:0}
+.btn.dark{background:#111110;color:#fff}
+.btn.ghost{background:#0000000d}
+.seg{display:inline-flex;margin:24px 0 20px;background:#0000000d;border-radius:8px;padding:2px}
+.seg span{padding:4px 18px;font-size:13px;border-radius:6px}
+.seg .on{background:#fff;box-shadow:0 0 0 .5px #1c1c1c1f,0 1px 2px #0000000f}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:24px}
+.chat{border-radius:12px;box-shadow:0 0 0 .5px #1c1c1c1f;background:#fff;padding:20px;display:flex;flex-direction:column;gap:16px;height:600px}
+.msg .who{font-size:13px;font-weight:600}
+.msg .who span{font-weight:400;color:#0000008c;margin-left:6px}
+.user{align-self:flex-end;max-width:420px;background:#111110;color:#fff;border-radius:18px;padding:10px 14px}
+.box{margin-top:auto;border-radius:12px;background:#0000000a;padding:12px 14px;color:#0000006b}
+.panel h2{font-size:13px;font-weight:600;margin:0 0 8px 4px}
+.list{border-radius:10px;background:#fff;box-shadow:0 0 0 .5px #1c1c1c1f;margin-bottom:20px}
+.list div{display:flex;justify-content:space-between;padding:10px 12px;font-size:13px;border-top:.5px solid #1c1c1c14}
+.list div:first-child{border-top:0}
+.list span{color:#0000008c}
+</style></head><body>
+<aside class="side">
+  <div class="search">Search</div>
+  <div><div class="label">Agents</div><div class="group">
+    <div class="row on"><div class="tile" style="background:#ffffff33"></div>Morning Brief<small>Running</small></div>
+    <div class="row"><div class="tile"></div>Jira Sweeper<small>4:00 PM</small></div>
+    <div class="row"><div class="tile"></div>Teams Digest<small>Paused</small></div>
+    <div class="row"><div class="tile"></div>Contract Reader<small>Fri</small></div>
+    <div class="row" style="color:#006ceb">New agent</div>
+  </div></div>
+  <div><div class="label">Rooms</div><div class="group">
+    <div class="row"><div class="tile"></div>Launch readiness<small>3</small></div>
+    <div class="row"><div class="tile"></div>Supplier follow-ups</div>
+  </div></div>
+  <div><div class="group"><div class="row"><div class="tile"></div>Activity<small>12</small></div></div></div>
+</aside>
+<main>
+  <div class="head"><div class="tile"></div><div><h1>Morning Brief</h1><p><span class="dot"></span>Running · reading 38 new emails · next run tomorrow 7:30 AM</p></div><div class="grow"></div><button class="btn ghost">Pause</button><button class="btn dark">Run now</button></div>
+  <div class="seg"><span class="on">Chat</span><span>Runs</span><span>Setup</span></div>
+  <div class="grid">
+    <div class="chat">
+      <div class="msg"><div class="who">Morning Brief<span>7:34 AM</span></div>Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon: the thermal vacuum test moved to 1:00 PM, and PO 44817 is waiting on your sign-off.</div>
+      <div class="user">Draft the reply to Ops and put it in my Outlook drafts.</div>
+      <div class="msg"><div class="who">Morning Brief<span>7:41 AM</span></div>Done. The draft is in Outlook, addressed to the Ops scheduling list.</div>
+      <div class="box">Message Morning Brief</div>
+    </div>
+    <div class="panel">
+      <h2>Schedule</h2><div class="list"><div>Every weekday<span>7:30 AM</span></div><div>Next run<span>Tomorrow</span></div></div>
+      <h2>Data sources</h2><div class="list"><div>Outlook mail<span>Read, draft</span></div><div>Calendar<span>Read</span></div><div>Documents\Program<span>Read</span></div></div>
+      <h2>Recent runs</h2><div class="list"><div>Today 7:30 AM<span>4 min</span></div><div>Yesterday 7:30 AM<span>3 min</span></div><div>Mon 7:30 AM<span>Failed</span></div></div>
+    </div>
+  </div>
+</main>
+</body></html>

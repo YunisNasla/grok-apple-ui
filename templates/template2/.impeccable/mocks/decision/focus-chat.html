@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Focus chat</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font:14px/1.43 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.016em;color:#0a0a0a;background:#fcfcfc;display:grid;grid-template-columns:240px 1fr}
+.side{background:#fbfbfb;border-right:.5px solid #0000001a;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.search{height:32px;border-radius:8px;background:#0000000d;color:#0000006b;display:flex;align-items:center;padding:0 10px;font-size:13px;margin:0 4px 16px}
+.search kbd{margin-left:auto;font:12px system-ui;color:#0000008c}
+.label{font-size:12px;color:#0000008c;padding:12px 12px 4px}
+.row{height:36px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 8px;font-size:13px}
+.row.on{background:#00000014}
+.row small{margin-left:auto;color:#0000008c;font-size:12px}
+.tile{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:#18785a}
+main{display:grid;grid-template-rows:52px 1fr auto;min-width:0}
+.bar{display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:.5px solid #0000001a;background:#fbfbfbcc}
+.bar h1{font-size:15px;font-weight:600}
+.bar .status{font-size:13px;color:#0000008c;display:flex;align-items:center;gap:6px}
+.bar .grow{flex:1}
+.btn{height:28px;padding:0 14px;border-radius:980px;font-size:13px;display:inline-flex;align-items:center;border:0}
+.btn.dark{background:#111110;color:#fff}
+.btn.ghost{background:#0000000d;color:#0a0a0a}
+.thread{overflow:hidden;padding:32px 0}
+.col{width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.day{text-align:center;font-size:12px;color:#0000008c}
+.msg{display:flex;gap:12px}
+.msg .body{flex:1}
+.msg .who{font-size:13px;font-weight:600;margin-bottom:4px}
+.msg .who span{font-weight:400;color:#0000008c;margin-left:6px}
+.card{border-radius:12px;box-shadow:0 0 0 .5px #1c1c1c1f,0 2px 8px #1c1c1c09;background:#fff;padding:16px;margin-top:10px}
+.card h3{font-size:13px;font-weight:600;margin-bottom:8px}
+.card li{list-style:none;display:flex;gap:10px;padding:6px 0;border-top:.5px solid #1c1c1c14;font-size:13px}
+.card li:first-child{border-top:0}
+.card li b{font-weight:500;width:160px}
+.card li span{color:#0000008c}
+.user{align-self:flex-end;max-width:480px;background:#111110;color:#fff;border-radius:18px;padding:10px 14px}
+.comp{padding:0 0 24px}
+.box{width:720px;margin:0 auto;border-radius:16px;background:#fcfcfc;box-shadow:0 0 0 .5px #1c1c1c1f,0 2px 8px #1c1c1c09;padding:14px 16px 10px}
+.box p{color:#0000006b;font-size:14px;height:40px}
+.box .tools{display:flex;align-items:center;gap:8px;font-size:12px;color:#0000008c}
+.send{margin-left:auto;width:28px;height:28px;border-radius:50%;background:#111110}
+</style></head><body>
+<aside class="side">
+  <div class="search">Search or jump to<kbd>Ctrl K</kbd></div>
+  <div class="label">Agents</div>
+  <div class="row on"><div class="tile" style="background:#156e7a1f"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#156e7a" stroke-width="1.5"><circle cx="8" cy="8" r="4"/><ellipse cx="8" cy="8" rx="7" ry="2.5" transform="rotate(-20 8 8)"/></svg></div>Morning Brief<small><span class="dot" style="display:inline-block"></span></small></div>
+  <div class="row"><div class="tile" style="background:#006ceb1a"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#006ceb" stroke-width="1.5"><path d="M8 1.5c2.5 2 3.5 5 3 9H5c-.5-4 .5-7 3-9z"/><path d="M5 10.5 3 13h3m5-2.5 2 2.5h-3"/></svg></div>Jira Sweeper<small>4:00 PM</small></div>
+  <div class="row"><div class="tile" style="background:#965a001a"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#965a00" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2m0 9v2M1.5 8h2m9 0h2"/></svg></div>Teams Digest<small>Paused</small></div>
+  <div class="row"><div class="tile" style="background:#0000000d"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#0000008c" stroke-width="1.5"><rect x="5" y="5" width="6" height="6" rx="1"/><path d="M2 8h3m6 0h3"/></svg></div>Contract Reader<small>Fri</small></div>
+  <div class="label">Rooms</div>
+  <div class="row"><div class="tile" style="background:#0000000d"></div>Launch readiness<small>3</small></div>
+  <div class="row"><div class="tile" style="background:#0000000d"></div>Supplier follow-ups</div>
+  <div class="label">Activity</div>
+  <div class="row">All results<small>12</small></div>
+</aside>
+<main>
+  <header class="bar">
+    <h1>Morning Brief</h1>
+    <div class="status"><span class="dot"></span>Running · reading 38 new emails · next run tomorrow 7:30 AM</div>
+    <div class="grow"></div>
+    <button class="btn ghost">Details</button><button class="btn dark">Run now</button>
+  </header>
+  <section class="thread"><div class="col">
+    <div class="day">Today, 7:30 AM</div>
+    <div class="msg"><div class="tile" style="width:28px;height:28px;border-radius:8px;background:#156e7a1f"></div><div class="body">
+      <div class="who">Morning Brief<span>7:34 AM</span></div>
+      Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.
+      <div class="card"><h3>Needs you today</h3><ul>
+        <li><b>Thermal vacuum test</b><span>Ops moved the slot to 1:00 PM. Confirm with Dana's team.</span></li>
+        <li><b>PO 44817 approval</b><span>Finance is waiting on your sign-off, $12,480.</span></li>
+        <li><b>Design review notes</b><span>3 open actions assigned to you, due Friday.</span></li>
+      </ul></div>
+    </div></div>
+    <div class="user">Draft the reply to Ops and put it in my Outlook drafts.</div>
+    <div class="msg"><div class="tile" style="width:28px;height:28px;border-radius:8px;background:#156e7a1f"></div><div class="body">
+      <div class="who">Morning Brief<span>7:41 AM</span></div>
+      Done. The draft is in Outlook, addressed to the Ops scheduling list, confirming 1:00 PM.
+    </div></div>
+  </div></section>
+  <div class="comp"><div class="box"><p>Message Morning Brief</p><div class="tools">Attach · Luna (local)<span class="send"></span></div></div></div>
+</main>
+</body></html>

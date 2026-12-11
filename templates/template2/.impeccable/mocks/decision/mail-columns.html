@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mail-style columns</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;font:14px/1.43 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.016em;color:#0a0a0a;background:#fcfcfc;display:grid;grid-template-columns:220px 360px 1fr}
+.side{background:#fbfbfb;border-right:.5px solid #0000001a;padding:12px 8px}
+.label{font-size:12px;color:#0000008c;padding:14px 10px 4px}
+.row{height:32px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:13px}
+.row.on{background:#00000014}
+.row small{margin-left:auto;color:#0000008c;font-size:12px}
+.tile{width:20px;height:20px;border-radius:5px;background:#0000000d}
+.list{border-right:.5px solid #0000001a;background:#fcfcfc}
+.list header{height:52px;display:flex;align-items:center;padding:0 16px;gap:8px;border-bottom:.5px solid #0000001a}
+.list header h1{font-size:15px;font-weight:600}
+.list header small{color:#0000008c;font-size:12px;margin-left:auto}
+.item{padding:12px 16px;border-bottom:.5px solid #1c1c1c14;display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px}
+.item.on{background:#006ceb;color:#fff}
+.item.on .pre,.item.on time{color:#ffffffcc}
+.item .tile{width:28px;height:28px;border-radius:8px;grid-row:span 2}
+.item b{font-weight:600;font-size:13px}
+.item time{font-size:12px;color:#0000008c}
+.pre{grid-column:2/4;font-size:13px;color:#0000008c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unread{width:8px;height:8px;border-radius:50%;background:#006ceb;display:inline-block;margin-right:6px}
+main{display:grid;grid-template-rows:52px 1fr auto}
+.bar{display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:.5px solid #0000001a}
+.bar h2{font-size:15px;font-weight:600}
+.bar p{font-size:13px;color:#0000008c;display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:#18785a}
+.grow{flex:1}
+.btn{height:28px;padding:0 14px;border-radius:980px;font-size:13px;border:0}
+.btn.dark{background:#111110;color:#fff}
+.btn.ghost{background:#0000000d}
+.thread{padding:28px 40px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.who{font-size:13px;font-weight:600}
+.who span{font-weight:400;color:#0000008c;margin-left:6px}
+.card{border-radius:12px;box-shadow:0 0 0 .5px #1c1c1c1f,0 2px 8px #1c1c1c09;background:#fff;padding:14px 16px;margin-top:8px;max-width:620px}
+.card div{display:flex;gap:10px;padding:6px 0;border-top:.5px solid #1c1c1c14;font-size:13px}
+.card div:first-child{border-top:0}
+.card b{font-weight:500;width:160px}
+.card span{color:#0000008c}
+.user{align-self:flex-end;max-width:420px;background:#111110;color:#fff;border-radius:18px;padding:10px 14px}
+.box{margin:0 40px 24px;border-radius:16px;box-shadow:0 0 0 .5px #1c1c1c1f,0 2px 8px #1c1c1c09;padding:14px 16px;color:#0000006b;height:84px}
+</style></head><body>
+<aside class="side">
+  <div class="row on">All results<small>12</small></div>
+  <div class="row">Needs you<small>3</small></div>
+  <div class="label">Agents</div>
+  <div class="row"><div class="tile"></div>Morning Brief<small>Running</small></div>
+  <div class="row"><div class="tile"></div>Jira Sweeper<small>4:00 PM</small></div>
+  <div class="row"><div class="tile"></div>Teams Digest<small>Paused</small></div>
+  <div class="row"><div class="tile"></div>Contract Reader<small>Fri</small></div>
+  <div class="label">Rooms</div>
+  <div class="row"><div class="tile"></div>Launch readiness</div>
+  <div class="row"><div class="tile"></div>Supplier follow-ups</div>
+</aside>
+<section class="list">
+  <header><h1>All results</h1><small>Today</small></header>
+  <div class="item on"><div class="tile" style="background:#ffffff33"></div><b>Morning Brief</b><time>7:34 AM</time><div class="pre">Two items need a reply before noon: thermal vacuum test…</div></div>
+  <div class="item"><div class="tile"></div><b><span class="unread"></span>Jira Sweeper</b><time>Yesterday</time><div class="pre">Closed 6 stale tickets in SAT-BUS, 2 need your call</div></div>
+  <div class="item"><div class="tile"></div><b>Launch readiness</b><time>Yesterday</time><div class="pre">Priya: Can the brief include the range safety update?</div></div>
+  <div class="item"><div class="tile"></div><b><span class="unread"></span>Contract Reader</b><time>Mon</time><div class="pre">Flagged 3 clauses in the Vendor 7 MSA renewal</div></div>
+  <div class="item"><div class="tile"></div><b>Teams Digest</b><time>Mon</time><div class="pre">Paused by you. Last digest covered 4 channels</div></div>
+  <div class="item"><div class="tile"></div><b>Supplier follow-ups</b><time>Dec 5</time><div class="pre">You: Thanks, I'll check the lead times with Ops</div></div>
+</section>
+<main>
+  <header class="bar"><h2>Morning Brief</h2><p><span class="dot"></span>Running · reading 38 new emails</p><div class="grow"></div><button class="btn ghost">Details</button><button class="btn dark">Run now</button></header>
+  <div class="thread">
+    <div><div class="who">Morning Brief<span>7:34 AM</span></div>Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.
+      <div class="card"><div><b>Thermal vacuum test</b><span>Ops moved the slot to 1:00 PM</span></div><div><b>PO 44817 approval</b><span>Finance is waiting on your sign-off, $12,480</span></div><div><b>Design review notes</b><span>3 open actions, due Friday</span></div></div></div>
+    <div class="user">Draft the reply to Ops and put it in my Outlook drafts.</div>
+    <div><div class="who">Morning Brief<span>7:41 AM</span></div>Done. The draft is in Outlook, addressed to the Ops scheduling list.</div>
+  </div>
+  <div class="box">Message Morning Brief</div>
+</main>
+</body></html>
