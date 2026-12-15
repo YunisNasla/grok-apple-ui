@@ -65,7 +65,7 @@ export function StatusLine({ agent, live, short }) {
   const text = short ? statusShortLine(agent) : full;
   return html`
     <p class="status-line" data-status=${agent.status} aria-live=${live ? 'polite' : null} title=${short ? full : null}>
-      <${StatusDot} status=${agent.status} /><span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text.split(/(schedule paused)/i).map((p, i) => (i % 2 ? html`<span data-tone="danger">${p}</span>` : p))}</span>
+      ${(short || agent.status !== 'paused') && html`<${StatusDot} status=${agent.status} />`}<span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text.split(/(schedule paused)/i).map((p, i) => (i % 2 ? html`<span data-tone="danger">${p}</span>` : p))}</span>
     </p>`;
 }
 
