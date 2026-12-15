@@ -1,0 +1,9 @@
+SF-Pro.woff2
+
+Source: SF Pro/SF-Pro.ttf from https://github.com/bradleyhodges/SFWindows (font version 22.0d5e4),
+cut to wdth 100, wght 400-600 (opsz 17-28 kept), subset to Latin, punctuation and arrows, and converted
+to WOFF2 with fontTools.
+
+San Francisco (SF Pro) is proprietary to Apple Inc. Apple's font licence
+(https://developer.apple.com/fonts/) covers use on Apple platforms only. Using this file on Windows,
+Linux or the web is outside that licence. It was bundled here by choice, knowing that.

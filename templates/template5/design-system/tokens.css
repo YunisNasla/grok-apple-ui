@@ -4,6 +4,15 @@
    Everything else (type, spacing, radii, shadows, motion): Apple's language, from the apple.com
    stylesheets (raw extraction kept in tokens-apple.css for reference). */
 
+/* SF Pro for Windows/Linux (Macs use the system copy first and never fetch this).
+   Variable: wght 400-600, opsz 17-28, Latin subset. See vendor/fonts/NOTICE-SF-Pro. */
+@font-face {
+  font-family: "SF Pro";
+  src: local("SF Pro"), url("../vendor/fonts/SF-Pro.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -34,15 +43,17 @@
   --color-fill-secondary: #1010000a;
   --color-fill-accent: #006ceb;
   --color-fill-accent-ink: #ffffff;
+  --color-fill-danger: #c0362c;          /* destructive buttons; text red is too light to carry white text in dark */
+  --color-fill-danger-ink: #ffffff;
   --color-focus: #006ceb;
 
   /* Chat */
   --color-bubble-user: #111110;
   --color-bubble-user-ink: #ffffff;
-  --color-bubble-agent: #1010000a;
+  --color-bubble-agent: #f3f3f3;
 
   /* Sidebar */
-  --color-sidebar-tint: #fbfbfb;
+  --color-sidebar-tint: #f3f3f3;
   --color-sidebar-text: #141414;
   --color-sidebar-text-secondary: #14141499;
   --color-sidebar-separator: #14141426;
@@ -75,8 +86,8 @@
   --flame: #f59e2b;
   --star: #ffcf4a;
 
-  /* Type (Apple scale; system-ui renders Segoe UI on Windows) */
-  --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Type (Apple scale). Mac system SF first; elsewhere the bundled SF Pro, not system-ui (Segoe UI on Windows). */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI Variable Text", "Segoe UI", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: -0.01em;
   --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.016em;
@@ -148,6 +159,8 @@
   --color-fill-secondary: #ffffff0f;
   --color-fill-accent: #64b5ff;
   --color-fill-accent-ink: #141414;
+  --color-fill-danger: #d93d30;
+  --color-fill-danger-ink: #ffffff;
   --color-focus: #64b5ff;
 
   --color-bubble-user: #ecece8;

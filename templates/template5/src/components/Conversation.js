@@ -17,6 +17,10 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
     el.scrollTo({ top: el.scrollHeight, behavior: ready ? 'smooth' : 'instant' });
   }, [messages.length, typing]);
 
+  // Stop replaces Send while anything here is working: this agent's run or reply, or any running agent in the room.
+  const runningIds = agent ? [] : agents.filter((a) => !a.deleted && a.status === 'running' && room.members.includes(a.id)).map((a) => a.id);
+  const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
+  const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
   const sender = (id) => (id === 'me' ? me : people[id] || agents.find((a) => a.id === id));
   const copy = async () => {
     const lines = messages.filter((m) => m.from && m.text).map((m) => `${m.from === 'me' ? 'You' : sender(m.from).name}: ${m.text}`);
@@ -56,7 +60,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
             </li>`}
         </ol>
       </div>
-      <${Composer} key=${key} name=${name} isRoom=${!agent} onSend=${(text) => actions.send(key, text)} />
+      <${Composer} key=${key} name=${name} isRoom=${!agent} ready=${ready} busy=${busy} onStop=${stop} onSend=${(text) => actions.send(key, text)} />
     </div>`;
 }
 
@@ -123,29 +127,33 @@ function Message({ m, i, first, sender, thread, agent, actions }) {
     </li>`;
 }
 
-function Composer({ name, isRoom, onSend }) {
+function Composer({ name, isRoom, ready, busy, onStop, onSend }) {
   const [text, setText] = useState('');
   const file = useRef(null);
   const submit = (e) => {
     e.preventDefault();
     const t = text.trim();
-    if (!t) return;
+    if (!t || busy) return; // the draft waits until the run ends or is stopped
     onSend(t);
     setText('');
   };
   // shortcut: sends the file name only; upload once the agent service takes files.
   const attach = (e) => { const f = e.currentTarget.files[0]; if (f) onSend(`Attached ${f.name}`); e.currentTarget.value = ''; };
   return html`
-    <form class="composer" onSubmit=${submit}>
+    <form class="composer" onSubmit=${submit} data-ready=${ready}>
       <div class="composer-box">
         <input type="file" ref=${file} hidden onChange=${attach} />
-        <button type="button" class="attach" onClick=${() => file.current.click()} aria-label="Attach a file" title="Attach a file"><${Icon} name="plus" /></button>
+        <button type="button" class="attach" disabled=${busy} onClick=${() => file.current.click()} aria-label="Attach a file" title="Attach a file"><${Icon} name="plus" /></button>
         <label class="sr-only" for="composer-input">Message ${name}</label>
         <textarea id="composer-input" rows="1" placeholder="Message ${name}" value=${text}
           onInput=${(e) => setText(e.currentTarget.value)}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) submit(e); }}></textarea>
-        <button class="send" type="submit" disabled=${!text.trim()} aria-label="Send"><${Icon} name="arrow-up" size=${16} /></button>
+        <button class="send" type=${busy ? 'button' : 'submit'} data-busy=${busy} disabled=${!busy && !text.trim()}
+          onClick=${busy ? (e) => { e.preventDefault(); onStop(); } : null}
+          aria-label=${busy ? (isRoom ? 'Stop all agents' : 'Stop') : 'Send'} title=${busy ? (isRoom ? 'Stop all agents' : 'Stop') : null}>
+          <span class="send-icon arrow"><${Icon} name="arrow-up" size=${16} /></span>
+          <span class="send-icon stop"><${Icon} name="square" size=${12} /></span>
+        </button>
       </div>
-      <p class="composer-note">${isRoom ? 'Everyone in this room sees your message' : 'Runs on Luna, on this laptop'}</p>
     </form>`;
 }

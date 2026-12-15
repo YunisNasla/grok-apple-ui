@@ -11,10 +11,10 @@ export const people = {
 export const SOURCES = ['Outlook mail', 'Calendar', 'Teams', 'Jira', 'Documents folder', 'Telemetry archive'];
 export const SCHEDULES = ['Only when I run it', 'Every weekday', 'Every day', 'Every week'];
 
-// status: running | idle | paused | failed. The first three pinned agents show as tiles at the top of the sidebar.
+// status: running | idle | paused | failed. pinned: 0, or when it was pinned (tile order). At most 3 show as tiles atop the sidebar.
 export const agents = [
   {
-    id: 'brief', name: 'Morning Brief', icon: 'astronaut', tint: 'orange', status: 'running', pinned: true,
+    id: 'brief', name: 'Morning Brief', icon: 'astronaut', tint: 'orange', status: 'running', pinned: 1,
     doing: 'Reading 38 new emails',
     description: 'Reads overnight email and your calendar, then posts a summary before you start.',
     instructions: 'Every weekday, read my unread email and today\'s calendar. List what needs a reply today, with the deadline. Keep it under 150 words. Never send email without my OK.',
@@ -23,7 +23,7 @@ export const agents = [
     runs: [['Today 7:30 AM', '4 min'], ['Yesterday 7:30 AM', '3 min'], ['Mon 7:30 AM', '3 min']],
   },
   {
-    id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: true,
+    id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: 2,
     description: 'Closes stale tickets in your projects and flags the ones that need a decision.',
     instructions: 'In SAT-BUS and GND-OPS, find tickets with no update for 30 days. Close the ones marked Done in comments. List the rest for me with one line each.',
     schedule: 'Every day', time: '16:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
@@ -31,7 +31,7 @@ export const agents = [
     runs: [['Yesterday 4:00 PM', '6 min'], ['Mon 4:00 PM', '5 min']],
   },
   {
-    id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: true,
+    id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: 3,
     description: 'Checks test telemetry each morning and flags anything out of limits.',
     instructions: 'Each morning, read yesterday\'s thermal vac telemetry. Flag any channel outside its limits, with the time it happened. Never change the archive.',
     schedule: 'Every day', time: '06:00', next: 'Tomorrow 6:00 AM', last: 'Never',

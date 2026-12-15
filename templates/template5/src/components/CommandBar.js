@@ -14,6 +14,7 @@ export function CommandBar({ agents, rooms, theme, actions, onClose, closing }) 
     ...rooms.map((r) => ({ group: 'Rooms', label: r.name, icon: 'hash', run: () => actions.open({ kind: 'room', id: r.id }) })),
     { group: 'Actions', label: 'Open activity', icon: 'activity', run: () => actions.open({ kind: 'activity' }) },
     { group: 'Actions', label: 'New agent', icon: 'plus', run: actions.create },
+    { group: 'Actions', label: 'New room', icon: 'plus', run: actions.createRoom },
     { group: 'Actions', label: theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme', icon: theme === 'light' ? 'moon' : 'sun', run: actions.toggleTheme },
   ];
   const needle = q.trim().toLowerCase();

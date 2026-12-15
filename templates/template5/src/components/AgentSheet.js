@@ -4,13 +4,16 @@ import { Avatar } from '../ui.js';
 import { AGENT_ICONS, TINTS } from '../agent-icons.js';
 import { SOURCES, SCHEDULES } from '../data.js';
 
-const BLANK = { name: '', description: '', instructions: '', icon: 'classic', tint: 'blue', pinned: false, schedule: 'Only when I run it', time: '09:00', sources: [] };
+const BLANK = { name: '', description: '', instructions: '', icon: 'classic', tint: 'blue', pinned: 0, schedule: 'Only when I run it', time: '09:00', sources: [] };
 
-export function AgentSheet({ agent, onSave, onClose }) {
+export function AgentSheet({ agent, pinFull, onSave, onClose }) {
   const ref = useRef(null);
-  const [v, setV] = useState(agent ? { ...agent } : BLANK);
+  // A new agent starts on a random color; editing keeps the agent's own.
+  const [v, setV] = useState(() => agent ? { ...agent } : { ...BLANK, tint: TINTS[Math.floor(Math.random() * TINTS.length)] });
   const [error, setError] = useState('');
   const [closing, setClosing] = useState(false);
+  // Icons animate only once you pick one, so the preselected icon stays still when the sheet opens.
+  const [picked, setPicked] = useState(false);
   // Play the short exit (see .sheet[data-closing]) before unmounting. Keep in step with --duration-fast.
   const close = (after = onClose) => { if (closing) return; setClosing(true); setTimeout(after, 140); };
   const set = (k) => (e) => setV({ ...v, [k]: e.currentTarget.value });
@@ -46,20 +49,22 @@ export function AgentSheet({ agent, onSave, onClose }) {
 
           <fieldset class="field">
             <legend>Icon</legend>
-            <div class="icon-grid">
-              ${AGENT_ICONS.map((i) => html`
-                <label class="icon-choice" title=${i.label}>
-                  <input type="radio" name="icon" value=${i.id} checked=${v.icon === i.id} onChange=${set('icon')} />
-                  <${Avatar} agent=${{ icon: i.id, tint: v.tint }} size=${32} />
-                  <span class="sr-only">${i.label}</span>
-                </label>`)}
-            </div>
-            <div class="tint-row">
-              ${TINTS.map((t) => html`
-                <label class="tint-choice" title=${t}>
-                  <input type="radio" name="tint" value=${t} checked=${v.tint === t} onChange=${set('tint')} />
-                  <span data-tint=${t}></span><span class="sr-only">${t === 'ink' ? 'Black or white' : t}</span>
-                </label>`)}
+            <div class="group appearance" data-tint=${v.tint}>
+              <div class="icon-grid" data-picked=${picked || null}>
+                ${AGENT_ICONS.map((i) => html`
+                  <label class="icon-choice" title=${i.label}>
+                    <input type="radio" name="icon" value=${i.id} checked=${v.icon === i.id} onChange=${(e) => { set('icon')(e); setPicked(true); }} />
+                    <${Avatar} agent=${{ icon: i.id, tint: v.tint }} size=${52} />
+                    <span class="sr-only">${i.label}</span>
+                  </label>`)}
+              </div>
+              <div class="tint-row">
+                ${TINTS.map((t) => html`
+                  <label class="tint-choice" title=${t}>
+                    <input type="radio" name="tint" value=${t} checked=${v.tint === t} onChange=${set('tint')} />
+                    <span data-tint=${t}></span><span class="sr-only">${t === 'ink' ? 'Black or white' : t}</span>
+                  </label>`)}
+              </div>
             </div>
           </fieldset>
 
@@ -96,7 +101,9 @@ export function AgentSheet({ agent, onSave, onClose }) {
           </fieldset>
 
           <div class="group checks">
-            <label><input type="checkbox" checked=${v.pinned} onChange=${(e) => setV({ ...v, pinned: e.currentTarget.checked })} />Pin to the top of the sidebar</label>
+            <label><input type="checkbox" checked=${!!v.pinned} disabled=${pinFull && !agent?.pinned}
+              onChange=${(e) => setV({ ...v, pinned: e.currentTarget.checked ? agent?.pinned || Date.now() : 0 })} />
+              Pin to the top of the sidebar${pinFull && !agent?.pinned && html`<span class="muted push">3 pinned already</span>`}</label>
           </div>
         </div>
 

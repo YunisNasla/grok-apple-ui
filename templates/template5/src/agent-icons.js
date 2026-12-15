@@ -68,6 +68,6 @@ export const TINTS = ['blue', 'teal', 'violet', 'pink', 'green', 'orange', 'brow
 export function Avatar({ agent, size = 40, thinking = agent.status === 'running' }) {
   const icon = AGENT_ICONS.find((i) => i.id === agent.icon) || AGENT_ICONS[0];
   // Icon markup comes from this static module, never from user or agent text.
-  return html`<svg class="avatar" data-tint=${agent.tint} data-thinking=${thinking} width=${size} height=${size}
+  return html`<svg class="avatar" data-icon=${icon.id} data-tint=${agent.tint} data-thinking=${thinking} width=${size} height=${size}
     viewBox="0 0 40 40" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: icon.svg }} />`;
 }
