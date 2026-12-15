@@ -2,9 +2,13 @@ import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Avatar } from '../ui.js';
 import { AGENT_ICONS, TINTS } from '../agent-icons.js';
-import { SOURCES, SCHEDULES } from '../data.js';
+import { SOURCES, FREQUENCIES, WEEKDAYS } from '../data.js';
+import { Select, TimePicker } from './Picker.js';
 
-const BLANK = { name: '', description: '', instructions: '', icon: 'classic', tint: 'blue', pinned: 0, schedule: 'Only when I run it', time: '09:00', sources: [] };
+// Until is always after From: each picker is limited by the other.
+const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+
+const BLANK = { name: '', description: '', instructions: '', icon: 'classic', tint: 'blue', pinned: 0, days: [], every: 1440, from: '09:00', until: '17:00', sources: [] };
 
 export function AgentSheet({ agent, pinFull, onSave, onClose }) {
   const ref = useRef(null);
@@ -24,9 +28,13 @@ export function AgentSheet({ agent, pinFull, onSave, onClose }) {
     e.preventDefault();
     const name = v.name.trim();
     if (!name) { setError('Give the agent a name'); ref.current.querySelector('#agent-name').focus(); return; }
-    const values = { ...v, name, description: v.description.trim(), instructions: v.instructions.trim() };
+    // Only the sheet's own fields go back: `v` copied the agent when the sheet opened, and its status, runs etc. may be stale now.
+    const fields = Object.fromEntries(Object.keys(BLANK).map((k) => [k, v[k]]));
+    const values = { ...fields, id: agent?.id, name, description: v.description.trim(), instructions: v.instructions.trim() };
     close(() => onSave(values));
   };
+  const toggleDay = (d) => setV({ ...v, days: v.days.includes(d) ? v.days.filter((x) => x !== d) : [...v.days, d] });
+  const manual = v.days.length === 0;
   const toggleSource = (s) => setV({ ...v, sources: v.sources.includes(s) ? v.sources.filter((x) => x !== s) : [...v.sources, s] });
 
   return html`
@@ -79,18 +87,31 @@ export function AgentSheet({ agent, pinFull, onSave, onClose }) {
               placeholder="Tell the agent what to do, what to read and what never to do"></textarea>
           </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="agent-schedule">Schedule</label>
-              <select id="agent-schedule" value=${v.schedule} onChange=${set('schedule')}>
-                ${SCHEDULES.map((s) => html`<option value=${s}>${s}</option>`)}
-              </select>
+          <fieldset class="field">
+            <legend>Schedule</legend>
+            <div class="day-row">
+              ${WEEKDAYS.map(([d, label]) => html`
+                <button type="button" aria-pressed=${v.days.includes(d)} onClick=${() => toggleDay(d)}>${label}</button>`)}
             </div>
-            <div class="field">
-              <label for="agent-time">Time</label>
-              <input id="agent-time" type="time" value=${v.time} onInput=${set('time')} disabled=${v.schedule === 'Only when I run it'} />
+            ${manual && html`<p class="field-hint">No days picked, so it runs only when you start it.</p>`}
+            <div class="field-row schedule-row" data-off=${manual || null}>
+              <div class="field">
+                <label for="agent-every">How often</label>
+                <${Select} id="agent-every" label="How often" value=${v.every} options=${FREQUENCIES} disabled=${manual}
+                  onChange=${(every) => setV({ ...v, every })} />
+              </div>
+              <div class="field">
+                <label for="agent-from">From</label>
+                <${TimePicker} id="agent-from" label="From" value=${v.from} max=${toMin(v.until) - 1} disabled=${manual}
+                  onChange=${(from) => setV({ ...v, from })} />
+              </div>
+              <div class="field">
+                <label for="agent-until">Until</label>
+                <${TimePicker} id="agent-until" label="Until" value=${v.until} min=${toMin(v.from) + 1} disabled=${manual}
+                  onChange=${(until) => setV({ ...v, until })} />
+              </div>
             </div>
-          </div>
+          </fieldset>
 
           <fieldset class="field">
             <legend>Data sources</legend>

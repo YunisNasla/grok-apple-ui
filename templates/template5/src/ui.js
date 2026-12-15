@@ -1,6 +1,7 @@
 import { html } from 'htm/preact';
 import { useState, useRef } from 'preact/hooks';
 import { ICONS } from './icons.js';
+import { WEEKDAYS } from './data.js';
 
 // Icon markup comes from our own static modules, never from user or agent text.
 export const Icon = ({ name, size = 16 }) =>
@@ -34,7 +35,8 @@ export const PersonAvatar = ({ person, size = 24 }) =>
 // Sidebar form: the state and the next run first, so the part that matters survives a narrow column.
 function statusShortLine(a) {
   const when = (a.next || '').replace(/^(Today|Tomorrow)/, (w) => w.toLowerCase());
-  const next = a.schedule === 'Only when I run it' || !when ? 'runs when you start it' : `next ${when}`;
+  const next = a.wasPaused ? 'schedule paused'
+    : isManual(a) || !when ? 'runs when you start it' : `next ${when}`;
   if (a.status === 'running') return `Running · ${next}`;
   if (a.status === 'paused') return 'Paused';
   if (a.status === 'failed') return `Failed · ${next}`;
@@ -44,20 +46,26 @@ function statusShortLine(a) {
 export function statusLine(a) {
   const lc = (t) => (t || '').replace(/^(Today|Tomorrow|Yesterday)/, (w) => w.toLowerCase());
   const when = lc(a.next), last = lc(a.last);
-  const next = a.schedule === 'Only when I run it' || !when ? 'runs when you start it' : `next run ${when}`;
+  const next = a.wasPaused ? 'schedule paused' // a manual run on a paused agent
+    : isManual(a) || !when ? 'runs when you start it' : `next run ${when}`;
   if (a.status === 'running') return `${a.doing || 'Working'} · ${next}`;
-  if (a.status === 'paused') return `Paused · last ran ${last}`;
+  if (a.status === 'paused') return `Schedule paused · last ran ${last}`;
   if (a.status === 'failed') return `Last run failed ${last} · ${next}`;
   return `${next[0].toUpperCase() + next.slice(1)} · last ran ${last}`;
 }
 
+// Tooltip for both Stop buttons (toolbar and details), so they can't drift apart.
+export const stopTitle = (a) => (isManual(a) ? 'Ends this run'
+  : a.wasPaused ? 'Ends this run. The schedule stays paused.' : 'Ends this run. Scheduled runs continue.');
+
 // Keyed by its text, so each change crossfades in (see .status-text in app.css).
+// "Schedule paused" is drawn red, so a paused schedule reads at a glance.
 export function StatusLine({ agent, live, short }) {
   const full = statusLine(agent);
   const text = short ? statusShortLine(agent) : full;
   return html`
     <p class="status-line" data-status=${agent.status} aria-live=${live ? 'polite' : null} title=${short ? full : null}>
-      <${StatusDot} status=${agent.status} /><span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text}</span>
+      <${StatusDot} status=${agent.status} /><span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text.split(/(schedule paused)/i).map((p, i) => (i % 2 ? html`<span data-tone="danger">${p}</span>` : p))}</span>
     </p>`;
 }
 
@@ -65,7 +73,7 @@ export function statusShort(a) {
   if (a.status === 'running') return 'Running';
   if (a.status === 'paused') return 'Paused';
   if (a.status === 'failed') return 'Failed';
-  if (a.schedule === 'Only when I run it') return 'Manual';
+  if (isManual(a)) return 'Manual';
   const m = a.next.match(/^(.*?)\s*(\d{1,2}:\d{2} [AP]M)$/); // "Today 4:00 PM" -> "4:00 PM", "Fri 9:00 AM" -> "Fri"
   return !m ? a.next : m[1] === 'Today' ? m[2] : m[1];
 }
@@ -77,9 +85,37 @@ export function formatTime(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-// shortcut: demo label, not a real scheduler; replace with the next run time the agent service reports.
-export function nextRun(schedule, time) {
-  if (schedule === 'Only when I run it') return '';
-  const day = schedule === 'Every week' ? new Date().toLocaleDateString('en-US', { weekday: 'short' }) : 'Tomorrow';
-  return `${day} ${formatTime(time)}`;
+// No days picked means the agent runs only when you start it.
+export const isManual = (a) => !a.days?.length;
+
+// "Weekdays", "Every day", "Weekends", or the days themselves, Monday first: "Mon, Wed, Fri".
+export function scheduleLabel(a) {
+  const names = WEEKDAYS.filter(([n]) => a.days.includes(n)).map(([, name]) => name).join(', ');
+  return { 'Mon, Tue, Wed, Thu, Fri, Sat, Sun': 'Every day', 'Mon, Tue, Wed, Thu, Fri': 'Weekdays', 'Sat, Sun': 'Weekends' }[names] ?? names;
+}
+
+const minutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+
+// The next time this schedule fires, as a label: "Today 4:00 PM", "Tomorrow …", "Mon …", or "Dec 22 …" a week out.
+// Runs start at From and repeat every `every` minutes while before Until; once a day runs at From only.
+// `now` is a parameter only for testing.
+// shortcut: demo label, not a real scheduler, and nothing stops a run at Until; replace with what the agent service reports.
+export function nextRun(a, now = new Date()) {
+  if (isManual(a)) return '';
+  const from = minutes(a.from), until = minutes(a.until);
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  for (let d = 0; d <= 7; d++) {
+    const day = new Date(today); day.setDate(day.getDate() + d);
+    if (!a.days.includes(day.getDay())) continue;
+    for (let t = from; t === from || (a.every < 1440 && t < until); t += a.every) {
+      const at = new Date(day); at.setMinutes(t);
+      if (at <= now) continue;
+      const hhmm = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      const label = d === 0 ? 'Today' : d === 1 ? 'Tomorrow'
+        : d < 7 ? at.toLocaleDateString('en-US', { weekday: 'short' })
+        : at.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return `${label} ${formatTime(hhmm)}`;
+    }
+  }
+  return '';
 }

@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
-import { Icon, Avatar, PersonAvatar, StatusLine, formatTime } from '../ui.js';
-import { me, people } from '../data.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
+import { me, people, FREQUENCIES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
   return html`
@@ -14,6 +14,7 @@ export function Details({ agent, room, agents, actions, closing }) {
 }
 
 function AgentDetails({ agent: a, actions }) {
+  const paused = a.status === 'paused' || a.wasPaused; // wasPaused: a manual run on a paused agent
   return html`
     <div class="details-body">
       <div class="identity">
@@ -26,19 +27,23 @@ function AgentDetails({ agent: a, actions }) {
       ${a.status === 'failed' && a.error && html`<div class="notice" role="alert"><${Icon} name="circle-alert" /><p>${a.error}</p></div>`}
 
       <div class="details-actions">
-        ${a.status === 'paused'
-          ? html`<button class="btn secondary" onClick=${() => actions.resume(a.id)}><${Icon} name="play" size=${14} />Resume</button>`
-          : html`<button class="btn secondary" onClick=${() => actions.pause(a.id)}
-              title=${a.status === 'running' ? 'Stops this run and skips scheduled runs until you resume' : 'Skips scheduled runs until you resume'}><${Icon} name="pause" size=${14} />Pause</button>`}
+        ${a.status === 'running'
+          ? html`<button key="stop" class="btn secondary swap" onClick=${() => actions.stop(a.id)} title=${stopTitle(a)}><${Icon} name="square" size=${14} />Stop</button>`
+          : a.status === 'paused'
+          ? html`<button key="resume" class="btn secondary swap" onClick=${() => actions.resume(a.id)}><${Icon} name="play" size=${14} />Resume</button>`
+          : html`<button key="pause" class="btn secondary swap" onClick=${() => actions.pause(a.id)}
+              title="Skips scheduled runs until you resume"><${Icon} name="pause" size=${14} />Pause</button>`}
         <button class="btn secondary" onClick=${() => actions.edit(a)}><${Icon} name="pencil" size=${14} />Edit</button>
       </div>
 
       <section>
-        <h4 class="group-title">Schedule</h4>
+        <h4 class="group-title schedule-title" key=${paused ? 'paused' : 'on'} data-tone=${paused ? 'danger' : null}>${paused ? 'Schedule paused' : 'Schedule'}</h4>
         <dl class="group">
-          <div><dt>Repeats</dt><dd>${a.schedule}</dd></div>
-          ${a.schedule !== 'Only when I run it' && html`<div><dt>Time</dt><dd>${formatTime(a.time)}</dd></div>`}
-          ${a.next && html`<div><dt>Next run</dt><dd>${a.next}</dd></div>`}
+          ${isManual(a) ? html`<div><dt>Repeats</dt><dd>Only when you start it</dd></div>` : html`
+            <div><dt>Days</dt><dd class="swap-value" key=${scheduleLabel(a)}>${scheduleLabel(a)}</dd></div>
+            <div><dt>How often</dt><dd class="swap-value" key=${a.every}>${FREQUENCIES.find(([m]) => m === a.every)[1]}</dd></div>
+            <div><dt>Window</dt><dd class="swap-value" key=${a.from + a.until}>${formatTime(a.from)} – ${formatTime(a.until)}</dd></div>`}
+          ${a.next && html`<div class="next-row"><dt>Next run</dt><dd>${a.next}</dd></div>`}
         </dl>
       </section>
 

@@ -9,7 +9,7 @@ import { Details } from './components/Details.js';
 import { AgentSheet } from './components/AgentSheet.js';
 import { RoomSheet } from './components/RoomSheet.js';
 import { CommandBar } from './components/CommandBar.js';
-import { nextRun, usePresence } from './ui.js';
+import { nextRun, isManual, usePresence } from './ui.js';
 
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const savedTheme = localStorage.getItem('sa4-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -71,20 +71,26 @@ function App() {
       reply(key, `Connected. I'll read the ${source.toLowerCase()} on my next run.`);
     },
     runNow(id) {
-      patchAgent(id, { status: 'running', doing: 'Starting', error: null });
-      post(id, { event: `Run started ${now()}, you pressed Run now` });
+      // A manual run on a paused agent leaves the schedule paused when it ends or is stopped.
+      const wasPaused = agents.find((a) => a.id === id).status === 'paused';
+      patchAgent(id, { status: 'running', doing: 'Starting', error: null, wasPaused });
+      post(id, { event: `Run started ${now()}` });
       later(id, 1500, () => patchAgent(id, { doing: 'Reading sources' }));
       later(id, 4500, () => {
         setAgents((list) => list.map((a) => (a.id === id && a.status === 'running'
-          ? { ...a, status: 'idle', doing: null, last: `Today ${now()}`, runs: [[`Today ${now()}`, '1 min'], ...a.runs] } : a)));
+          ? { ...a, status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null, last: `Today ${now()}`, runs: [[`Today ${now()}`, '1 min'], ...a.runs] } : a)));
         post(id, { from: id, at: now(), text: 'Run finished. Nothing new since my last result.' });
       });
     },
     stop(id) {
       cancel(id);
       if (typing === id) setTyping(null);
-      patchAgent(id, { status: 'idle', doing: null });
-      post(id, { event: `Stopped by you, ${now()}` });
+      const a = agents.find((x) => x.id === id);
+      patchAgent(id, { status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null });
+      // Say the schedule survives, so Stop isn't mistaken for Pause.
+      const still = !isManual(a) && a.next && !a.wasPaused
+        ? `. Next run ${a.next.replace(/^(Today|Tomorrow)/, (w) => w.toLowerCase())} is still on.` : '';
+      post(id, { event: `Stopped by you, ${now()}${still}` });
     },
     stopAll(key, ids) {
       ids.forEach(actions.stop);
@@ -92,15 +98,13 @@ function App() {
       post(key, { event: `Stopped ${new Intl.ListFormat('en').format(names)} by you, ${now()}` });
     },
     pause(id) {
-      const wasRunning = agents.find((a) => a.id === id).status === 'running';
-      cancel(id);
-      patchAgent(id, { status: 'paused', doing: null, next: '' });
-      post(id, { event: `${wasRunning ? 'Run stopped and paused' : 'Paused'} by you, ${now()}` });
+      patchAgent(id, { status: 'paused', next: '' });
+      post(id, { event: `Schedule paused by you, ${now()}` });
     },
     resume(id) {
       const a = agents.find((x) => x.id === id);
-      patchAgent(id, { status: 'idle', next: nextRun(a.schedule, a.time) });
-      post(id, { event: `Resumed by you, ${now()}` });
+      patchAgent(id, { status: 'idle', next: nextRun(a) });
+      post(id, { event: `Schedule resumed by you, ${now()}` });
     },
     togglePin(id) {
       setAgents((list) => {
@@ -119,8 +123,10 @@ function App() {
     edit(agent) { setSheet({ agent }); },
     create() { setSheet({ agent: null }); },
     save(values) {
-      const next = nextRun(values.schedule, values.time);
-      if (values.id) patchAgent(values.id, { ...values, next: values.status === 'paused' ? 'Paused' : next });
+      const next = nextRun(values);
+      // Read the agent as it is now, not as it was when the sheet opened: a run may have started or ended since.
+      if (values.id) setAgents((list) => list.map((a) => (a.id === values.id
+        ? { ...a, ...values, next: a.status === 'paused' || a.wasPaused ? '' : next } : a)));
       else {
         const id = 'agent-' + Date.now();
         setAgents((list) => [...list, { ...values, id, status: 'idle', next, last: 'Never', runs: [] }]);

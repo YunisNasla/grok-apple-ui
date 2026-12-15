@@ -135,6 +135,13 @@ html[data-ready] .toolbar .status-text {
 }
 /* Run now / Stop swap crossfades the same way, but not on first paint. */
 .thread[data-ready="true"] .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
+/* Pausing, resuming or running changes the details button (Stop / Pause / Resume), the Schedule title, the red
+   "schedule paused" phrase and the Next run row at once: all crossfade the same way. The row's exit is instant. */
+html[data-ready] .details-actions .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
+html[data-ready] :is(.details .schedule-title, .details .next-row, .details .swap-value, .status-line [data-tone="danger"]) {
+  transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(2px); }
+}
 /* The approval result and the Copy → check icon swap the same way, both directions. */
 .thread[data-ready="true"] .card-done {
   transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
@@ -401,6 +408,8 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .identity .status-text { white-space: normal; overflow: visible; }
 .description { color: var(--color-text-secondary); }
 .details-actions { display: flex; justify-content: center; gap: 8px; }
+/* Stop / Pause / Resume share one width (Resume's), so the label swap never shoves Edit sideways. */
+.details-actions .btn.swap { min-width: 7.5em; }
 .details .group > * { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .details dl.group > div { justify-content: space-between; }
 .details .group dd { color: var(--color-text-secondary); text-align: right; }
@@ -451,26 +460,72 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .field > label, .field > legend { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); padding: 0; margin-bottom: 6px; }
 .field > label { margin-bottom: 0; }
 .field-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; }
-.field input:not([type="radio"], [type="checkbox"]), .field select, .field textarea {
+.field input:not([type="radio"], [type="checkbox"]), .field .picker-trigger, .field textarea {
   width: 100%; min-height: 36px; padding: 0 12px;
   border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-elevated);
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-/* Own chevron: the native one hugs the edge and indents the text past the other fields. Inset 12px to match the left. */
-.field select {
-  appearance: none; padding-right: 36px;
-  background: var(--color-bg-elevated) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23737373' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px;
-}
-[data-theme="dark"] .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a3a3a3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .field textarea { padding: 8px 12px; resize: vertical; line-height: var(--leading-body-sm); }
-.field :is(input, select, textarea):focus-visible { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
-.field :is(input, select):disabled { opacity: 0.42; }
+.field :is(input, .picker-trigger, textarea):focus-visible { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+.field :is(input, .picker-trigger):disabled { opacity: 0.42; }
 .field [aria-invalid="true"], .field [aria-invalid="true"]:focus-visible { border-color: var(--color-text-danger); }
 .field [aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-text-danger) 24%, transparent); }
 .field-error {
   font-size: var(--text-caption); color: var(--color-text-danger);
   transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   @starting-style { opacity: 0; transform: translateY(-2px); }
+}
+/* Schedule: day toggles, then How often / From / Until. Turning off every day dims the row as one piece. */
+.day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-row button {
+  height: 36px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-elevated);
+  font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-out);
+}
+.day-row button[aria-pressed="true"] { background: var(--color-fill-accent); border-color: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+.day-row button:active { transform: scale(0.97); }
+.day-row button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .day-row button[aria-pressed="false"]:hover { background: var(--color-bg-tertiary); color: var(--color-text); }
+}
+.schedule-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); margin-top: 6px; transition: opacity var(--duration-medium) var(--ease-out); }
+.schedule-row[data-off] { opacity: 0.42; }
+.schedule-row .picker-trigger:disabled { opacity: 1; }
+.field-hint {
+  font-size: var(--text-caption); color: var(--color-text-secondary);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(-2px); }
+}
+/* Pickers (Picker.js): How often, From and Until. App-drawn, so macOS and Windows match. The trigger is a field;
+   the popup is the right-click .menu shell, opened as a popover so the sheet can't clip it. */
+.field .picker-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.picker-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.picker-trigger svg { flex: none; color: var(--color-text-secondary); }
+.field .picker-trigger[aria-expanded="true"] { border-color: var(--color-focus); }
+.picker-pop { position: fixed; inset: auto; margin: 0; border: 0; color: inherit; overflow: visible; } /* undo the [popover] UA box */
+.picker-pop .menu-item span.picker-check { display: inline-grid; width: 15px; flex: none; } /* beats the later .menu-item span:first-of-type */
+.menu-item span.picker-check + span { flex: 1; white-space: nowrap; }
+.time-pop { padding: 6px; }
+.time-cols { display: grid; grid-template-columns: 52px 52px 56px; }
+.time-col { position: relative; max-height: 232px; overflow-y: auto; scrollbar-width: none; display: grid; align-content: start; gap: 2px; padding: 0 4px; }
+.time-col::-webkit-scrollbar { display: none; }
+.time-col + .time-col { border-left: 0.5px solid var(--color-divider); }
+/* Fade the scrolling columns at both ends, so there's visibly more above and below. */
+.time-col[data-scroll] { padding-block: 12px; mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.time-opt {
+  height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); outline: none; cursor: default;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.time-opt[aria-selected="true"] { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); font-weight: var(--weight-semibold); }
+.time-opt[aria-disabled="true"] { color: var(--color-text-tertiary); }
+.time-opt:focus-visible { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px color-mix(in srgb, var(--color-focus) 60%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .time-opt:not([aria-selected="true"], [aria-disabled="true"]):hover { background: var(--color-bg-tertiary); }
 }
 /* Icon + color picker: one group like Data sources; tiles fill equal columns so both rows span the width.
    The selection takes the chosen tint (--tint from .appearance[data-tint]). */
@@ -622,6 +677,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .toolbar .btn:has(.btn-label) { width: 32px; padding: 0; }
   .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .field-row { grid-template-columns: minmax(0, 1fr) 120px; }
+  .schedule-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .schedule-row > :first-child { grid-column: 1 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -634,7 +691,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .details { @starting-style { opacity: 0; transform: none; } }
   .details[data-closing] { transform: none; }
   .palette, .palette[data-closing] { scale: 1; @starting-style { opacity: 0; scale: 1; } }
-  .field-error { @starting-style { opacity: 0; transform: none; } }
+  .field-error, .field-hint { @starting-style { opacity: 0; transform: none; } }
+  .day-row button:active { transform: none; }
   .thread[data-ready="true"] .icon-swap { @starting-style { opacity: 0; scale: 1; filter: none; } }
   .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
   .segmented::before, .app { transition: none; }

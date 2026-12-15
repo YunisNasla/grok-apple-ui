@@ -9,7 +9,11 @@ export const people = {
 };
 
 export const SOURCES = ['Outlook mail', 'Calendar', 'Teams', 'Jira', 'Documents folder', 'Telemetry archive'];
-export const SCHEDULES = ['Only when I run it', 'Every weekday', 'Every day', 'Every week'];
+// How often a schedule runs on each picked day, in minutes. 1440 = once a day, at its From time.
+export const FREQUENCIES = [[15, 'Every 15 minutes'], [30, 'Every 30 minutes'], [60, 'Every hour'], [120, 'Every 2 hours'],
+  [240, 'Every 4 hours'], [480, 'Every 8 hours'], [1440, 'Once a day']];
+// Day buttons, Monday first. Numbers are Date.getDay() (0 = Sunday).
+export const WEEKDAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
 
 // status: running | idle | paused | failed. pinned: 0, or when it was pinned (tile order). At most 3 show as tiles atop the sidebar.
 export const agents = [
@@ -18,7 +22,7 @@ export const agents = [
     doing: 'Reading 38 new emails',
     description: 'Reads overnight email and your calendar, then posts a summary before you start.',
     instructions: 'Every weekday, read my unread email and today\'s calendar. List what needs a reply today, with the deadline. Keep it under 150 words. Never send email without my OK.',
-    schedule: 'Every weekday', time: '07:30', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
+    days: [1, 2, 3, 4, 5], every: 1440, from: '07:30', until: '09:00', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
     sources: ['Outlook mail', 'Calendar'],
     runs: [['Today 7:30 AM', '4 min'], ['Yesterday 7:30 AM', '3 min'], ['Mon 7:30 AM', '3 min']],
   },
@@ -26,7 +30,7 @@ export const agents = [
     id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: 2,
     description: 'Closes stale tickets in your projects and flags the ones that need a decision.',
     instructions: 'In SAT-BUS and GND-OPS, find tickets with no update for 30 days. Close the ones marked Done in comments. List the rest for me with one line each.',
-    schedule: 'Every day', time: '16:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
+    days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '16:00', until: '17:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
     sources: ['Jira'],
     runs: [['Yesterday 4:00 PM', '6 min'], ['Mon 4:00 PM', '5 min']],
   },
@@ -34,7 +38,7 @@ export const agents = [
     id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: 3,
     description: 'Checks test telemetry each morning and flags anything out of limits.',
     instructions: 'Each morning, read yesterday\'s thermal vac telemetry. Flag any channel outside its limits, with the time it happened. Never change the archive.',
-    schedule: 'Every day', time: '06:00', next: 'Tomorrow 6:00 AM', last: 'Never',
+    days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '06:00', until: '08:00', next: 'Tomorrow 6:00 AM', last: 'Never',
     sources: [],
     runs: [],
   },
@@ -42,7 +46,7 @@ export const agents = [
     id: 'teams', name: 'Teams Digest', icon: 'headset', tint: 'pink', status: 'paused',
     description: 'Summarizes the channels you follow into one daily digest.',
     instructions: 'Summarize #program-office, #thermal and #launch-ops. Skip bot messages. Mention me only when someone asks me something.',
-    schedule: 'Every weekday', time: '12:00', next: '', last: 'Mon 12:00 PM',
+    days: [1, 2, 3, 4, 5], every: 1440, from: '12:00', until: '13:00', next: '', last: 'Mon 12:00 PM',
     sources: ['Teams'],
     runs: [['Mon 12:00 PM', '2 min'], ['Fri 12:00 PM', '2 min']],
   },
@@ -51,7 +55,7 @@ export const agents = [
     error: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open.',
     description: 'Reads new contracts in your folder and flags clauses that need legal review.',
     instructions: 'Watch Documents\\Contracts. For each new file, list indemnity, liability cap and termination clauses that differ from our standard terms.',
-    schedule: 'Every week', time: '09:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
+    days: [5], every: 1440, from: '09:00', until: '11:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
     sources: ['Documents folder'],
     runs: [['Mon 9:00 AM', 'Failed'], ['Dec 1 9:00 AM', '7 min']],
   },
@@ -59,7 +63,7 @@ export const agents = [
     id: 'timesheet', name: 'Timesheet Helper', icon: 'hardhat', tint: 'green', status: 'idle',
     description: 'Fills in your weekly timesheet from your calendar for you to check.',
     instructions: 'Every Friday, draft my timesheet from calendar events, by charge code. Leave it unsubmitted for me to review.',
-    schedule: 'Every week', time: '15:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
+    days: [5], every: 1440, from: '15:00', until: '16:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
     sources: ['Calendar'],
     runs: [['Dec 5 3:00 PM', '1 min']],
   },
@@ -86,7 +90,7 @@ export const threads = {
     { from: 'me', at: '7:40 AM', text: 'Draft the reply to Ops confirming 1:00 PM.' },
     { from: 'brief', at: '7:41 AM', text: 'Here it is. I\'ll send it from your Outlook once you say so.',
       approval: { title: 'Reply to Ops scheduling', meta: 'Confirms the 1:00 PM thermal vac slot · 3 recipients', state: null } },
-    { event: 'Run started 9:15 AM, you pressed Run now' },
+    { event: 'Run started 9:15 AM' },
   ],
   jira: [
     { day: 'Yesterday' },
@@ -110,7 +114,7 @@ export const threads = {
   teams: [
     { day: 'Monday' },
     { from: 'teams', at: '12:01 PM', text: 'Digest of 3 channels:\n- #thermal: the chamber is booked through Thursday.\n- #launch-ops: @Priya asked who owns the range safety brief.\n- #program-office: nothing new for you.' },
-    { event: 'Paused by you, Mon 2:10 PM' },
+    { event: 'Schedule paused by you, Mon 2:10 PM' },
   ],
   contracts: [
     { day: 'Monday' },

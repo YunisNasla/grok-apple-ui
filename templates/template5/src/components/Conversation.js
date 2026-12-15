@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle } from '../ui.js';
 import { me, people } from '../data.js';
 
 export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
@@ -46,7 +46,8 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
             </button>
             <button class="btn secondary" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen}><${Icon} name="panel-right" size=${14} /><span class="btn-label">Details</span></button>
             ${agent && (agent.status === 'running'
-              ? html`<button key="stop" class="btn secondary swap" onClick=${() => actions.stop(agent.id)}><${Icon} name="square" size=${14} />Stop</button>`
+              ? html`<button key="stop" class="btn secondary swap" onClick=${() => actions.stop(agent.id)}
+                  title=${stopTitle(agent)}><${Icon} name="square" size=${14} />Stop</button>`
               : html`<button key="run" class="btn primary swap" onClick=${() => actions.runNow(agent.id)}><${Icon} name="play" size=${14} />Run now</button>`)}
           </div>
         </header>
