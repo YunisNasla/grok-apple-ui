@@ -5,6 +5,7 @@
 html, body { height: 100%; margin: 0; }
 body {
   font-family: var(--font-sans);
+  font-weight: var(--weight-regular);
   font-size: var(--text-body-sm);
   line-height: var(--leading-body-sm);
   letter-spacing: var(--tracking-body-sm);

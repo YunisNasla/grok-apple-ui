@@ -4,12 +4,13 @@
    Everything else (type, spacing, radii, shadows, motion): Apple's language, from the apple.com
    stylesheets (raw extraction kept in tokens-apple.css for reference). */
 
-/* SF Pro for Windows/Linux (Macs use the system copy first and never fetch this).
-   Variable: wght 400-600, opsz 17-28, Latin subset. See vendor/fonts/NOTICE-SF-Pro. */
+/* Inter, bundled for every platform (SIL OFL, see vendor/fonts/LICENSE-Inter). Variable: wght 100-900,
+   opsz 14-32, Latin subset (Google Fonts v21). No local(): an installed static Inter would snap the
+   in-between weights below to 400/600. */
 @font-face {
-  font-family: "SF Pro";
-  src: local("SF Pro"), url("../vendor/fonts/SF-Pro.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Inter";
+  src: url("../vendor/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
@@ -86,16 +87,17 @@
   --flame: #f59e2b;
   --star: #ffcf4a;
 
-  /* Type (Apple scale). Mac system SF first; elsewhere the bundled SF Pro, not system-ui (Segoe UI on Windows). */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI Variable Text", "Segoe UI", system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Type (Apple scale). The bundled Inter everywhere, so Mac and Windows render the same. */
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: -0.01em;
   --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.016em;
   --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: -0.022em;
   --text-subhead: 21px;   --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
   --text-title: 24px;     --leading-title: 1.1667;    --tracking-title: 0.009em;
-  --weight-regular: 400;
-  --weight-semibold: 600;
+  /* Inter set to SF Pro's stem thickness at 14px (SF 400 → 390, SF 600 → 585), measured 2026-12-15. */
+  --weight-regular: 390;
+  --weight-semibold: 585;
 
   /* Spacing (4px grid) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
