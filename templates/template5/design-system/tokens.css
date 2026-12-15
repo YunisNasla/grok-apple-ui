@@ -51,10 +51,10 @@
   /* Chat */
   --color-bubble-user: #111110;
   --color-bubble-user-ink: #ffffff;
-  --color-bubble-agent: #f3f3f3;
+  --color-bubble-agent: #f6f6f6;    /* same gray as the side panels */
 
   /* Sidebar */
-  --color-sidebar-tint: #f3f3f3;
+  --color-sidebar-tint: #f6f6f6;
   --color-sidebar-text: #141414;
   --color-sidebar-text-secondary: #14141499;
   --color-sidebar-separator: #14141426;
