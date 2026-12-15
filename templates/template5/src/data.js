@@ -1,0 +1,147 @@
+// Demo data. Synthetic: names, numbers and messages are invented. Swap for the agent API.
+
+export const me = { id: 'me', name: 'Jordan Lee', initials: 'JL' };
+
+export const people = {
+  priya: { id: 'priya', name: 'Priya Raman', initials: 'PR' },
+  marco: { id: 'marco', name: 'Marco Ruiz', initials: 'MR' },
+  dana: { id: 'dana', name: 'Dana Okafor', initials: 'DO' },
+};
+
+export const SOURCES = ['Outlook mail', 'Calendar', 'Teams', 'Jira', 'Documents folder', 'Telemetry archive'];
+export const SCHEDULES = ['Only when I run it', 'Every weekday', 'Every day', 'Every week'];
+
+// status: running | idle | paused | failed. The first three pinned agents show as tiles at the top of the sidebar.
+export const agents = [
+  {
+    id: 'brief', name: 'Morning Brief', icon: 'astronaut', tint: 'orange', status: 'running', pinned: true,
+    doing: 'Reading 38 new emails',
+    description: 'Reads overnight email and your calendar, then posts a summary before you start.',
+    instructions: 'Every weekday, read my unread email and today\'s calendar. List what needs a reply today, with the deadline. Keep it under 150 words. Never send email without my OK.',
+    schedule: 'Every weekday', time: '07:30', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
+    sources: ['Outlook mail', 'Calendar'],
+    runs: [['Today 7:30 AM', '4 min'], ['Yesterday 7:30 AM', '3 min'], ['Mon 7:30 AM', '3 min']],
+  },
+  {
+    id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: true,
+    description: 'Closes stale tickets in your projects and flags the ones that need a decision.',
+    instructions: 'In SAT-BUS and GND-OPS, find tickets with no update for 30 days. Close the ones marked Done in comments. List the rest for me with one line each.',
+    schedule: 'Every day', time: '16:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
+    sources: ['Jira'],
+    runs: [['Yesterday 4:00 PM', '6 min'], ['Mon 4:00 PM', '5 min']],
+  },
+  {
+    id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: true,
+    description: 'Checks test telemetry each morning and flags anything out of limits.',
+    instructions: 'Each morning, read yesterday\'s thermal vac telemetry. Flag any channel outside its limits, with the time it happened. Never change the archive.',
+    schedule: 'Every day', time: '06:00', next: 'Tomorrow 6:00 AM', last: 'Never',
+    sources: [],
+    runs: [],
+  },
+  {
+    id: 'teams', name: 'Teams Digest', icon: 'headset', tint: 'pink', status: 'paused',
+    description: 'Summarizes the channels you follow into one daily digest.',
+    instructions: 'Summarize #program-office, #thermal and #launch-ops. Skip bot messages. Mention me only when someone asks me something.',
+    schedule: 'Every weekday', time: '12:00', next: '', last: 'Mon 12:00 PM',
+    sources: ['Teams'],
+    runs: [['Mon 12:00 PM', '2 min'], ['Fri 12:00 PM', '2 min']],
+  },
+  {
+    id: 'contracts', name: 'Contract Reader', icon: 'shades', tint: 'teal', status: 'failed',
+    error: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open.',
+    description: 'Reads new contracts in your folder and flags clauses that need legal review.',
+    instructions: 'Watch Documents\\Contracts. For each new file, list indemnity, liability cap and termination clauses that differ from our standard terms.',
+    schedule: 'Every week', time: '09:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
+    sources: ['Documents folder'],
+    runs: [['Mon 9:00 AM', 'Failed'], ['Dec 1 9:00 AM', '7 min']],
+  },
+  {
+    id: 'timesheet', name: 'Timesheet Helper', icon: 'hardhat', tint: 'green', status: 'idle',
+    description: 'Fills in your weekly timesheet from your calendar for you to check.',
+    instructions: 'Every Friday, draft my timesheet from calendar events, by charge code. Leave it unsubmitted for me to review.',
+    schedule: 'Every week', time: '15:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
+    sources: ['Calendar'],
+    runs: [['Dec 5 3:00 PM', '1 min']],
+  },
+];
+
+export const rooms = [
+  { id: 'launch', name: 'Launch readiness', members: ['me', 'priya', 'marco', 'brief'], unread: 3 },
+  { id: 'suppliers', name: 'Supplier follow-ups', members: ['me', 'dana', 'contracts'], unread: 0 },
+];
+
+// Thread keys: agent id or `room:<id>`. `from` is 'me', an agent id or a person id.
+// Rows: { day }, { event }, { new } (unread divider), or a message.
+// Message text: blank line = new paragraph, lines starting "- " = bullets, @Name = mention. Plain text only.
+// A message can carry one extra: card (result rows), checks (done items), approval, connect, or error: true.
+export const threads = {
+  brief: [
+    { day: 'Today' },
+    { from: 'brief', at: '7:34 AM', text: 'Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.',
+      card: { title: 'Needs you today', rows: [
+        ['Thermal vacuum test', 'Ops moved the slot to 1:00 PM. Confirm with the test team.'],
+        ['PO 44817 approval', 'Finance is waiting on your sign-off.'],
+        ['Design review notes', '3 open actions assigned to you, due Friday.'],
+      ] } },
+    { from: 'me', at: '7:40 AM', text: 'Draft the reply to Ops confirming 1:00 PM.' },
+    { from: 'brief', at: '7:41 AM', text: 'Here it is. I\'ll send it from your Outlook once you say so.',
+      approval: { title: 'Reply to Ops scheduling', meta: 'Confirms the 1:00 PM thermal vac slot · 3 recipients', state: null } },
+    { event: 'Run started 9:15 AM, you pressed Run now' },
+  ],
+  jira: [
+    { day: 'Yesterday' },
+    { from: 'jira', at: '4:02 PM', text: 'Closed 6 stale tickets in SAT-BUS.',
+      checks: [['SAT-BUS-190, 194, 201', 'marked Done in comments'], ['SAT-BUS-205, 207, 209', 'duplicates of SAT-BUS-188']] },
+    { from: 'jira', at: '4:02 PM', text: 'Two need your call.',
+      card: { title: 'Needs a decision', rows: [
+        ['SAT-BUS-212', 'Harness rework: no update since Oct 30, owner left the team.'],
+        ['GND-OPS-88', 'Antenna calibration log: marked blocked, blocker resolved.'],
+      ] } },
+  ],
+  telemetry: [
+    { day: 'Yesterday' },
+    { event: 'Created by you, 8:30 AM' },
+    { from: 'telemetry', at: '8:30 AM', text: 'Hi Jordan, I\'m Telemetry Watch. A few things to know:\n- I keep working while you\'re away, on my own schedule.\n- I read your data sources the same way you do, and never change them.' },
+    { from: 'telemetry', at: '8:31 AM', text: 'Connect the telemetry archive and I\'ll check yesterday\'s thermal vac run right away.',
+      connect: { name: 'Telemetry archive', desc: 'Let Telemetry Watch read the archive', note: 'Read only. Disconnect at any time from Details.', connected: false } },
+    { new: true },
+    { from: 'telemetry', at: '10:07 AM', text: 'I can also check in each morning on a test campaign, a ground station pass, or an anomaly you want to follow.\n\nWhere should I start?' },
+  ],
+  teams: [
+    { day: 'Monday' },
+    { from: 'teams', at: '12:01 PM', text: 'Digest of 3 channels:\n- #thermal: the chamber is booked through Thursday.\n- #launch-ops: @Priya asked who owns the range safety brief.\n- #program-office: nothing new for you.' },
+    { event: 'Paused by you, Mon 2:10 PM' },
+  ],
+  contracts: [
+    { day: 'Monday' },
+    { from: 'contracts', at: '9:00 AM', error: true, text: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open. Close it and press Run now.' },
+  ],
+  timesheet: [
+    { day: 'December 5' },
+    { from: 'timesheet', at: '3:01 PM', text: 'Your timesheet draft is ready: 40 hours across 3 charge codes. It is not submitted.' },
+  ],
+  'room:launch': [
+    { day: 'Yesterday' },
+    { from: 'priya', at: '3:12 PM', text: 'Can the morning brief include the range safety update from now on?' },
+    { from: 'marco', at: '3:20 PM', text: 'The update lands in #launch-ops around 7 AM, so it should work.' },
+    { new: true },
+    { day: 'Today' },
+    { from: 'brief', at: '7:35 AM', text: 'Range safety: no changes since Monday. The next review is Thursday at 10:00 AM. @Priya, I\'ll include it every weekday from now on.' },
+  ],
+  'room:suppliers': [
+    { day: 'December 5' },
+    { from: 'dana', at: '11:04 AM', text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
+    { from: 'me', at: '11:30 AM', text: 'Thanks, I\'ll check the lead times with Ops.' },
+  ],
+};
+
+// Activity: agent results, newest first.
+export const activity = [
+  { id: 'a1', agent: 'brief', day: 'Today', at: '7:34 AM', title: 'Two items need a reply before noon', needsYou: true },
+  { id: 'a2', agent: 'brief', day: 'Today', at: '7:41 AM', title: 'Reply to Ops is waiting for your OK', needsYou: true },
+  { id: 'a3', agent: 'jira', day: 'Yesterday', at: '4:02 PM', title: 'Closed 6 stale tickets, 2 need your call', needsYou: true },
+  { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect the telemetry archive', needsYou: true },
+  { id: 'a4', agent: 'contracts', day: 'Monday', at: '9:00 AM', title: 'Couldn\'t open Vendor 7 MSA.pdf', failed: true },
+  { id: 'a5', agent: 'teams', day: 'Monday', at: '12:01 PM', title: 'Digest of 3 channels' },
+  { id: 'a6', agent: 'timesheet', day: 'December 5', at: '3:01 PM', title: 'Timesheet draft ready, 40 hours', needsYou: true },
+];
