@@ -51,7 +51,7 @@
   /* Chat */
   --color-bubble-user: #111110;
   --color-bubble-user-ink: #ffffff;
-  --color-bubble-agent: #f6f6f6;    /* same gray as the side panels */
+  --color-bubble-agent: #f4f4f4;    /* a shade darker than the side panels (#f6f6f6) */
 
   /* Sidebar */
   --color-sidebar-tint: #f6f6f6;
