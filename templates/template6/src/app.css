@@ -146,18 +146,13 @@ html[data-ready] :is(.details .schedule-title, .details .next-row, .details .swa
   transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
   @starting-style { opacity: 0; filter: blur(2px); }
 }
-/* The approval result and the Copy → check icon swap the same way, both directions. */
+/* The approval label and result crossfade, both directions. */
 .thread[data-ready="true"] :is(.card-done, .approval .card-label) {
   transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
   @starting-style { opacity: 0; filter: blur(2px); }
 }
 /* "Sending…" waits 400ms before fading in, so a fast action goes straight to its result without a flash. */
 .thread[data-ready="true"] .card-done[data-state="sending"] { transition-delay: 400ms; }
-.icon-swap { display: inline-grid; }
-.thread[data-ready="true"] .icon-swap {
-  transition: opacity var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
-  @starting-style { opacity: 0; scale: 0.8; filter: blur(2px); }
-}
 
 .notice {
   display: flex; align-items: flex-start; gap: 10px;
@@ -935,7 +930,6 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .palette, .palette[data-closing] { scale: 1; @starting-style { opacity: 0; scale: 1; } }
   .field-error, .field-hint { @starting-style { opacity: 0; transform: none; } }
   .day-row button:active { transform: none; }
-  .thread[data-ready="true"] .icon-swap { @starting-style { opacity: 0; scale: 1; filter: none; } }
   .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
   .segmented::before, .app { transition: none; }
   .avatar .pupils, .dots i { animation: none; }

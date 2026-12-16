@@ -8,7 +8,6 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   const name = agent ? agent.name : room.name;
   const scroller = useRef(null);
   const [ready, setReady] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   // Only messages that arrive after the first paint animate in.
   useEffect(() => { requestAnimationFrame(() => setReady(true)); }, []);
@@ -22,12 +21,6 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
   const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
   const sender = (id) => (id === 'me' ? me : people[id] || agents.find((a) => a.id === id));
-  const copy = async () => {
-    const lines = messages.filter((m) => m.from && m.text).map((m) => `${m.from === 'me' ? 'You' : sender(m.from).name}: ${m.text}`);
-    await navigator.clipboard.writeText(lines.join('\n\n'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   return html`
     <div class="conversation">
@@ -41,9 +34,6 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
               : html`<p class="status-line">${room.members.map((m) => { const s = sender(m); return s.icon ? s.name : s.name.split(' ')[0]; }).join(', ')}</p>`}
           </div>
           <div class="toolbar-actions">
-            <button class="icon-btn" onClick=${copy} aria-label=${copied ? 'Copied' : 'Copy conversation'} title="Copy conversation">
-              <span class="icon-swap" key=${copied}><${Icon} name=${copied ? 'check' : 'copy'} /></span>
-            </button>
             <button class="btn secondary" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen}><${Icon} name="panel-right" size=${14} /><span class="btn-label">Details</span></button>
             ${agent && (agent.status === 'running'
               ? html`<button key="stop" class="btn secondary swap" onClick=${() => actions.stop(agent.id)}
