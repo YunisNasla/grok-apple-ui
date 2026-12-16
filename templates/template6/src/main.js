@@ -1,0 +1,194 @@
+import { render } from 'preact';
+import { html } from 'htm/preact';
+import { useState, useEffect, useRef } from 'preact/hooks';
+import * as demo from './data.js';
+import { Sidebar } from './components/Sidebar.js';
+import { Conversation } from './components/Conversation.js';
+import { Activity } from './components/Activity.js';
+import { Details } from './components/Details.js';
+import { AgentSheet } from './components/AgentSheet.js';
+import { RoomSheet } from './components/RoomSheet.js';
+import { CommandBar } from './components/CommandBar.js';
+import { nextRun, isManual, usePresence } from './ui.js';
+
+const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const savedTheme = localStorage.getItem('sa4-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.dataset.theme = savedTheme;
+const MAX_PINS = 3; // tiles atop the sidebar
+
+
+function App() {
+  const [agents, setAgents] = useState(demo.agents);
+  const [threads, setThreads] = useState(demo.threads);
+  const [rooms, setRooms] = useState(demo.rooms);
+  const [view, setView] = useState({ kind: 'agent', id: 'brief' });
+  // Third pane: open by default where it fits beside the chat (below 1180px it overlays the chat, see app.css).
+  const details = usePresence((localStorage.getItem('sa4-details') ?? String(matchMedia('(min-width: 1181px)').matches)) === 'true', 240); // 240ms = .app column close in app.css
+  const [sheet, setSheet] = useState(null); // { agent } to edit, { agent: null } to create
+  const [roomSheet, setRoomSheet] = useState(null); // { room } to edit, { room: null } to create
+  const palette = usePresence(false, 160); // 160ms = .palette[data-closing] in app.css
+  const [typing, setTyping] = useState(null); // thread key an agent is replying in (thinking dots)
+  const [theme, setTheme] = useState(savedTheme);
+  const timers = useRef({}); // pending timeouts by agent id, so Stop can cancel a run or reply
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.toggle(); }
+    };
+    addEventListener('keydown', onKey);
+    return () => { removeEventListener('keydown', onKey); Object.values(timers.current).flat().forEach(clearTimeout); };
+  }, []);
+
+  const later = (id, ms, fn) => (timers.current[id] ||= []).push(setTimeout(fn, ms));
+  const cancel = (id) => { (timers.current[id] || []).forEach(clearTimeout); delete timers.current[id]; };
+  const patchAgent = (id, patch) => setAgents((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+  const post = (key, msg) => setThreads((t) => ({ ...t, [key]: [...(t[key] || []), msg] }));
+  const patchMsg = (key, i, field, change) =>
+    setThreads((t) => ({ ...t, [key]: t[key].map((m, j) => (j === i ? { ...m, [field]: { ...m[field], ...change } } : m)) }));
+  const reply = (key, text, ms = 1200) => {
+    setTyping(key);
+    later(key, ms, () => { setTyping(null); post(key, { from: key, at: now(), text }); });
+  };
+
+  const actions = {
+    open(next) {
+      setView(next);
+      if (next.kind === 'room') setRooms((rs) => rs.map((r) => (r.id === next.id ? { ...r, unread: 0 } : r)));
+    },
+    send(key, text) {
+      post(key, { from: 'me', at: now(), text });
+      const agent = agents.find((a) => a.id === key);
+      if (agent) reply(key, 'Got it. I\'ll work on that now and post the result here when it\'s done.');
+    },
+    approve(key, i, choice) {
+      const a = threads[key][i].approval;
+      if (choice === 'deny') { patchMsg(key, i, 'approval', { state: 'denied' }); reply(key, a.denyReply, 900); return; }
+      patchMsg(key, i, 'approval', { state: 'sending' });
+      // Not later(): Stop cancels the agent's timers, and that must not leave the card stuck on "Sending…".
+      setTimeout(() => patchMsg(key, i, 'approval', a.failsOnce ? { state: 'failed', failsOnce: false } : { state: 'approved' }), 1600);
+    },
+    connect(key, i) {
+      const { source, name } = threads[key][i].connect;
+      patchMsg(key, i, 'connect', { connected: true });
+      setAgents((list) => list.map((a) => (a.id === key && !a.sources.includes(source) ? { ...a, sources: [...a.sources, source] } : a)));
+      reply(key, `Connected. I'll use ${name} on my next run.`);
+    },
+    runNow(id) {
+      // A manual run on a paused agent leaves the schedule paused when it ends or is stopped.
+      const wasPaused = agents.find((a) => a.id === id).status === 'paused';
+      patchAgent(id, { status: 'running', doing: 'Starting', error: null, wasPaused });
+      post(id, { event: `Run started ${now()}` });
+      later(id, 1500, () => patchAgent(id, { doing: 'Reading sources' }));
+      later(id, 4500, () => {
+        setAgents((list) => list.map((a) => (a.id === id && a.status === 'running'
+          ? { ...a, status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null, last: `Today ${now()}`, runs: [[`Today ${now()}`, '1 min'], ...a.runs] } : a)));
+        post(id, { from: id, at: now(), text: 'Run finished. Nothing new since my last result.' });
+      });
+    },
+    stop(id) {
+      cancel(id);
+      if (typing === id) setTyping(null);
+      const a = agents.find((x) => x.id === id);
+      patchAgent(id, { status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null });
+      // Say the schedule survives, so Stop isn't mistaken for Pause.
+      const still = !isManual(a) && a.next && !a.wasPaused
+        ? `. Next run ${a.next.replace(/^(Today|Tomorrow)/, (w) => w.toLowerCase())} is still on.` : '';
+      post(id, { event: `Stopped by you, ${now()}${still}` });
+    },
+    stopAll(key, ids) {
+      ids.forEach(actions.stop);
+      const names = ids.map((id) => agents.find((a) => a.id === id).name);
+      post(key, { event: `Stopped ${new Intl.ListFormat('en').format(names)} by you, ${now()}` });
+    },
+    pause(id) {
+      patchAgent(id, { status: 'paused', next: '' });
+      post(id, { event: `Schedule paused by you, ${now()}` });
+    },
+    resume(id) {
+      const a = agents.find((x) => x.id === id);
+      patchAgent(id, { status: 'idle', next: nextRun(a) });
+      post(id, { event: `Schedule resumed by you, ${now()}` });
+    },
+    togglePin(id) {
+      setAgents((list) => {
+        const a = list.find((x) => x.id === id);
+        if (!a.pinned && list.filter((x) => x.pinned).length >= MAX_PINS) return list;
+        return list.map((x) => (x.id === id ? { ...x, pinned: x.pinned ? 0 : Date.now() } : x));
+      });
+    },
+    // Soft delete: old room messages from this agent still need its name and avatar.
+    remove(id) {
+      cancel(id);
+      patchAgent(id, { deleted: true, pinned: 0 });
+      setRooms((rs) => rs.map((r) => ({ ...r, members: r.members.filter((m) => m !== id) })));
+      setView((v) => (v.kind === 'agent' && v.id === id ? { kind: 'activity' } : v));
+    },
+    edit(agent) { setSheet({ agent }); },
+    create() { setSheet({ agent: null }); },
+    save(values) {
+      const next = nextRun(values);
+      // Read the agent as it is now, not as it was when the sheet opened: a run may have started or ended since.
+      if (values.id) setAgents((list) => list.map((a) => (a.id === values.id
+        ? { ...a, ...values, next: a.status === 'paused' || a.wasPaused ? '' : next } : a)));
+      else {
+        const id = 'agent-' + Date.now();
+        setAgents((list) => [...list, { ...values, id, status: 'idle', next, last: 'Never', runs: [] }]);
+        setThreads((t) => ({ ...t, [id]: [{ event: `Created by you, ${now()}` }] }));
+        setView({ kind: 'agent', id });
+      }
+      setSheet(null);
+    },
+    createRoom() { setRoomSheet({ room: null }); },
+    editRoom(room) { setRoomSheet({ room }); },
+    saveRoom(values) {
+      if (values.id) {
+        setRooms((list) => list.map((r) => (r.id === values.id ? { ...r, ...values } : r)));
+        setRoomSheet(null);
+        return;
+      }
+      const id = 'room-' + Date.now();
+      setRooms((list) => [...list, { ...values, id, unread: 0 }]);
+      setThreads((t) => ({ ...t, ['room:' + id]: [{ event: `Created by you, ${now()}` }] }));
+      setView({ kind: 'room', id });
+      setRoomSheet(null);
+    },
+    removeRoom(id) {
+      setRooms((list) => list.filter((r) => r.id !== id));
+      setView((v) => (v.kind === 'room' && v.id === id ? { kind: 'activity' } : v));
+    },
+    toggleDetails() { localStorage.setItem('sa4-details', details.toggle()); },
+    toggleTheme() {
+      const t = theme === 'light' ? 'dark' : 'light';
+      setTheme(t);
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('sa4-theme', t);
+    },
+    openPalette() { palette.show(); },
+  };
+
+  const agent = view.kind === 'agent' ? agents.find((a) => a.id === view.id) : null;
+  const room = view.kind === 'room' ? rooms.find((r) => r.id === view.id) : null;
+  const showDetails = details.open && view.kind !== 'activity';
+  const live = agents.filter((a) => !a.deleted);
+  const pinFull = live.filter((a) => a.pinned).length >= MAX_PINS;
+
+  return html`
+    <div class="app" data-details=${showDetails && !details.closing}>
+      <${Sidebar} agents=${live} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
+      <main class="main">
+        ${view.kind === 'activity'
+          ? html`<${Activity} agents=${live} items=${demo.activity.filter((i) => live.some((a) => a.id === i.agent))} actions=${actions} />`
+          : html`<${Conversation} key=${view.kind + view.id} agent=${agent} room=${room} agents=${agents}
+              messages=${threads[agent ? agent.id : 'room:' + room.id] || []} typing=${typing}
+              detailsOpen=${showDetails && !details.closing} actions=${actions} />`}
+      </main>
+      ${showDetails && html`<${Details} closing=${details.closing} agent=${agent} room=${room} agents=${agents} actions=${actions} />`}
+      ${sheet && html`<${AgentSheet} agent=${sheet.agent} pinFull=${pinFull} onSave=${actions.save} onClose=${() => setSheet(null)} />`}
+      ${roomSheet && html`<${RoomSheet} room=${roomSheet.room} agents=${live} onSave=${actions.saveRoom} onClose=${() => setRoomSheet(null)} />`}
+      ${palette.open && html`<${CommandBar} closing=${palette.closing} agents=${live} rooms=${rooms} theme=${theme} actions=${actions} onClose=${palette.hide} />`}
+    </div>`;
+}
+
+render(html`<${App} />`, document.getElementById('app'));
+// Status changes animate only after the first paint.
+requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.ready = ''; }));
