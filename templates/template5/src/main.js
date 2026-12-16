@@ -65,10 +65,10 @@ function App() {
       if (state === 'review') reply(key, 'OK, I\'ll hold it. Nothing goes out until you say so.', 900);
     },
     connect(key, i) {
-      const source = threads[key][i].connect.name;
+      const { source, name } = threads[key][i].connect;
       patchMsg(key, i, 'connect', { connected: true });
       setAgents((list) => list.map((a) => (a.id === key && !a.sources.includes(source) ? { ...a, sources: [...a.sources, source] } : a)));
-      reply(key, `Connected. I'll read the ${source.toLowerCase()} on my next run.`);
+      reply(key, `Connected. I'll use ${name} on my next run.`);
     },
     runNow(id) {
       // A manual run on a paused agent leaves the schedule paused when it ends or is stopped.

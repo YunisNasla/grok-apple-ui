@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { Icon, Avatar, PersonAvatar, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
-import { me, people, FREQUENCIES } from '../data.js';
+import { me, people, FREQUENCIES, M365, SOURCES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
   return html`
@@ -15,6 +15,8 @@ export function Details({ agent, room, agents, actions, closing }) {
 
 function AgentDetails({ agent: a, actions }) {
   const paused = a.status === 'paused' || a.wasPaused; // wasPaused: a manual run on a paused agent
+  // Microsoft 365 services first, then company sources, in catalogue order.
+  const sources = [...M365.filter((m) => a.m365?.[m.id]).map((m) => ({ ...m, icon: 'cloud' })), ...SOURCES.filter((s) => a.sources.includes(s.id))];
   return html`
     <div class="details-body">
       <div class="identity">
@@ -50,8 +52,8 @@ function AgentDetails({ agent: a, actions }) {
       <section>
         <h4 class="group-title">Data sources</h4>
         <ul class="group" role="list">
-          ${a.sources.length === 0 && html`<li class="muted">None yet</li>`}
-          ${a.sources.map((s) => html`<li><${Icon} name=${s === 'Documents folder' ? 'folder' : s === 'Calendar' ? 'calendar' : s === 'Telemetry archive' ? 'database' : 'message-circle'} />${s}</li>`)}
+          ${sources.length === 0 && html`<li class="muted">None yet</li>`}
+          ${sources.map((s) => html`<li><${Icon} name=${s.icon} />${s.name}</li>`)}
         </ul>
       </section>
 

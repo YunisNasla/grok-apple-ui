@@ -1,10 +1,11 @@
 import { html } from 'htm/preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
-import { Icon, usePresence, formatTime } from '../ui.js';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Icon, Avatar, usePresence, formatTime } from '../ui.js';
+import { AGENT_ICONS, TINTS } from '../agent-icons.js';
 
 // App-drawn dropdowns, so they look the same on macOS and Windows. The popup is a manual popover: the top layer puts it
 // above the modal sheet and out of reach of the sheet body's scroll clipping. Its shell is the right-click .menu.
-function usePopup({ matchWidth, onOpen }) {
+export function usePopup({ matchWidth, onOpen }) {
   const pop = usePresence(false, 100); // 100ms = .menu[data-closing] in app.css
   const trigger = useRef(null), panel = useRef(null);
   const shown = pop.open && !pop.closing;
@@ -19,9 +20,10 @@ function usePopup({ matchWidth, onOpen }) {
     const r = el.getBoundingClientRect();
     // Below the field; above it when there's no room, growing from the edge that touches the field.
     const up = t.bottom + 6 + r.height > innerHeight - 8 && t.top - 6 - r.height > 8;
-    el.style.left = `${Math.max(8, Math.min(t.left, innerWidth - 8 - r.width))}px`;
+    const left = Math.max(8, Math.min(t.left, innerWidth - 8 - r.width));
+    el.style.left = `${left}px`;
     el.style.top = `${up ? t.top - 6 - r.height : t.bottom + 6}px`;
-    el.style.transformOrigin = up ? 'bottom' : 'top';
+    el.style.transformOrigin = `${t.left + t.width / 2 - left}px ${up ? '100%' : '0'}`; // grows out of the trigger
     onOpen(el);
 
     const away = (e) => { if (!el.contains(e.target) && !trigger.current.contains(e.target)) close(); };
@@ -135,6 +137,40 @@ export function TimePicker({ id, label, value, min = 0, max = 1439, onChange, di
                 <div class="time-opt" role="option" tabindex=${o.off ? null : -1} aria-selected=${o.on} aria-disabled=${o.off}
                   onClick=${() => !o.off && o.pick()}>${o.text}</div>`)}
             </div>`)}
+        </div>
+      </div>`}`;
+}
+
+// The pencil badge on the General page's avatar: the shared Roxie pool and a tint, in a popover.
+// Tab moves between the icon and color rows, so only Escape, a click outside or tabbing out of it closes it.
+export function IconPicker({ agent, onChange }) {
+  // Icons animate only once you pick one, so the preselected icon stays still when the picker opens.
+  const [picked, setPicked] = useState(false);
+  const p = usePopup({ matchWidth: false, onOpen: (el) => el.querySelector('input:checked').focus() });
+  const keys = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.close(true); } };
+  const left = (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) p.close(); };
+  return html`
+    <button type="button" class="avatar-badge" ref=${p.trigger} aria-label="Change icon and color"
+      aria-haspopup="dialog" aria-expanded=${p.shown} onClick=${p.toggle} onKeyDown=${p.triggerKeys}><${Icon} name="pencil" size=${13} /></button>
+    ${p.open && html`
+      <div class="menu picker-pop icon-pop" popover="manual" ref=${p.panel} role="dialog" aria-label="Icon and color"
+        data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left}>
+        <div class="appearance" data-tint=${agent.tint}>
+          <div class="icon-grid" role="radiogroup" aria-label="Icon" data-picked=${picked || null}>
+            ${AGENT_ICONS.map((i) => html`
+              <label class="icon-choice" title=${i.label}>
+                <input type="radio" name="icon" value=${i.id} checked=${agent.icon === i.id} onChange=${() => { onChange({ icon: i.id }); setPicked(true); }} />
+                <${Avatar} agent=${{ icon: i.id, tint: agent.tint }} size=${52} />
+                <span class="sr-only">${i.label}</span>
+              </label>`)}
+          </div>
+          <div class="tint-row" role="radiogroup" aria-label="Color">
+            ${TINTS.map((t) => html`
+              <label class="tint-choice" title=${t}>
+                <input type="radio" name="tint" value=${t} checked=${agent.tint === t} onChange=${() => onChange({ tint: t })} />
+                <span data-tint=${t}></span><span class="sr-only">${t === 'ink' ? 'Black or white' : t}</span>
+              </label>`)}
+          </div>
         </div>
       </div>`}`;
 }

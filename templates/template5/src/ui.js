@@ -85,8 +85,8 @@ export function formatTime(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-// No days picked means the agent runs only when you start it.
-export const isManual = (a) => !a.days?.length;
+// "Run automatically" off, or no days picked, means the agent runs only when you start it.
+export const isManual = (a) => !a.auto || !a.days?.length;
 
 // "Weekdays", "Every day", "Weekends", or the days themselves, Monday first: "Mon, Wed, Fri".
 export function scheduleLabel(a) {

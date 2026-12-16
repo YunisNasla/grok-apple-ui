@@ -8,7 +8,43 @@ export const people = {
   dana: { id: 'dana', name: 'Dana Okafor', initials: 'DO' },
 };
 
-export const SOURCES = ['Outlook mail', 'Calendar', 'Teams', 'Jira', 'Documents folder', 'Telemetry archive'];
+// Microsoft 365 services, each checked on its own. write: the endpoint advertises write tools (demo flag; read it
+// from the 365 server's tool list when wiring this up), so "Read and write" is offered.
+export const M365 = [
+  { id: 'outlook', name: 'Outlook', desc: 'Email, calendars, and attachments.', write: true },
+  { id: 'teams', name: 'Teams', desc: 'Chats, channels, meetings, and transcripts.', write: true },
+  { id: 'sharepoint', name: 'SharePoint / OneDrive', desc: 'Sites, lists, libraries, and files.', write: true },
+];
+// Company data sources: read-only. icon: a Lucide name in src/icons.js. guidance: the managed skill that comes with it.
+const LOADS = 'Tools load when the agent starts work.';
+export const SOURCES = [
+  { id: 'cam', icon: 'server', name: 'CAM Data', desc: 'Query Costpoint and IMS data about EACs, EV metrics, task status, slippage and more.', guidance: 'CAM EAC Analysis' },
+  { id: 'charts', icon: 'chart-column', name: 'Chart Generator', desc: LOADS },
+  { id: 'confluence', icon: 'book-open', name: 'Confluence', desc: 'Search all of Millennium Confluence for information that helps answer your queries.' },
+  { id: 'contracts', icon: 'scroll-text', name: 'Contracts', desc: 'Query information about Millennium contracts from Costpoint: period of performance, funding types, clauses, subcontracts and more.', guidance: 'MSS Contract Analysis' },
+  { id: 'docproc', icon: 'file-search', name: 'Document Processor', desc: LOADS },
+  { id: 'docx', icon: 'file-text', name: 'Docx Generator', desc: LOADS },
+  { id: 'duckdb', icon: 'database', name: 'DuckDB', desc: LOADS },
+  { id: 'excel', icon: 'file-spreadsheet', name: 'Excel Generator', desc: LOADS },
+  { id: 'ims', icon: 'chart-gantt', name: 'IMS', desc: LOADS },
+  { id: 'bom', icon: 'package', name: 'Inventory BOM', desc: 'Query inventory data: find how many of a given part type are available and where they\'re located.', guidance: 'Inventory BOM Data' },
+  { id: 'inventory-duckdb', icon: 'warehouse', name: 'Inventory DuckDB', desc: LOADS },
+  { id: 'jira', icon: 'kanban', name: 'Jira', desc: 'Pull all status and information from Jira tickets, epics, roadmaps, and more.' },
+  { id: 'lob', icon: 'chart-line', name: 'Line of Balance', desc: LOADS },
+  { id: 'manufacturing', icon: 'factory', name: 'Manufacturing', desc: 'Query information from Manufacturo regarding MO status, steps, non-conformances and more.', guidance: 'Manufacturo Analysis' },
+  { id: 'operations', icon: 'workflow', name: 'Operations', desc: 'Unified Manufacturo and Costpoint tool for pulling a wide variety of data regarding POs, PRs, MOs and more.' },
+  { id: 'ppt', icon: 'presentation', name: 'PPT Generator', desc: LOADS },
+  { id: 'procurement', icon: 'shopping-cart', name: 'Procurement', desc: 'Query procurement status info regarding POs and PRs, notes and expediting, expected delivery dates and more.', guidance: 'Procurement Analysis' },
+  { id: 'purchase-orders', icon: 'receipt', name: 'Purchase Orders', desc: 'Query which suppliers are approved for use at MSS, which to use for certain products, and expected delivery times.', guidance: 'Supply Chain Purchase Orders' },
+  { id: 'vendor', icon: 'handshake', name: 'Vendor', desc: 'Vendor data.' },
+];
+// Dropdown options for the agent card, as [value, label]. Values are the manifest's.
+export const MODELS = [['', 'Use default (Luna)'], ['gpt-5.6-luna', 'GPT-5.6 Luna'], ['amazon-ergo', 'Amazon Ergo'], ['muse-glimmer', 'Muse Glimmer']];
+export const M365_ACCESS = [['read_only', 'Read only'], ['read_write', 'Read and write']];
+export const FOLDER_ACCESS = [['read', 'Read only'], ['write', 'Read & write']];
+export const NEW_FILES = [['allow', 'Save automatically'], ['ask', 'Ask me first']];
+export const EXISTING_FILES = [['ask', 'Ask me first'], ['allow', 'Apply automatically (keep a backup)']];
+export const NOTIFY_LEVELS = [['urgent', 'Only urgent things'], ['action', 'Things that need my action'], ['all', 'Everything it finds']];
 // How often a schedule runs on each picked day, in minutes. 1440 = once a day, at its From time.
 export const FREQUENCIES = [[15, 'Every 15 minutes'], [30, 'Every 30 minutes'], [60, 'Every hour'], [120, 'Every 2 hours'],
   [240, 'Every 4 hours'], [480, 'Every 8 hours'], [1440, 'Once a day']];
@@ -22,23 +58,23 @@ export const agents = [
     doing: 'Reading 38 new emails',
     description: 'Reads overnight email and your calendar, then posts a summary before you start.',
     instructions: 'Every weekday, read my unread email and today\'s calendar. List what needs a reply today, with the deadline. Keep it under 150 words. Never send email without my OK.',
-    days: [1, 2, 3, 4, 5], every: 1440, from: '07:30', until: '09:00', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
-    sources: ['Outlook mail', 'Calendar'],
+    auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '07:30', until: '09:00', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
+    m365: { outlook: 'read_write' }, sources: [],
     runs: [['Today 7:30 AM', '4 min'], ['Yesterday 7:30 AM', '3 min'], ['Mon 7:30 AM', '3 min']],
   },
   {
     id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: 2,
     description: 'Closes stale tickets in your projects and flags the ones that need a decision.',
     instructions: 'In SAT-BUS and GND-OPS, find tickets with no update for 30 days. Close the ones marked Done in comments. List the rest for me with one line each.',
-    days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '16:00', until: '17:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
-    sources: ['Jira'],
+    auto: true, days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '16:00', until: '17:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
+    sources: ['jira'],
     runs: [['Yesterday 4:00 PM', '6 min'], ['Mon 4:00 PM', '5 min']],
   },
   {
     id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: 3,
     description: 'Checks test telemetry each morning and flags anything out of limits.',
     instructions: 'Each morning, read yesterday\'s thermal vac telemetry. Flag any channel outside its limits, with the time it happened. Never change the archive.',
-    days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '06:00', until: '08:00', next: 'Tomorrow 6:00 AM', last: 'Never',
+    auto: true, days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '06:00', until: '08:00', next: 'Tomorrow 6:00 AM', last: 'Never',
     sources: [],
     runs: [],
   },
@@ -46,8 +82,8 @@ export const agents = [
     id: 'teams', name: 'Teams Digest', icon: 'headset', tint: 'pink', status: 'paused',
     description: 'Summarizes the channels you follow into one daily digest.',
     instructions: 'Summarize #program-office, #thermal and #launch-ops. Skip bot messages. Mention me only when someone asks me something.',
-    days: [1, 2, 3, 4, 5], every: 1440, from: '12:00', until: '13:00', next: '', last: 'Mon 12:00 PM',
-    sources: ['Teams'],
+    auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '12:00', until: '13:00', next: '', last: 'Mon 12:00 PM',
+    m365: { teams: 'read_only' }, sources: [],
     runs: [['Mon 12:00 PM', '2 min'], ['Fri 12:00 PM', '2 min']],
   },
   {
@@ -55,16 +91,16 @@ export const agents = [
     error: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open.',
     description: 'Reads new contracts in your folder and flags clauses that need legal review.',
     instructions: 'Watch Documents\\Contracts. For each new file, list indemnity, liability cap and termination clauses that differ from our standard terms.',
-    days: [5], every: 1440, from: '09:00', until: '11:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
-    sources: ['Documents folder'],
+    auto: true, days: [5], every: 1440, from: '09:00', until: '11:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
+    sources: ['contracts'], folders: [{ name: 'Contracts', path: '~/Documents/Contracts', access: 'read' }],
     runs: [['Mon 9:00 AM', 'Failed'], ['Dec 1 9:00 AM', '7 min']],
   },
   {
     id: 'timesheet', name: 'Timesheet Helper', icon: 'hardhat', tint: 'green', status: 'idle',
     description: 'Fills in your weekly timesheet from your calendar for you to check.',
     instructions: 'Every Friday, draft my timesheet from calendar events, by charge code. Leave it unsubmitted for me to review.',
-    days: [5], every: 1440, from: '15:00', until: '16:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
-    sources: ['Calendar'],
+    auto: true, days: [5], every: 1440, from: '15:00', until: '16:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
+    m365: { outlook: 'read_only' }, sources: [],
     runs: [['Dec 5 3:00 PM', '1 min']],
   },
 ];
@@ -106,8 +142,8 @@ export const threads = {
     { day: 'Yesterday' },
     { event: 'Created by you, 8:30 AM' },
     { from: 'telemetry', at: '8:30 AM', text: 'Hi Jordan, I\'m Telemetry Watch. A few things to know:\n- I keep working while you\'re away, on my own schedule.\n- I read your data sources the same way you do, and never change them.' },
-    { from: 'telemetry', at: '8:31 AM', text: 'Connect the telemetry archive and I\'ll check yesterday\'s thermal vac run right away.',
-      connect: { name: 'Telemetry archive', desc: 'Let Telemetry Watch read the archive', note: 'Read only. Disconnect at any time from Details.', connected: false } },
+    { from: 'telemetry', at: '8:31 AM', text: 'Connect DuckDB so I can read the telemetry archive, and I\'ll check yesterday\'s thermal vac run right away.',
+      connect: { source: 'duckdb', name: 'DuckDB', desc: 'Let Telemetry Watch query the telemetry archive', note: 'Read only. Disconnect at any time from Details.', connected: false } },
     { new: true },
     { from: 'telemetry', at: '10:07 AM', text: 'I can also check in each morning on a test campaign, a ground station pass, or an anomaly you want to follow.\n\nWhere should I start?' },
   ],
@@ -144,7 +180,7 @@ export const activity = [
   { id: 'a1', agent: 'brief', day: 'Today', at: '7:34 AM', title: 'Two items need a reply before noon', needsYou: true },
   { id: 'a2', agent: 'brief', day: 'Today', at: '7:41 AM', title: 'Reply to Ops is waiting for your OK', needsYou: true },
   { id: 'a3', agent: 'jira', day: 'Yesterday', at: '4:02 PM', title: 'Closed 6 stale tickets, 2 need your call', needsYou: true },
-  { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect the telemetry archive', needsYou: true },
+  { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect DuckDB', needsYou: true },
   { id: 'a4', agent: 'contracts', day: 'Monday', at: '9:00 AM', title: 'Couldn\'t open Vendor 7 MSA.pdf', failed: true },
   { id: 'a5', agent: 'teams', day: 'Monday', at: '12:01 PM', title: 'Digest of 3 channels' },
   { id: 'a6', agent: 'timesheet', day: 'December 5', at: '3:01 PM', title: 'Timesheet draft ready, 40 hours', needsYou: true },
