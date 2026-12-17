@@ -454,12 +454,13 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .details[data-closing] { opacity: 0; transform: translateX(16px); transition-duration: var(--duration-fast); pointer-events: none; }
 .details-body { padding: var(--toolbar-height) 20px 32px; display: grid; gap: 20px; }
 .identity { display: grid; justify-items: center; gap: 6px; text-align: center; position: relative; isolation: isolate; }
-/* A glow in the agent's tint behind Roxie. It reaches up to the pane's top edge, and the ellipse fades out
-   8px before it (centre = top padding + half the 56px avatar = 80px; vertical radius 72px), so nothing is clipped. */
-.identity[data-tint]::before {
+/* Dark only: a glow in the agent's tint behind Roxie, about 3.5x the 56px avatar's width so it frames her without
+   spreading across the pane. Centre = top padding + half the avatar = 80px; the 60px vertical radius ends 20px below
+   the top edge. Light has no glow: Roxie sits on the plain pane. */
+[data-theme="dark"] .identity[data-tint]::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   inset: calc(-1 * var(--toolbar-height)) -20px auto; height: 160px;
-  background: radial-gradient(150px 72px at 50% calc(var(--toolbar-height) + 28px), color-mix(in srgb, var(--tint) 26%, transparent), transparent);
+  background: radial-gradient(100px 60px at 50% calc(var(--toolbar-height) + 28px), color-mix(in srgb, var(--tint) 26%, transparent), transparent);
 }
 .identity > :first-child { margin-bottom: 6px; }
 .identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
