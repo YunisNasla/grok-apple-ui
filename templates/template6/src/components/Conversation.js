@@ -1,7 +1,7 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle } from '../ui.js';
-import { me, people } from '../data.js';
+import { me } from '../data.js';
 
 export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
   const key = agent ? agent.id : 'room:' + room.id;
@@ -20,7 +20,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   const runningIds = agent ? [] : agents.filter((a) => !a.deleted && a.status === 'running' && room.members.includes(a.id)).map((a) => a.id);
   const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
   const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
-  const sender = (id) => (id === 'me' ? me : people[id] || agents.find((a) => a.id === id));
+  const sender = (id) => (id === 'me' ? me : agents.find((a) => a.id === id));
 
   return html`
     <div class="conversation">

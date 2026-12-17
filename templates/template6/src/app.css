@@ -663,6 +663,15 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 }
 [data-theme="dark"] .checks input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 4.9 8.6 9.4 3.6' fill='none' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
+/* Room card (RoomSheet.js): the facilitator is built in, so its first row is greyed and read-only; its model sits
+   beneath in the same box, a setting of the facilitator rather than a field of its own. */
+.checks label .avatar { flex: none; }
+.facilitator > * { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; }
+.facilitator-id { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
+.facilitator-id .side-icon.big { background: var(--color-surface); }
+.facilitator .row-select { margin: 0 0 0 auto; } /* .field resets margin, so .push alone loses */
+.field.hop-field input { width: 96px; font-variant-numeric: tabular-nums; }
+
 /* ---------- Agent card (AgentSheet.js): a nav column of pages beside one page at a time ----------
    Fixed size, so switching pages never resizes the card. The nav is the sidebar in miniature. */
 .agent-card { width: min(820px, 100vw - 32px); height: min(680px, 100vh - 32px); max-height: none; }

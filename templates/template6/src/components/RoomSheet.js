@@ -1,14 +1,24 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Icon } from '../ui.js';
-import { people } from '../data.js';
+import { Avatar, Icon } from '../ui.js';
+import { MODELS } from '../data.js';
+import { Select } from './Picker.js';
 
-// New or edit room: a name and who is in it (`room` set = edit). Same dialog and exit as AgentSheet (.sheet in app.css).
-export function RoomSheet({ room, agents, onSave, onClose }) {
+const HOPS = [1, 20, 10]; // min, max, default
+// shortcut: derived from the display name (Morning Brief → @morning-brief); read the agent's stored internal name once agents carry one.
+const handle = (name) => '@' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// New or edit room (`room` set = edit): you and the agents, coordinated by one built-in facilitator.
+// Same dialog and exit as AgentSheet (.sheet in app.css).
+export function RoomSheet({ room, rooms, agents, onSave, onClose }) {
   const ref = useRef(null);
   const [name, setName] = useState(room?.name || '');
+  const [theme, setTheme] = useState(room?.theme || '');
   const [members, setMembers] = useState(() => (room ? room.members.filter((m) => m !== 'me') : []));
+  const [model, setModel] = useState(room?.model || '');
+  const [hops, setHops] = useState(room?.hops ?? HOPS[2]);
   const [error, setError] = useState('');
+  const [hopError, setHopError] = useState('');
   const [closing, setClosing] = useState(false);
   const close = (after = onClose) => { if (closing) return; setClosing(true); setTimeout(after, 140); };
   const toggle = (id) => setMembers(members.includes(id) ? members.filter((m) => m !== id) : [...members, id]);
@@ -17,8 +27,13 @@ export function RoomSheet({ room, agents, onSave, onClose }) {
 
   const submit = (e) => {
     e.preventDefault();
-    if (!name.trim()) { setError('Give the room a name'); ref.current.querySelector('#room-name').focus(); return; }
-    close(() => onSave({ id: room?.id, name: name.trim(), members: ['me', ...members] }));
+    const n = name.trim();
+    const taken = rooms.some((r) => r.id !== room?.id && r.name.trim().toLowerCase() === n.toLowerCase());
+    const err = !n ? 'Give the room a name' : taken ? 'A room with this name already exists' : '';
+    const hopErr = hops >= HOPS[0] && hops <= HOPS[1] ? '' : `Enter a number from ${HOPS[0]} to ${HOPS[1]}`; // '' >= 1 is false
+    setError(err); setHopError(hopErr);
+    if (err || hopErr) { ref.current.querySelector(err ? '#room-name' : '#room-hops').focus(); return; }
+    close(() => onSave({ id: room?.id, name: n, theme: theme.trim(), model, hops, members: ['me', ...members] }));
   };
 
   return html`
@@ -33,27 +48,54 @@ export function RoomSheet({ room, agents, onSave, onClose }) {
 
         <div class="sheet-body">
           <div class="field">
-            <label for="room-name">Name</label>
+            <label for="room-name">Room name</label>
             <input id="room-name" autofocus value=${name} onInput=${(e) => { setName(e.currentTarget.value); setError(''); }}
-              aria-invalid=${!!error} aria-describedby=${error ? 'room-name-error' : null} placeholder="For example, Thermal vac test" autocomplete="off" />
-            ${error && html`<p class="field-error" id="room-name-error">${error}</p>`}
+              aria-invalid=${!!error} aria-describedby=${error ? 'room-name-error' : 'room-name-hint'} placeholder="For example, Thermal vac test" autocomplete="off" />
+            ${error
+              ? html`<p class="field-error" id="room-name-error">${error}</p>`
+              : html`<p class="field-hint" id="room-name-hint">A unique name shown in the sidebar.</p>`}
           </div>
 
-          <fieldset class="field">
-            <legend>People</legend>
-            <div class="group checks">
-              ${Object.values(people).map((p) => html`
-                <label><input type="checkbox" checked=${members.includes(p.id)} onChange=${() => toggle(p.id)} />${p.name}</label>`)}
-            </div>
+          <div class="field">
+            <label for="room-theme">Theme</label>
+            <textarea id="room-theme" rows="3" value=${theme} onInput=${(e) => setTheme(e.currentTarget.value)} aria-describedby="room-theme-hint"></textarea>
+            <p class="field-hint" id="room-theme-hint">The shared purpose every member sees when responding.</p>
+          </div>
+
+          <fieldset class="field" aria-describedby="room-agents-hint">
+            <legend>Agents</legend>
+            ${agents.length
+              ? html`<div class="group checks">
+                  ${agents.map((a) => html`
+                    <label><input type="checkbox" checked=${members.includes(a.id)} onChange=${() => toggle(a.id)} /><${Avatar} agent=${a} size=${20} thinking=${false} />${a.name}<span class="muted push">${handle(a.name)}</span></label>`)}
+                </div>`
+              : html`<p class="field-hint">No agents yet.</p>`}
+            <p class="field-hint" id="room-agents-hint">The facilitator can delegate work to these agents.</p>
           </fieldset>
 
-          <fieldset class="field">
-            <legend>Agents</legend>
-            <div class="group checks">
-              ${agents.map((a) => html`
-                <label><input type="checkbox" checked=${members.includes(a.id)} onChange=${() => toggle(a.id)} />${a.name}</label>`)}
+          <div class="field">
+            <span class="field-label" id="room-fac-label">Facilitator</span>
+            <div class="group facilitator" role="group" aria-labelledby="room-fac-label" aria-describedby="room-fac-hint">
+              <div class="facilitator-id">
+                <span class="side-icon big"><${Icon} name="workflow" size=${16} /></span>Facilitator<span class="muted push">Coordinates this room only</span>
+              </div>
+              <div>
+                <label for="room-model">Model</label>
+                <div class="field row-select"><${Select} id="room-model" label="Facilitator model" value=${model} options=${MODELS} onChange=${setModel} /></div>
+              </div>
             </div>
-          </fieldset>
+            <p class="field-hint" id="room-fac-hint">Every room includes one built-in facilitator that coordinates the agents. The model is used by the facilitator only.</p>
+          </div>
+
+          <div class="field hop-field">
+            <label for="room-hops">Hop limit</label>
+            <input id="room-hops" inputmode="numeric" maxlength="2" autocomplete="off" value=${hops}
+              aria-invalid=${!!hopError} aria-describedby=${hopError ? 'room-hops-error' : 'room-hops-hint'}
+              onInput=${(e) => { const d = e.currentTarget.value.replace(/\D/g, ''); e.currentTarget.value = d; setHops(d === '' ? '' : Number(d)); setHopError(''); }} />
+            ${hopError
+              ? html`<p class="field-error" id="room-hops-error">${hopError}</p>`
+              : html`<p class="field-hint" id="room-hops-hint">Allowed 1–20. Each agent reply consumes one hop. At the limit, the room waits for you.</p>`}
+          </div>
         </div>
 
         <footer class="sheet-foot">

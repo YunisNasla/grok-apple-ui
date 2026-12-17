@@ -2,12 +2,6 @@
 
 export const me = { id: 'me', name: 'Jordan Lee', initials: 'JL' };
 
-export const people = {
-  priya: { id: 'priya', name: 'Priya Raman', initials: 'PR' },
-  marco: { id: 'marco', name: 'Marco Ruiz', initials: 'MR' },
-  dana: { id: 'dana', name: 'Dana Okafor', initials: 'DO' },
-};
-
 // Microsoft 365 services, each checked on its own. write: the endpoint advertises write tools (demo flag; read it
 // from the 365 server's tool list when wiring this up), so "Read and write" is offered.
 export const M365 = [
@@ -106,8 +100,8 @@ export const agents = [
 ];
 
 export const rooms = [
-  { id: 'launch', name: 'Launch readiness', members: ['me', 'priya', 'marco', 'brief'], unread: 3 },
-  { id: 'suppliers', name: 'Supplier follow-ups', members: ['me', 'dana', 'contracts'], unread: 0 },
+  { id: 'launch', name: 'Launch readiness', theme: 'Track everything that could hold up the launch and flag it early.', members: ['me', 'brief'], model: '', hops: 10, unread: 3 },
+  { id: 'suppliers', name: 'Supplier follow-ups', theme: 'Keep supplier contracts, renewals and lead times on track.', members: ['me', 'contracts'], model: '', hops: 10, unread: 0 },
 ];
 
 // Thread keys: agent id or `room:<id>`. `from` is 'me', an agent id or a person id.
@@ -172,15 +166,14 @@ export const threads = {
   ],
   'room:launch': [
     { day: 'Yesterday' },
-    { from: 'priya', at: '3:12 PM', text: 'Can the morning brief include the range safety update from now on?' },
-    { from: 'marco', at: '3:20 PM', text: 'The update lands in #launch-ops around 7 AM, so it should work.' },
+    { from: 'me', at: '3:12 PM', text: 'Can the morning brief include the range safety update from now on? It lands in #launch-ops around 7 AM.' },
     { new: true },
     { day: 'Today' },
-    { from: 'brief', at: '7:35 AM', text: 'Range safety: no changes since Monday. The next review is Thursday at 10:00 AM. @Priya, I\'ll include it every weekday from now on.' },
+    { from: 'brief', at: '7:35 AM', text: 'Range safety: no changes since Monday. The next review is Thursday at 10:00 AM. I\'ll include it every weekday from now on.' },
   ],
   'room:suppliers': [
     { day: 'December 5' },
-    { from: 'dana', at: '11:04 AM', text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
+    { from: 'contracts', at: '11:04 AM', text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
     { from: 'me', at: '11:30 AM', text: 'Thanks, I\'ll check the lead times with Ops.' },
   ],
 };

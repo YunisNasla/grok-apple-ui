@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { Icon, Avatar, PersonAvatar, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
-import { me, people, FREQUENCIES, M365, SOURCES } from '../data.js';
+import { me, FREQUENCIES, M365, SOURCES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
   return html`
@@ -70,7 +70,7 @@ function AgentDetails({ agent: a, actions }) {
 }
 
 function RoomDetails({ room, agents }) {
-  const member = (id) => (id === 'me' ? { ...me, name: me.name + ' (you)' } : people[id] || agents.find((a) => a.id === id));
+  const member = (id) => (id === 'me' ? { ...me, name: me.name + ' (you)' } : agents.find((a) => a.id === id));
   return html`
     <div class="details-body">
       <div class="identity">
