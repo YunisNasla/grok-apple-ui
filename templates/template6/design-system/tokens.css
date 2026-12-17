@@ -54,7 +54,7 @@
   --color-bubble-agent: #f4f4f4;    /* mixed with the agent tint in app.css */
 
   /* Sidebar */
-  --color-sidebar-tint: #eeeeee;   /* the window ground the conversation panel floats on */
+  --color-sidebar-tint: #f6f6f6;   /* the window ground the conversation panel floats on (template5's side panel grey) */
   --color-sidebar-text: #141414;
   --color-sidebar-text-secondary: #14141499;
   --color-sidebar-separator: #14141426;

@@ -22,7 +22,7 @@ const BLANK = {
   sources: [],                                              // the other mcp_servers, by SOURCES id
   folders: [],                                              // filesystem: [{ name, path, access: 'read' | 'write' }]
   newFiles: 'allow', existingFiles: 'ask',                  // file_changes.new_files, .existing_files
-  auto: false,                                              // schedule.enabled
+  auto: true,                                               // schedule.enabled (on for new agents)
   days: [1, 2, 3, 4, 5], every: 60, from: '07:00', until: '18:00', // schedule.weekdays, .every_minutes, .active_hours
   task: '',                                                 // task
   notify: true, notifyLevel: 'action',                      // notifications.desktop, .min_level
