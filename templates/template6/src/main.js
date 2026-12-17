@@ -183,7 +183,9 @@ function App() {
               detailsOpen=${showDetails && !details.closing} actions=${actions} />`}
       </main>
       ${showDetails && html`<${Details} closing=${details.closing} agent=${agent} room=${room} agents=${agents} actions=${actions} />`}
-      ${sheet && html`<${AgentSheet} agent=${sheet.agent} pinFull=${pinFull} onSave=${actions.save} onClose=${() => setSheet(null)} />`}
+      ${sheet && html`<${AgentSheet} agent=${sheet.agent} pinFull=${pinFull} onSave=${actions.save}
+        onDelete=${(id) => { actions.remove(id); setSheet(null); requestAnimationFrame(() => document.querySelector('[data-flip="activity"]')?.focus()); }}
+        onClose=${() => setSheet(null)} />`}
       ${roomSheet && html`<${RoomSheet} room=${roomSheet.room} agents=${live} onSave=${actions.saveRoom} onClose=${() => setRoomSheet(null)} />`}
       ${palette.open && html`<${CommandBar} closing=${palette.closing} agents=${live} rooms=${rooms} theme=${theme} actions=${actions} onClose=${palette.hide} />`}
     </div>`;

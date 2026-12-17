@@ -4,6 +4,7 @@ import { Avatar, Icon } from '../ui.js';
 import { TINTS } from '../agent-icons.js';
 import { M365, SOURCES, MODELS, M365_ACCESS, FOLDER_ACCESS, NEW_FILES, EXISTING_FILES, NOTIFY_LEVELS, FREQUENCIES, WEEKDAYS } from '../data.js';
 import { Select, TimePicker, IconPicker } from './Picker.js';
+import { ConfirmDelete } from './ConfirmDelete.js';
 
 // Until is always after From: each picker is limited by the other.
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
@@ -34,13 +35,13 @@ const NUMBERS = [['compactAt', 1, Infinity], ['summaryTokens', 1, Infinity], ['m
 const clamp = (k, n) => { const [, min, max] = NUMBERS.find(([x]) => x === k); return n === '' ? BLANK[k] : Math.min(max, Math.max(min, n)); };
 
 const PAGES = [
-  ['general', 'General'],
-  ['instructions', 'Instructions', 'Describe the agent\'s job in plain English: who it helps, what it should pay attention to, and how it should respond. This becomes its manifest (its standing orders).'],
-  ['model', 'Model'],
-  ['sources', 'Data sources', 'Choose which company systems this agent can use.'],
-  ['files', 'Files & folders', 'Folders on this computer the agent may look through, such as Documents or Downloads.'],
-  ['schedule', 'Schedule', 'Let the agent check in on its own and notify you about anything new.'],
-  ['advanced', 'Advanced', 'Guardrails and the raw manifest.'],
+  ['general', 'General', '', 'settings'],
+  ['instructions', 'Instructions', 'Describe the agent\'s job in plain English: who it helps, what it should pay attention to, and how it should respond. This becomes its manifest (its standing orders).', 'scroll-text'],
+  ['model', 'Model', '', 'cpu'],
+  ['sources', 'Data sources', 'Choose which company systems this agent can use.', 'database'],
+  ['files', 'Files & folders', 'Folders on this computer the agent may look through, such as Documents or Downloads.', 'folder'],
+  ['schedule', 'Schedule', 'Let the agent check in on its own and notify you about anything new.', 'clock'],
+  ['advanced', 'Advanced', 'Guardrails and the raw manifest.', 'shield'],
 ];
 
 // shortcut: a fixed example, as the spec asks; build it from the card's values when the app reads manifests.
@@ -125,8 +126,10 @@ const RowSelect = ({ id, label, ...props }) => html`
 
 const Callout = ({ children }) => html`<div class="callout"><${Icon} name="info" /><p>${children}</p></div>`;
 
-export function AgentSheet({ agent, pinFull, onSave, onClose }) {
+export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
   const ref = useRef(null);
+  const delRef = useRef(null);
+  const [confirming, setConfirming] = useState(false);
   const pageRef = useRef(null);
   // A new agent starts on a random color; editing keeps the agent's own, and fields it lacks take the defaults.
   const [v, setV] = useState(() => agent ? { ...BLANK, ...agent } : { ...BLANK, tint: TINTS[Math.floor(Math.random() * TINTS.length)] });
@@ -399,7 +402,15 @@ export function AgentSheet({ agent, pinFull, onSave, onClose }) {
       <div class="field">
         <span class="field-label" id="agent-manifest-label">Manifest (JSON)</span>
         <pre class="manifest" tabindex="0" aria-labelledby="agent-manifest-label">${MANIFEST}</pre>
-      </div>`,
+      </div>
+      ${agent && html`
+        <section class="danger-zone">
+          <div class="danger-text">
+            <h4 class="section-title">Delete this agent</h4>
+            <p class="section-intro"><span>Removes the agent, its picture, direct chat and run history, notes, attached copies, and unfinished file changes.</span> <span>Files already saved and their 30-day restore history stay. Existing posts in rooms also stay. This can't be undone.</span></p>
+          </div>
+          <button type="button" class="btn danger" ref=${delRef} onClick=${() => setConfirming(true)}><${Icon} name="trash-2" size=${14} />Delete agent</button>
+        </section>`}`,
   };
 
   return html`
@@ -412,9 +423,9 @@ export function AgentSheet({ agent, pinFull, onSave, onClose }) {
           <div class="card-tabs" role="tablist" aria-orientation="vertical" aria-labelledby="sheet-title"
             style=${{ '--i': index }} data-instant=${instant || null} onKeyDown=${tabKeys}>
             <span class="nav-indicator" aria-hidden="true"></span>
-            ${PAGES.map(([id, label]) => html`
+            ${PAGES.map(([id, label, , icon]) => html`
               <button type="button" role="tab" id=${'tab-' + id} aria-selected=${page === id} aria-controls="card-page"
-                tabindex=${page === id ? 0 : -1} onClick=${() => go(id, false)}>${label}</button>`)}
+                tabindex=${page === id ? 0 : -1} onClick=${() => go(id, false)}><${Icon} name=${icon} />${label}</button>`)}
           </div>
         </nav>
         <div class="card-page" id="card-page" role="tabpanel" aria-labelledby=${'tab-' + page} ref=${pageRef} data-instant=${instant || null}>
@@ -431,5 +442,9 @@ export function AgentSheet({ agent, pinFull, onSave, onClose }) {
           <button type="submit" class="btn primary">${agent ? 'Save' : 'Create agent'}</button>
         </footer>
       </form>
-    </dialog>`;
+    </dialog>
+    ${confirming && html`<${ConfirmDelete} name=${agent.name} art=${html`<${Avatar} agent=${agent} size=${48} thinking=${false} />`}
+      body="It stops running and leaves its rooms. You can't undo this."
+      onConfirm=${() => { setConfirming(false); close(() => onDelete(agent.id)); }}
+      onClose=${() => { setConfirming(false); requestAnimationFrame(() => delRef.current?.focus()); }} />`}`;
 }
