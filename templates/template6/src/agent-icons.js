@@ -64,10 +64,9 @@ export const AGENT_ICONS = [
 // Hat and gear colors (tokens.css). `ink` flips with the theme so it never vanishes into the background.
 export const TINTS = ['blue', 'teal', 'violet', 'pink', 'green', 'orange', 'brown', 'ink'];
 
-// The pupils wiggle while the agent works, so a running agent looks alive anywhere it appears.
-export function Avatar({ agent, size = 40, thinking = agent.status === 'running' }) {
+export function Avatar({ agent, size = 40 }) {
   const icon = AGENT_ICONS.find((i) => i.id === agent.icon) || AGENT_ICONS[0];
   // Icon markup comes from this static module, never from user or agent text.
-  return html`<svg class="avatar" data-icon=${icon.id} data-tint=${agent.tint} data-thinking=${thinking} width=${size} height=${size}
+  return html`<svg class="avatar" data-icon=${icon.id} data-tint=${agent.tint} width=${size} height=${size}
     viewBox="0 0 40 40" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: icon.svg }} />`;
 }

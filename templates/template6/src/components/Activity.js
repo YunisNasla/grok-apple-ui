@@ -23,7 +23,6 @@ export function Activity({ agents, items, actions }) {
     <div class="conversation">
       <div class="thread">
         <header class="toolbar">
-          <div class="toolbar-title"><h1>Activity</h1><p class="status-line">Results from all your agents</p></div>
           <div class="segmented" role="radiogroup" aria-label="Filter results"
             style=${{ '--i': FILTERS.findIndex((f) => f[0] === filter), '--n': FILTERS.length }}>
             ${FILTERS.map(([id, label]) => html`
@@ -32,6 +31,7 @@ export function Activity({ agents, items, actions }) {
         </header>
 
         <div class="activity">
+          <div class="page-head"><h1>Activity</h1><p class="description">Results from all your agents</p></div>
           ${shown.length === 0 && html`
             <div class="empty"><h2>${EMPTY[filter][0]}</h2><p>${EMPTY[filter][1]}</p></div>`}
           ${days.map((day) => html`

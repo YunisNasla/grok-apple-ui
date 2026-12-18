@@ -41,6 +41,50 @@ function flip(root, before) {
   }
 }
 
+// ---- Eyes: the hovered agent's Roxie looks at the pointer ----
+// Each .pupils group moves in its parent's own units (fit() scales Roxie, Meteor tilts her), so the pointer is
+// mapped into that space first. Rest offset (0.19r, 0.29r) is baked into eyes(); 0.67r keeps pupils in the whites.
+// The pupils ride a spring: from rest they start slow and ease into tracking, trail the pointer a touch, and settle
+// back with a hint of overshoot, like googly eyes. Retargets keep their speed, so nothing snaps.
+const STIFFNESS = 250, DAMPING = 2 * 0.75 * Math.sqrt(STIFFNESS); // damping ratio 0.75: settles in about 400ms
+const springs = new Map(); // .pupils element -> { x, y, vx, vy, tx, ty }
+let frame = 0, then = 0;
+function aim(p, tx, ty) {
+  const s = springs.get(p) || { x: 0, y: 0, vx: 0, vy: 0 };
+  Object.assign(s, { tx, ty });
+  springs.set(p, s);
+  frame ||= requestAnimationFrame(step);
+}
+function step(now) {
+  const dt = Math.min(0.032, then ? (now - then) / 1000 : 1 / 60); // a long gap (hidden tab) can't explode the spring
+  then = now;
+  for (const [p, s] of springs) {
+    s.vx += ((s.tx - s.x) * STIFFNESS - s.vx * DAMPING) * dt; s.x += s.vx * dt;
+    s.vy += ((s.ty - s.y) * STIFFNESS - s.vy * DAMPING) * dt; s.y += s.vy * dt;
+    const home = s.tx === 0 && s.ty === 0 && Math.hypot(s.x, s.y, s.vx, s.vy) < 0.01;
+    p.style.translate = home ? '' : `${s.x}px ${s.y}px`;
+    if (home) springs.delete(p);
+  }
+  frame = springs.size ? requestAnimationFrame(step) : (then = 0);
+}
+let watching = null;
+const rest = (svg) => svg?.querySelectorAll('.pupils').forEach((p) => aim(p, 0, 0));
+function lookAt(e) {
+  const svg = e.pointerType === 'mouse' && !still() ? e.target.closest('.pin, .agent-row')?.querySelector('svg.avatar') : null;
+  if (svg !== watching) { rest(watching); watching = svg; }
+  if (!svg) return;
+  for (const p of svg.querySelectorAll('.pupils')) {
+    const m = p.parentNode.getScreenCTM();
+    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const box = p.getBBox(), r = +p.firstElementChild.getAttribute('r');
+    const dx = at.x - (box.x + box.width / 2), dy = at.y - (box.y + box.height / 2);
+    const d = Math.hypot(dx, dy) || 1, near = 12 / Math.hypot(m.a, m.b); // 12px, in these units
+    const k = 0.67 * r * Math.min(1, d / near);
+    aim(p, (dx / d) * k - 0.19 * r, (dy / d) * k - 0.29 * r);
+  }
+}
+const stopLooking = () => { rest(watching); watching = null; };
+
 // Below 860px the sidebar becomes an icon rail (see app.css); `title` keeps every row named there.
 export function Sidebar({ agents, rooms, view, theme, actions }) {
   const on = (kind, id) => view.kind === kind && view.id === id;
@@ -111,7 +155,7 @@ export function Sidebar({ agents, rooms, view, theme, actions }) {
         <kbd class="rail-hide">${isMac ? '⌘' : 'Ctrl'} K</kbd>
       </button>
 
-      <div class="side-scroll" ref=${scroll}>
+      <div class="side-scroll" ref=${scroll} onPointerMove=${lookAt} onPointerLeave=${stopLooking}>
         ${pinned.length > 0 && html`
           <ul class="pinned" role="list" aria-label="Pinned agents" style=${{ '--n': pinned.length }}>
             ${pinned.map((a) => html`
@@ -180,7 +224,7 @@ export function Sidebar({ agents, rooms, view, theme, actions }) {
       ${doomed && html`<${ConfirmDelete} name=${doomed.item.name}
         art=${doomed.kind === 'room'
           ? html`<span class="side-icon huge"><${Icon} name="hash" size=${24} /></span>`
-          : html`<${Avatar} agent=${doomed.item} size=${48} thinking=${false} />`}
+          : html`<${Avatar} agent=${doomed.item} size=${48} />`}
         body=${doomed.kind === 'room'
           ? 'Its conversation goes away for everyone in it. You can\'t undo this.'
           : 'It stops running and leaves its rooms. You can\'t undo this.'}

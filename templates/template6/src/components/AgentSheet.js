@@ -443,7 +443,7 @@ export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
         </footer>
       </form>
     </dialog>
-    ${confirming && html`<${ConfirmDelete} name=${agent.name} art=${html`<${Avatar} agent=${agent} size=${48} thinking=${false} />`}
+    ${confirming && html`<${ConfirmDelete} name=${agent.name} art=${html`<${Avatar} agent=${agent} size=${48} />`}
       body="It stops running and leaves its rooms. You can't undo this."
       onConfirm=${() => { setConfirming(false); close(() => onDelete(agent.id)); }}
       onClose=${() => { setConfirming(false); requestAnimationFrame(() => delRef.current?.focus()); }} />`}`;

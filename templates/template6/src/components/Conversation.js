@@ -26,7 +26,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
     <div class="conversation">
       <div class="thread" ref=${scroller} data-ready=${ready}>
         <header class="toolbar">
-          ${agent ? html`<${Avatar} agent=${agent} size=${30} thinking=${agent.status === 'running' || typing === key} />` : html`<span class="side-icon big"><${Icon} name="hash" /></span>`}
+          ${agent ? html`<${Avatar} agent=${agent} size=${30} />` : html`<span class="side-icon big"><${Icon} name="hash" /></span>`}
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent

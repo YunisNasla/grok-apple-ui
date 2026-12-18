@@ -75,8 +75,6 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 .avatar .device-line { stroke: var(--device); stroke-width: 1.8; }
 .avatar .panel-line { stroke: var(--googly); stroke-opacity: 0.55; stroke-width: 0.8; }
 .avatar .orbit { stroke: var(--rock-shade); stroke-width: 1.2; stroke-dasharray: 1.5 2.2; }
-.avatar[data-thinking="true"] .pupils { animation: googly 1.6s infinite var(--ease-standard); }
-@keyframes googly { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1px, -0.8px); } 50% { transform: translate(0.5px, -1px); } 75% { transform: translate(-0.6px, 0.3px); } }
 
 .person {
   --size: 24px;
@@ -187,12 +185,10 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .pin[aria-current="page"] { background: color-mix(in srgb, var(--tint) 16%, transparent); }
 /* z-index: an avatar flying between a row and a tile (Sidebar.js flip) passes over the rows it crosses. */
 .pin-avatar, .row-avatar { display: block; position: relative; z-index: 1; flex: none; }
-.pin-avatar .avatar { transition: transform var(--duration-medium) var(--ease-out); }
 .pin-avatar .dot { position: absolute; right: -1px; bottom: 1px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--color-sidebar-tint); }
 .pin-name { max-width: 100%; font-size: var(--text-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) {
   .pin:not([aria-current]):hover { background: var(--color-sidebar-hover); }
-  .pin:hover .pin-avatar .avatar { transform: translateY(-2px) rotate(-4deg); }
 }
 /* Right padding 4px + the + button's own inset puts its glyph on the same right edge as row counts ("3", "1 failed"), which sit 12px in. */
 .side-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 4px 8px 12px; }
@@ -429,6 +425,13 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 }
 .segmented button[aria-checked="true"] { color: var(--color-text); }
 .activity { width: min(var(--chat-width), 100% - 48px); margin: 0 auto; padding: 24px 0 40px; display: grid; gap: 24px; }
+/* Activity's title sits in the page at title size; the toolbar keeps only the filter, on the right. */
+.page-head { display: grid; gap: 4px; padding: 0 4px; }
+.page-head h1 {
+  font-size: var(--text-title); line-height: var(--leading-title); letter-spacing: var(--tracking-title);
+  font-weight: var(--weight-semibold); overflow-wrap: break-word; min-width: 0;
+}
+.toolbar > .segmented { margin-left: auto; }
 .group-title { font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); padding: 0 4px 8px; }
 .group { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: 0 0 0 0.5px var(--color-ring); overflow: hidden; }
 .group > * + * { border-top: 0.5px solid var(--color-divider); }
@@ -954,8 +957,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .day-row button:active { transform: none; }
   .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
   .segmented::before, .app { transition: none; }
-  .avatar .pupils, .dots i { animation: none; }
-  .pin:hover .pin-avatar .avatar { transform: none; }
+  .dots i { animation: none; }
   .pin:active { scale: 1; }
   .menu { @starting-style { opacity: 0; scale: 1; } }
   .nav-indicator, .switch::before { transition: none; }

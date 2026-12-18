@@ -17,7 +17,7 @@ function AgentDetails({ agent: a, actions }) {
   return html`
     <div class="details-body">
       <div class="identity" data-tint=${a.tint}>
-        <${Avatar} agent=${a} size=${56} />
+        <${Avatar} agent=${a} size=${72} />
         <h3>${a.name}</h3>
         <${StatusLine} agent=${a} />
         <p class="description">${a.description}</p>

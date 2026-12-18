@@ -70,7 +70,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
             ${agents.length
               ? html`<div class="group checks">
                   ${agents.map((a) => html`
-                    <label><input type="checkbox" checked=${members.includes(a.id)} onChange=${() => toggle(a.id)} /><${Avatar} agent=${a} size=${20} thinking=${false} />${a.name}<span class="muted push">${handle(a.name)}</span></label>`)}
+                    <label><input type="checkbox" checked=${members.includes(a.id)} onChange=${() => toggle(a.id)} /><${Avatar} agent=${a} size=${20} />${a.name}<span class="muted push">${handle(a.name)}</span></label>`)}
                 </div>`
               : html`<p class="field-hint">No agents yet.</p>`}
             <p class="field-hint" id="room-agents-hint">The facilitator can delegate work to these agents.</p>
