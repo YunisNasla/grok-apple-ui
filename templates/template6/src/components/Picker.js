@@ -53,7 +53,7 @@ export function usePopup({ matchWidth, onOpen }) {
 const Trigger = ({ p, id, disabled, popup, icon, children }) => html`
   <button type="button" id=${id} class="picker-trigger" ref=${p.trigger} disabled=${disabled}
     aria-haspopup=${popup} aria-expanded=${p.shown} onClick=${p.toggle} onKeyDown=${p.triggerKeys}>
-    <span>${children}</span><${Icon} name=${icon} size=${15} />
+    <span>${children}</span><${Icon} name=${icon} size=${16} />
   </button>`;
 
 // options: [[value, label], …]. The highlight follows the pointer and the arrow keys alike, as in the right-click menu.
@@ -75,7 +75,7 @@ export function Select({ id, label, value, options, onChange, disabled }) {
         ${options.map(([v, text]) => html`
           <div class="menu-item" role="option" tabindex="-1" aria-selected=${v === value}
             onPointerMove=${(e) => e.currentTarget.focus()} onClick=${() => pick(v)}>
-            <span class="picker-check">${v === value && html`<${Icon} name="check" size=${15} />`}</span><span>${text}</span>
+            <span class="picker-check">${v === value && html`<${Icon} name="check" size=${16} />`}</span><span>${text}</span>
           </div>`)}
       </div>`}`;
 }
@@ -151,7 +151,7 @@ export function IconPicker({ agent, onChange }) {
   const left = (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) p.close(); };
   return html`
     <button type="button" class="avatar-badge" ref=${p.trigger} aria-label="Change icon and color"
-      aria-haspopup="dialog" aria-expanded=${p.shown} onClick=${p.toggle} onKeyDown=${p.triggerKeys}><${Icon} name="pencil" size=${13} /></button>
+      aria-haspopup="dialog" aria-expanded=${p.shown} onClick=${p.toggle} onKeyDown=${p.triggerKeys}><${Icon} name="pencil" size=${14} /></button>
     ${p.open && html`
       <div class="menu picker-pop icon-pop" popover="manual" ref=${p.panel} role="dialog" aria-label="Icon and color"
         data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left}>

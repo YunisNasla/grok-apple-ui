@@ -48,7 +48,7 @@ export function ContextMenu({ x, y, kb, label, items, closing, onClose }) {
         ? html`<div class="menu-sep" role="separator"></div>`
         : html`<button class="menu-item" role="menuitem" data-tone=${i.danger ? 'danger' : null} disabled=${i.disabled}
             onPointerMove=${(e) => e.currentTarget.focus()} onClick=${i.run}>
-            <${Icon} name=${i.icon} size=${15} /><span>${i.label}</span>${i.hint && html`<span class="menu-hint">${i.hint}</span>`}
+            <${Icon} name=${i.icon} size=${16} /><span>${i.label}</span>${i.hint && html`<span class="menu-hint">${i.hint}</span>`}
           </button>`))}
     </div>`;
 }

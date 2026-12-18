@@ -55,8 +55,8 @@
 
   /* Sidebar */
   --color-sidebar-tint: #f6f6f6;   /* the window ground the conversation panel floats on (template5's side panel grey) */
-  --color-sidebar-text: #141414;
-  --color-sidebar-text-secondary: #14141499;
+  --color-sidebar-text: var(--color-text);   /* one text ramp: the sidebar uses the app's text colours in both themes */
+  --color-sidebar-text-secondary: var(--color-text-secondary);
   --color-sidebar-separator: #14141426;
   --color-sidebar-hover: #0a0a0a0a;
   --color-sidebar-selected: #0a0a0a12;
@@ -87,12 +87,13 @@
   --flame: #f59e2b;
   --star: #ffcf4a;
 
-  /* Type (Apple scale). The bundled Inter everywhere, so Mac and Windows render the same. */
+  /* Type (Apple scale). The bundled Inter everywhere, so Mac and Windows render the same.
+     Tracking up to 17px is Inter's own for its size (rsms.me/inter/dynmetrics), not SF Pro's. */
   --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: -0.01em;
-  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.016em;
-  --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: -0.022em;
+  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: 0em;    
+  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.006em;
+  --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: -0.013em;
   --text-subhead: 21px;   --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
   --text-title: 24px;     --leading-title: 1.1667;    --tracking-title: 0.009em;
   /* Inter set to SF Pro's stem thickness at 14px (SF 400 → 390, SF 600 → 585), measured 2026-12-15. */
@@ -114,7 +115,7 @@
 
   /* Elevation: hairline ring plus a soft drop; popovers use Apple's one shadow */
   --shadow-raised: 0 0 0 0.5px var(--color-ring), 0 2px 8px var(--color-shadow);
-  --shadow-popover: 0 0 0 0.5px var(--color-ring), 3px 5px 30px #00000038;
+  --shadow-popover: 0 0 0 0.5px var(--color-ring), 0 8px 24px #0000001a;
 
   /* Glass: toolbar only, over content scrolling beneath it */
   --glass-toolbar: saturate(180%) blur(20px);
@@ -170,13 +171,12 @@
   --color-bubble-agent: #ffffff0f;
 
   --color-sidebar-tint: #0e1014;
-  --color-sidebar-text: #ffffffe6;
-  --color-sidebar-text-secondary: #ffffff8c;
   --color-sidebar-separator: #ffffff1f;
   --color-sidebar-hover: #ffffff0d;
   --color-sidebar-selected: #ffffff17;
 
   --color-ring: #ffffff1a;
+  --shadow-popover: 0 0 0 0.5px var(--color-ring), 3px 5px 30px #00000038;
   --color-divider: #ffffff14;
   --color-shadow: #0000004d;
 

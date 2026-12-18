@@ -96,7 +96,7 @@ function Message({ m, i, first, sender, thread, agent, actions }) {
         ${m.approval && html`<${Approval} a=${m.approval} id=${`approval-${thread}-${i}`} onAnswer=${(choice) => actions.approve(thread, i, choice)} />`}
         ${m.connect && html`
           <section class="result-card connect" aria-label=${m.connect.name}>
-            <span class="source-icon" data-tint=${sender.tint}><${Icon} name="database" size=${20} /></span>
+            <span class="source-icon" data-tint=${sender.tint}><${Icon} name="database" size=${24} /></span>
             <span class="connect-text"><h3>${m.connect.name}</h3><span class="card-meta">${m.connect.desc}</span></span>
             <button class="btn primary small" disabled=${m.connect.connected} onClick=${() => actions.connect(thread, i)}>
               ${m.connect.connected ? 'Connected' : 'Connect'}

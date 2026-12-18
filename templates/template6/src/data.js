@@ -5,9 +5,9 @@ export const me = { id: 'me', name: 'Jordan Lee', initials: 'JL' };
 // Microsoft 365 services, each checked on its own. write: the endpoint advertises write tools (demo flag; read it
 // from the 365 server's tool list when wiring this up), so "Read and write" is offered.
 export const M365 = [
-  { id: 'outlook', name: 'Outlook', desc: 'Email, calendars, and attachments.', write: true },
-  { id: 'teams', name: 'Teams', desc: 'Chats, channels, meetings, and transcripts.', write: true },
-  { id: 'sharepoint', name: 'SharePoint / OneDrive', desc: 'Sites, lists, libraries, and files.', write: true },
+  { id: 'outlook', name: 'Outlook', desc: 'Email, calendars, and attachments', write: true },
+  { id: 'teams', name: 'Teams', desc: 'Chats, channels, meetings, and transcripts', write: true },
+  { id: 'sharepoint', name: 'SharePoint / OneDrive', desc: 'Sites, lists, libraries, and files', write: true },
 ];
 // Company data sources: read-only. icon: a Lucide name in src/icons.js. guidance: the managed skill that comes with it.
 const LOADS = 'Tools load when the agent starts work.';
@@ -30,7 +30,7 @@ export const SOURCES = [
   { id: 'ppt', icon: 'presentation', name: 'PPT Generator', desc: LOADS },
   { id: 'procurement', icon: 'shopping-cart', name: 'Procurement', desc: 'Query procurement status info regarding POs and PRs, notes and expediting, expected delivery dates and more.', guidance: 'Procurement Analysis' },
   { id: 'purchase-orders', icon: 'receipt', name: 'Purchase Orders', desc: 'Query which suppliers are approved for use at MSS, which to use for certain products, and expected delivery times.', guidance: 'Supply Chain Purchase Orders' },
-  { id: 'vendor', icon: 'handshake', name: 'Vendor', desc: 'Vendor data.' },
+  { id: 'vendor', icon: 'handshake', name: 'Vendor', desc: 'Vendor data' },
 ];
 // Dropdown options for the agent card, as [value, label]. Values are the manifest's.
 export const MODELS = [['', 'Use default (Luna)'], ['gpt-5.6-luna', 'GPT-5.6 Luna'], ['amazon-ergo', 'Amazon Ergo'], ['muse-glimmer', 'Muse Glimmer']];
@@ -112,7 +112,7 @@ export const threads = {
   brief: [
     { day: 'Today' },
     { from: 'brief', at: '7:34 AM', text: 'Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.',
-      card: { title: 'Needs you today', rows: [
+      card: { title: 'Needs a reply today', rows: [
         ['Thermal vacuum test', 'Ops moved the slot to 1:00 PM. Confirm with the test team.'],
         ['PO 44817 approval', 'Finance is waiting on your sign-off.'],
         ['Design review notes', '3 open actions assigned to you, due Friday.'],
@@ -158,7 +158,7 @@ export const threads = {
   ],
   contracts: [
     { day: 'Monday' },
-    { from: 'contracts', at: '9:00 AM', error: true, text: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open. Close it and press Run now.' },
+    { from: 'contracts', at: '9:00 AM', error: true, text: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open. Close it and press Run again.' },
   ],
   timesheet: [
     { day: 'December 5' },
