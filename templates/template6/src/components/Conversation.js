@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark } from '../ui.js';
 import { me } from '../data.js';
 
 export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
@@ -26,7 +26,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
     <div class="conversation">
       <div class="thread" ref=${scroller} data-ready=${ready}>
         <header class="toolbar">
-          ${agent ? html`<${Avatar} agent=${agent} size=${30} />` : html`<span class="side-icon big"><${Icon} name="hash" /></span>`}
+          ${agent ? html`<${Avatar} agent=${agent} size=${30} />` : html`<${RoomMark} room=${room} cls="big" />`}
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent

@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Icon, Avatar, statusShort } from '../ui.js';
+import { Icon, Avatar, statusShort, RoomMark } from '../ui.js';
 
 export function CommandBar({ agents, rooms, theme, actions, onClose, closing }) {
   const ref = useRef(null);
@@ -11,7 +11,7 @@ export function CommandBar({ agents, rooms, theme, actions, onClose, closing }) 
 
   const all = [
     ...agents.map((a) => ({ group: 'Agents', label: a.name, meta: statusShort(a), agent: a, run: () => actions.open({ kind: 'agent', id: a.id }) })),
-    ...rooms.map((r) => ({ group: 'Rooms', label: r.name, icon: 'hash', run: () => actions.open({ kind: 'room', id: r.id }) })),
+    ...rooms.map((r) => ({ group: 'Rooms', label: r.name, room: r, run: () => actions.open({ kind: 'room', id: r.id }) })),
     { group: 'Actions', label: 'Open activity', icon: 'activity', run: () => actions.open({ kind: 'activity' }) },
     { group: 'Actions', label: 'New agent', icon: 'plus', run: actions.create },
     { group: 'Actions', label: 'New room', icon: 'plus', run: actions.createRoom },
@@ -51,7 +51,7 @@ export function CommandBar({ agents, rooms, theme, actions, onClose, closing }) 
             ${head && html`<li class="palette-group" role="presentation">${head}</li>`}
             <li id=${'opt-' + n} role="option" aria-selected=${n === sel} class="palette-item"
               onMouseMove=${() => n !== sel && setSel(n)} onClick=${() => pick(i)}>
-              ${i.agent ? html`<${Avatar} agent=${i.agent} size=${22} />` : html`<span class="side-icon"><${Icon} name=${i.icon} /></span>`}
+              ${i.agent ? html`<${Avatar} agent=${i.agent} size=${22} />` : i.room ? html`<${RoomMark} room=${i.room} />` : html`<span class="side-icon"><${Icon} name=${i.icon} /></span>`}
               <span>${i.label}</span>
               ${i.meta && html`<span class="side-meta">${i.meta}</span>`}
             </li>`;

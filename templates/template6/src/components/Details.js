@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { Icon, Avatar, PersonAvatar, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, RoomMark, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
 import { me, FREQUENCIES, M365, SOURCES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
@@ -74,7 +74,7 @@ function RoomDetails({ room, agents }) {
   return html`
     <div class="details-body">
       <div class="identity">
-        <span class="side-icon huge"><${Icon} name="users" size=${24} /></span>
+        <${RoomMark} room=${room} cls="huge" size=${24} />
         <h3>${room.name}</h3>
         <p class="description">${room.members.length} members</p>
       </div>

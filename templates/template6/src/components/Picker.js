@@ -141,9 +141,11 @@ export function TimePicker({ id, label, value, min = 0, max = 1439, onChange, di
       </div>`}`;
 }
 
-// The pencil badge on the General page's avatar: the shared Roxie pool and a tint, in a popover.
+// The pencil badge on an agent's Roxie or a room's tile: an icon pool and a tint, in a popover.
+// Agents pass nothing extra (the Roxie pool); rooms pass ROOM_ICONS and draw each as a Lucide icon.
 // Tab moves between the icon and color rows, so only Escape, a click outside or tabbing out of it closes it.
-export function IconPicker({ agent, onChange }) {
+const roxie = (id, tint) => html`<${Avatar} agent=${{ icon: id, tint }} size=${52} />`;
+export function IconPicker({ agent, onChange, icons = AGENT_ICONS.map((i) => [i.id, i.label]), renderIcon = roxie }) {
   // Icons animate only once you pick one, so the preselected icon stays still when the picker opens.
   const [picked, setPicked] = useState(false);
   const p = usePopup({ matchWidth: false, onOpen: (el) => el.querySelector('input:checked').focus() });
@@ -157,11 +159,11 @@ export function IconPicker({ agent, onChange }) {
         data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left}>
         <div class="appearance" data-tint=${agent.tint}>
           <div class="icon-grid" role="radiogroup" aria-label="Icon" data-picked=${picked || null}>
-            ${AGENT_ICONS.map((i) => html`
-              <label class="icon-choice" title=${i.label}>
-                <input type="radio" name="icon" value=${i.id} checked=${agent.icon === i.id} onChange=${() => { onChange({ icon: i.id }); setPicked(true); }} />
-                <${Avatar} agent=${{ icon: i.id, tint: agent.tint }} size=${52} />
-                <span class="sr-only">${i.label}</span>
+            ${icons.map(([id, label]) => html`
+              <label class="icon-choice" title=${label}>
+                <input type="radio" name="icon" value=${id} checked=${agent.icon === id} onChange=${() => { onChange({ icon: id }); setPicked(true); }} />
+                ${renderIcon(id, agent.tint)}
+                <span class="sr-only">${label}</span>
               </label>`)}
           </div>
           <div class="tint-row" role="radiogroup" aria-label="Color">

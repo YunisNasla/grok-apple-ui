@@ -10,6 +10,10 @@ export const Icon = ({ name, size = 16 }) =>
 
 export { Avatar } from './agent-icons.js';
 
+// A room's icon from the room pool (ROOM_ICONS in icons.js), drawn in its tint. cls: '' (row), 'big' or 'huge' (tile).
+export const RoomMark = ({ room, size = 16, cls = '' }) =>
+  html`<span class=${'side-icon room-mark ' + cls} data-tint=${room.tint || 'blue'}><${Icon} name=${room.icon || 'rocket'} size=${size} /></span>`;
+
 // Keeps a pane mounted while it plays its exit ([data-closing] in app.css). exitMs must match that exit's CSS duration.
 // State lives in a ref too, so handlers registered once (Ctrl K) never act on a stale value.
 export function usePresence(initial, exitMs = 140) {

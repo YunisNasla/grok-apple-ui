@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useRef, useLayoutEffect } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine, StatusDot, statusLine, usePresence } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, StatusDot, statusLine, usePresence, RoomMark } from '../ui.js';
 import { ContextMenu } from './ContextMenu.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
 import { me } from '../data.js';
@@ -184,7 +184,7 @@ export function Sidebar({ agents, rooms, view, theme, actions }) {
             <li key=${r.id} data-flip=${'room-' + r.id}>
               <a class="side-row" href="#" aria-current=${on('room', r.id) ? 'page' : null} title=${r.name}
                 onClick=${go({ kind: 'room', id: r.id })} onContextMenu=${openMenu('room', r)}>
-                <span class="side-icon"><${Icon} name="hash" /></span>
+                <${RoomMark} room=${r} />
                 <span class="side-name">${r.name}</span>
               </a>
             </li>`)}
@@ -223,7 +223,7 @@ export function Sidebar({ agents, rooms, view, theme, actions }) {
         items=${menuItems(menu)} closing=${pop.closing} onClose=${closeMenu} />`}
       ${doomed && html`<${ConfirmDelete} name=${doomed.item.name}
         art=${doomed.kind === 'room'
-          ? html`<span class="side-icon huge"><${Icon} name="hash" size=${24} /></span>`
+          ? html`<${RoomMark} room=${doomed.item} cls="huge" size=${24} />`
           : html`<${Avatar} agent=${doomed.item} size=${48} />`}
         body=${doomed.kind === 'room'
           ? 'Its conversation goes away for everyone in it. You can\'t undo this.'

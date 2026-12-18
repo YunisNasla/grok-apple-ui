@@ -794,6 +794,13 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .avatar-badge:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 94%, var(--color-text)); }
 }
 .icon-pop { width: min(420px, 100vw - 16px); padding: 4px; }
+/* Rooms: the same preview as a rounded tile (rooms are tiles, agents circles), the room's icon in its tint. */
+.avatar-edit.room { border-radius: calc(88px * 0.26); }
+
+/* A room's icon (RoomMark, the room card's preview and picker). The tint is mixed toward the text color
+   so light tints (teal, green) stay readable as thin line icons on both themes. */
+:is(.room-mark, .avatar-edit.room) { color: color-mix(in srgb, var(--tint) 75%, var(--color-text)); }
+.room-mark:is(.big, .huge) { background: color-mix(in srgb, var(--tint) 12%, transparent); }
 
 /* Data sources and folders: list rows in group cards. */
 .source-list > li { display: flex; align-items: center; gap: 10px; }
@@ -969,3 +976,4 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 
 /* Registered so .approval can transition it (see the approval card). */
 @property --state { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
