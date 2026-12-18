@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { Avatar, Icon } from '../ui.js';
 import { MODELS } from '../data.js';
 import { Select } from './Picker.js';
+import { ConfirmDelete } from './ConfirmDelete.js';
 
 const HOPS = [1, 20, 10]; // min, max, default
 // shortcut: derived from the display name (Morning Brief → @morning-brief); read the agent's stored internal name once agents carry one.
@@ -10,8 +11,10 @@ const handle = (name) => '@' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 
 // New or edit room (`room` set = edit): you and the agents, coordinated by one built-in facilitator.
 // Same dialog and exit as AgentSheet (.sheet in app.css).
-export function RoomSheet({ room, rooms, agents, onSave, onClose }) {
+export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
   const ref = useRef(null);
+  const delRef = useRef(null);
+  const [confirming, setConfirming] = useState(false);
   const [name, setName] = useState(room?.name || '');
   const [theme, setTheme] = useState(room?.theme || '');
   const [members, setMembers] = useState(() => (room ? room.members.filter((m) => m !== 'me') : []));
@@ -99,9 +102,14 @@ export function RoomSheet({ room, rooms, agents, onSave, onClose }) {
         </div>
 
         <footer class="sheet-foot">
+          ${room && html`<button type="button" class="btn danger" ref=${delRef} onClick=${() => setConfirming(true)}><${Icon} name="trash-2" size=${14} />Delete room</button>`}
           <button type="button" class="btn secondary" onClick=${() => close()}>Cancel</button>
           <button type="submit" class="btn primary">${room ? 'Save' : 'Create room'}</button>
         </footer>
       </form>
-    </dialog>`;
+    </dialog>
+    ${confirming && html`<${ConfirmDelete} name=${room.name} art=${html`<span class="side-icon huge"><${Icon} name="hash" size=${24} /></span>`}
+      body="Its conversation goes away for everyone in it. You can't undo this."
+      onConfirm=${() => { setConfirming(false); close(() => onDelete(room.id)); }}
+      onClose=${() => { setConfirming(false); requestAnimationFrame(() => delRef.current?.focus()); }} />`}`;
 }

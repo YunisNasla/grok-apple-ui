@@ -369,7 +369,13 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   background: var(--color-surface); box-shadow: 0 0 0 0.5px var(--color-ring), 0 8px 28px -8px #00000030;
 }
 [data-theme="dark"] .composer-box { box-shadow: 0 0 0 0.5px var(--color-ring), 0 8px 28px -6px #00000080; }
-.composer-box:has(textarea:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* The focus ring fades in place, like the edit cards' text boxes (.field inputs): 140ms, no movement. */
+.composer-box {
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: outline-color var(--duration-fast) var(--ease-standard);
+}
+/* Softened to 60%: full-strength 2px read too heavy around this big box, 1px too thin; whole pixels stay sharp on every screen. */
+.composer-box:has(textarea:focus-visible) { outline-color: color-mix(in srgb, var(--color-focus) 60%, transparent); }
 .composer textarea {
   flex: 1; min-height: 32px; max-height: 200px; padding: 6px 0;
   border: 0; background: transparent; resize: none; outline: none;
@@ -670,6 +676,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .facilitator-id { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
 .facilitator-id .side-icon.big { background: var(--color-surface); }
 .facilitator .row-select { margin: 0 0 0 auto; } /* .field resets margin, so .push alone loses */
+.sheet-foot .btn.danger { margin-right: auto; } /* Delete room sits alone on the left, away from Save */
 .field.hop-field input { width: 96px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Agent card (AgentSheet.js): a nav column of pages beside one page at a time ----------
