@@ -233,7 +233,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 }
 
 /* ---------- Conversation ---------- */
-.conversation { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.conversation { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
 .thread { overflow-y: auto; min-height: 0; }
 .toolbar {
   position: sticky; top: 0; z-index: 2;
@@ -388,7 +388,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 /* Softened to 80%: full-strength 2px read too heavy around this big box, 1px too thin; whole pixels stay sharp on every screen. */
 .composer-box:has(textarea:focus-visible) { outline-color: color-mix(in srgb, var(--color-focus) 80%, transparent); }
 .composer textarea {
-  flex: 1; min-height: 32px; max-height: 200px; padding: 6px 0;
+  flex: 1; min-width: 0; min-height: 32px; max-height: 200px; padding: 6px 0;
   border: 0; background: transparent; resize: none; outline: none;
   field-sizing: content; line-height: var(--leading-body-sm);
 }
