@@ -120,8 +120,7 @@ function turnRig(svg) {
 }
 
 // ---- Driving the turn (Sidebar.js calls these for the hovered agent) ----
-// She looks every way but straight up or down: `gate` is 1 up to 55° off level and fades to 0 at 75°, so in that band
-// she rests. A spring eases her into the turn, trails the pointer a touch, and settles back with a hint of overshoot;
+// She looks every way, straight up and down included. A spring eases her into the turn, trails the pointer a touch, and settles back with a hint of overshoot;
 // retargets keep their speed, so nothing snaps. Mouse only, and never with reduced motion.
 const STIFFNESS = 250, DAMPING = 2 * 0.75 * Math.sqrt(STIFFNESS); // damping ratio 0.75: settles in about 400ms
 const springs = new Map(); // svg -> { x, y, vx, vy, tx, ty }
@@ -148,10 +147,8 @@ export function lookToward(svg, e) {
   if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = svg.getBoundingClientRect();
   const sx = e.clientX - (box.left + box.width / 2), sy = e.clientY - (box.top + box.height / 2);
-  const t = clamp((75 - Math.atan2(Math.abs(sy), Math.abs(sx)) * 180 / Math.PI) / 20, 0, 1);
-  const gate = t * t * (3 - 2 * t); // smoothstep: 1 up to 55° off level, 0 from 75°
   // Full turn once the pointer is past her edge (half her width), so she doesn't flip-flop over her middle.
-  const dist = Math.hypot(sx, sy) || 1, reach = Math.min(1, dist / (box.width / 2)) * gate / dist;
+  const dist = Math.hypot(sx, sy) || 1, reach = Math.min(1, dist / (box.width / 2)) / dist;
   aim(svg, sx * reach, sy * reach);
 }
 // Back to rest, then every transform is cleared. A no-op when she isn't turned.
