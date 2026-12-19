@@ -1,5 +1,6 @@
 import { html } from 'htm/preact';
-import { Icon, Avatar, PersonAvatar, RoomMark, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
+import { useRef, useEffect } from 'preact/hooks';
+import { Icon, Avatar, lookToward, lookAway, PersonAvatar, RoomMark, StatusLine, formatTime, stopTitle, isManual, scheduleLabel } from '../ui.js';
 import { me, FREQUENCIES, M365, SOURCES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
@@ -14,10 +15,17 @@ function AgentDetails({ agent: a, actions }) {
   const paused = a.status === 'paused' || a.wasPaused; // wasPaused: a manual run on a paused agent
   // Microsoft 365 services first, then company sources, in catalogue order.
   const sources = [...M365.filter((m) => a.m365?.[m.id]).map((m) => ({ ...m, icon: 'cloud' })), ...SOURCES.filter((s) => a.sources.includes(s.id))];
+  // Roxie turns toward the pointer anywhere in a band as tall as her and nearly as wide as the panel.
+  const zone = useRef(null);
+  const roxie = () => zone.current?.querySelector('svg.avatar');
+  // The panel can close while she's turned. Hold her now: by unmount the ref is already cleared.
+  useEffect(() => { const svg = roxie(); return () => lookAway(svg); }, []);
   return html`
     <div class="details-body">
       <div class="identity" data-tint=${a.tint}>
-        <${Avatar} agent=${a} size=${72} />
+        <div class="avatar-zone" ref=${zone} onPointerMove=${(e) => lookToward(roxie(), e)} onPointerLeave=${() => lookAway(roxie())}>
+          <${Avatar} agent=${a} size=${72} />
+        </div>
         <h3>${a.name}</h3>
         <${StatusLine} agent=${a} />
         <p class="description">${a.description}</p>

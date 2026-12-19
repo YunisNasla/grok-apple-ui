@@ -468,6 +468,7 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .details-body { padding: var(--toolbar-height) 20px 32px; display: grid; gap: 20px; }
 .identity { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .identity > :first-child { margin-bottom: 6px; }
+.identity > .avatar-zone { justify-self: stretch; display: flex; justify-content: center; } /* Roxie's tracking band (Details.js) */
 .identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
 .identity .status-line { display: block; text-align: center; white-space: normal; text-wrap: balance; }
 .identity .status-line .dot:not([data-status="idle"]) { display: inline-block; vertical-align: middle; margin: -2px 6px 0 0; }
