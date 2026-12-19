@@ -8,7 +8,7 @@ export const Icon = ({ name, size = 16 }) =>
   html`<svg width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: ICONS[name] }} />`;
 
-export { Avatar } from './agent-icons.js';
+export { Avatar, lookToward, lookAway } from './agent-icons.js';
 
 // A room's icon from the room pool (ROOM_ICONS in icons.js), drawn in its tint. cls: '' (row), 'big' or 'huge' (tile).
 export const RoomMark = ({ room, size = 16, cls = '' }) =>

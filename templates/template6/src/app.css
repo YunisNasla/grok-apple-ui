@@ -54,15 +54,13 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 [data-tint="brown"] { --tint: var(--tint-brown); }
 [data-tint="ink"] { --tint: var(--tint-ink); }
 .avatar { flex: none; display: block; overflow: visible; }
-/* Roxie leans toward the pointer from the bottom of her rock (Sidebar.js lookAt). */
-.avatar .lean { transform-origin: 20px 35px; }
 /* Roxie parts (src/agent-icons.js). Only .gear and friends take the agent's tint. */
 .avatar .rock { fill: var(--rock); }
 .avatar .speck { fill: var(--rock-shade); }
 .avatar .gear { fill: var(--tint); }
 .avatar .gear-shade { fill: color-mix(in srgb, var(--tint) 74%, #000); }
 .avatar .eye-white { fill: var(--googly); stroke: var(--rock-shade); stroke-width: 0.5; }
-.avatar :is(.pupils, .dark) { fill: var(--pupil); }
+.avatar :is(.pupil, .dark) { fill: var(--pupil); }
 .avatar .device { fill: var(--device); }
 .avatar .star { fill: var(--star); }
 .avatar .flame { fill: var(--flame); }
