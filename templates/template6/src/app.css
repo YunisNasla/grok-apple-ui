@@ -177,7 +177,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .side-scroll { flex: 1; overflow-y: auto; min-height: 0; }
 .sidebar .pinned { grid-template-columns: repeat(var(--n), calc((100% - 8px) / 3)); justify-content: center; gap: 4px; margin-bottom: 12px; }
 .pin {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 10px 4px 8px; border-radius: var(--radius-xl);
   transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-out);
 }
@@ -196,13 +196,18 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .side-head .icon-btn.small, .side-foot .icon-btn.small { width: 26px; height: 26px; }
 .sidebar ul { display: grid; gap: 2px; }
 .side-row {
-  display: flex; align-items: center; gap: 10px;
+  position: relative; display: flex; align-items: center; gap: 10px;
   height: 34px; padding: 0 12px 0 8px; border-radius: var(--radius-md);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .side-row[aria-current="page"] { background: color-mix(in srgb, var(--color-fill-accent) 13%, transparent); }
 @media (hover: hover) { .side-row:not([aria-current]):hover { background: var(--color-sidebar-hover); } }
 .agent-row { height: auto; min-height: 48px; padding: 6px 8px; }
+/* The gap between stacked items belongs to the item after it, so the pointer never drops into dead space. */
+.sidebar ul:not(.pinned) li + li > .side-row::before,
+.card-tabs [role="tab"] + [role="tab"]::before,
+.time-opt + .time-opt::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; }
+.pinned li + li > .pin::before { content: ""; position: absolute; inset: 0 auto 0 -4px; width: 4px; }
 .side-text { flex: 1; min-width: 0; display: grid; }
 .side-text .status-line { color: var(--color-sidebar-text-secondary); align-items: flex-start; }
 .side-text .status-line .dot { margin-top: 5px; }
@@ -581,7 +586,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 /* Fade the scrolling columns at both ends, so there's visibly more above and below. */
 .time-col[data-scroll] { padding-block: 12px; mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .time-opt {
-  height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); outline: none; cursor: default;
+  position: relative; height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); outline: none; cursor: default;
   font-variant-numeric: tabular-nums;
   transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
@@ -929,6 +934,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .side-scroll { display: flex; flex-direction: column; align-items: center; }
   .sidebar .pinned { grid-template-columns: 1fr; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-sidebar-separator); }
   .pin { padding: 6px; }
+  .pinned li + li > .pin::before { inset: -4px 0 auto; width: auto; height: 4px; }
   .pin-avatar .avatar { width: 36px; height: 36px; }
   .side-row, .agent-row { justify-content: center; width: 48px; height: 44px; min-height: 0; padding: 0; }
   .side-head { justify-content: center; padding: 16px 0 6px; }
