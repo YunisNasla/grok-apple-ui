@@ -123,3 +123,13 @@ export function nextRun(a, now = new Date()) {
   }
   return '';
 }
+
+// Message times. `stamp` heads a chat block: "Today 9:12 AM", "Yesterday 9:12 AM", then "Tue, Dec 16 9:12 AM".
+export const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+export function stamp(t, now = Date.now()) {
+  const midnight = (x) => new Date(x).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(now) - midnight(t)) / 864e5); // round: DST days are 23 or 25 hours
+  const day = days === 0 ? 'Today' : days === 1 ? 'Yesterday'
+    : new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return `${day} ${clock(t)}`;
+}

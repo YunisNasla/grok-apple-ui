@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark, clock, stamp } from '../ui.js';
 import { me } from '../data.js';
 
 export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
@@ -21,6 +21,13 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
   const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
   const sender = (id) => (id === 'me' ? me : agents.find((a) => a.id === id));
+  // A time header goes before any row that comes more than an hour after the last timed row.
+  let last = null;
+  const rows = messages.map((m, i) => {
+    const header = m.at != null && (last == null || m.at - last > 36e5);
+    if (m.at != null) last = m.at;
+    return { m, i, header, first: header || m.from !== messages[i - 1]?.from };
+  });
 
   return html`
     <div class="conversation">
@@ -43,11 +50,13 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
         </header>
 
         <ol class="messages" role="list" aria-label="Messages">
-          ${messages.map((m, i) => html`<${Message} key=${i} m=${m} i=${i} first=${m.from !== messages[i - 1]?.from}
-            sender=${m.from && sender(m.from)} thread=${key} agent=${agent} actions=${actions} />`)}
+          ${rows.map(({ m, i, header, first }) => html`
+            ${header && html`<li key=${'day' + i} class="day">${stamp(m.at)}</li>`}
+            <${Message} key=${i} m=${m} i=${i} first=${first}
+              sender=${m.from && sender(m.from)} thread=${key} agent=${agent} actions=${actions} />`)}
           ${typing === key && html`
             <li class="thinking" data-tint=${agent?.tint} aria-live="polite">
-              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>${name} is thinking
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${name} is thinking</span>
             </li>`}
         </ol>
       </div>
@@ -70,16 +79,17 @@ function Text({ text }) {
 }
 
 function Message({ m, i, first, sender, thread, agent, actions }) {
-  if (m.day) return html`<li class="day">${m.day}</li>`;
   if (m.event) return html`<li class="event">${m.event}</li>`;
   if (m.new) return html`<li class="new-divider"><span>New</span></li>`;
-  if (m.from === 'me') return html`<li class="msg mine" data-first=${first} data-tint=${agent?.tint}><div class="bubble"><${Text} text=${m.text} /></div><span class="sr-only">sent ${m.at}</span></li>`;
+  if (!m.from) return null; // a time-only row: its header is all it shows
+  if (m.from === 'me') return html`<li class="msg mine" data-first=${first} data-tint=${agent?.tint}><div class="bubble"><${Text} text=${m.text} /></div><span class="sr-only">sent ${clock(m.at)}</span></li>`;
   const isAgent = !!sender.icon;
+  const solo = !!agent; // one agent in the chat: no picture, name or time over its messages
   return html`
-    <li class="msg" data-first=${first}>
-      ${first ? (isAgent ? html`<${Avatar} agent=${sender} size=${30} />` : html`<${PersonAvatar} person=${sender} size=${30} />`) : html`<span></span>`}
+    <li class=${solo ? 'msg solo' : 'msg'} data-first=${first}>
+      ${!solo && (first ? (isAgent ? html`<${Avatar} agent=${sender} size=${30} />` : html`<${PersonAvatar} person=${sender} size=${30} />`) : html`<span></span>`)}
       <div class="msg-body">
-        ${first ? html`<p class="msg-who">${sender.name}<time>${m.at}</time></p>` : html`<span class="sr-only">${sender.name}, ${m.at}</span>`}
+        ${!solo && first ? html`<p class="msg-who">${sender.name}<time>${clock(m.at)}</time></p>` : html`<span class="sr-only">${sender.name}, ${clock(m.at)}</span>`}
         ${m.error
           ? html`<div class="notice" role="alert"><${Icon} name="circle-alert" /><p>${m.text}</p>
               ${agent && agent.status !== 'running' && html`<button class="btn secondary small" onClick=${() => actions.runNow(agent.id)}>Run again</button>`}</div>`

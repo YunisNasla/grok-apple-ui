@@ -42,12 +42,12 @@ function App() {
   const later = (id, ms, fn) => (timers.current[id] ||= []).push(setTimeout(fn, ms));
   const cancel = (id) => { (timers.current[id] || []).forEach(clearTimeout); delete timers.current[id]; };
   const patchAgent = (id, patch) => setAgents((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
-  const post = (key, msg) => setThreads((t) => ({ ...t, [key]: [...(t[key] || []), msg] }));
+  const post = (key, msg) => setThreads((t) => ({ ...t, [key]: [...(t[key] || []), { at: Date.now(), ...msg }] }));
   const patchMsg = (key, i, field, change) =>
     setThreads((t) => ({ ...t, [key]: t[key].map((m, j) => (j === i ? { ...m, [field]: { ...m[field], ...change } } : m)) }));
   const reply = (key, text, ms = 1200) => {
     setTyping(key);
-    later(key, ms, () => { setTyping(null); post(key, { from: key, at: now(), text }); });
+    later(key, ms, () => { setTyping(null); post(key, { from: key, text }); });
   };
 
   const actions = {
@@ -56,7 +56,7 @@ function App() {
       if (next.kind === 'room') setRooms((rs) => rs.map((r) => (r.id === next.id ? { ...r, unread: 0 } : r)));
     },
     send(key, text) {
-      post(key, { from: 'me', at: now(), text });
+      post(key, { from: 'me', text });
       const agent = agents.find((a) => a.id === key);
       if (agent) reply(key, 'Got it. I\'ll work on that now and post the result here when it\'s done.');
     },
@@ -82,7 +82,7 @@ function App() {
       later(id, 4500, () => {
         setAgents((list) => list.map((a) => (a.id === id && a.status === 'running'
           ? { ...a, status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null, last: `Today ${now()}`, runs: [[`Today ${now()}`, '1 min'], ...a.runs] } : a)));
-        post(id, { from: id, at: now(), text: 'Run finished. Nothing new since my last result.' });
+        post(id, { from: id, text: 'Run finished. Nothing new since my last result.' });
       });
     },
     stop(id) {
@@ -133,7 +133,7 @@ function App() {
       else {
         const id = 'agent-' + Date.now();
         setAgents((list) => [...list, { ...values, id, status: 'idle', next, last: 'Never', runs: [] }]);
-        setThreads((t) => ({ ...t, [id]: [{ event: `Created by you, ${now()}` }] }));
+        setThreads((t) => ({ ...t, [id]: [{ at: Date.now() }] }));
         setView({ kind: 'agent', id });
       }
       setSheet(null);
@@ -148,7 +148,7 @@ function App() {
       }
       const id = 'room-' + Date.now();
       setRooms((list) => [...list, { ...values, id, unread: 0 }]);
-      setThreads((t) => ({ ...t, ['room:' + id]: [{ event: `Created by you, ${now()}` }] }));
+      setThreads((t) => ({ ...t, ['room:' + id]: [{ at: Date.now() }] }));
       setView({ kind: 'room', id });
       setRoomSheet(null);
     },

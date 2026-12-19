@@ -105,76 +105,68 @@ export const rooms = [
 ];
 
 // Thread keys: agent id or `room:<id>`. `from` is 'me', an agent id or a person id.
-// Rows: { day }, { event }, { new } (unread divider), or a message.
+// Rows: { event }, { new } (unread divider), a message, or a time-only { at } (a new chat). `at` is ms; the
+// chat draws a time header wherever an hour has passed since the row before (Conversation.js).
+const ago = (days, h, m) => { const d = new Date(); d.setDate(d.getDate() - days); d.setHours(h, m, 0, 0); return d.getTime(); };
 // Message text: blank line = new paragraph, lines starting "- " = bullets, @Name = mention. Plain text only.
 // A message can carry one extra: card (result rows), checks (done items), approval, connect, or error: true.
 export const threads = {
   brief: [
-    { day: 'Today' },
-    { from: 'brief', at: '7:34 AM', text: 'Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.',
+    { from: 'brief', at: ago(0, 7, 34), text: 'Your inbox and calendar for Wednesday, December 10. Two items need a reply before noon.',
       card: { title: 'Needs a reply today', rows: [
         ['Thermal vacuum test', 'Ops moved the slot to 1:00 PM. Confirm with the test team.'],
         ['PO 44817 approval', 'Finance is waiting on your sign-off.'],
         ['Design review notes', '3 open actions assigned to you, due Friday.'],
       ] } },
-    { from: 'me', at: '7:40 AM', text: 'Draft the reply to Ops confirming 1:00 PM.' },
-    { from: 'brief', at: '7:41 AM', text: 'Here it is. I\'ll send it from your Outlook once you say so.',
+    { from: 'me', at: ago(0, 7, 40), text: 'Draft the reply to Ops confirming 1:00 PM.' },
+    { from: 'brief', at: ago(0, 7, 41), text: 'Here it is. I\'ll send it from your Outlook once you say so.',
       approval: { title: 'Reply to Ops scheduling', meta: 'Confirms the 1:00 PM thermal vac slot · 3 recipients', state: null,
         doing: 'Sending', done: 'Sent', notDone: 'Not sent', failed: 'Couldn\'t send. Outlook didn\'t respond.', denyReply: 'OK, I won\'t send it.',
         preview: {
           rows: [['To', 'Ops Scheduling (3 people)'], ['Subject', 'RE: Thermal vac slot moved to 1:00 PM']],
           body: 'Hi all,\n\nConfirming the thermal vacuum test at 1:00 PM today. Please let the test team know.\n\nThanks,\nJordan',
         } } },
-    { event: 'Run started 9:15 AM' },
+    { event: 'Run started 9:15 AM', at: ago(0, 9, 15) },
   ],
   jira: [
-    { day: 'Yesterday' },
-    { from: 'jira', at: '4:02 PM', text: 'Closed 6 stale tickets in SAT-BUS.',
+    { from: 'jira', at: ago(1, 16, 2), text: 'Closed 6 stale tickets in SAT-BUS.',
       checks: [['SAT-BUS-190, 194, 201', 'marked Done in comments'], ['SAT-BUS-205, 207, 209', 'duplicates of SAT-BUS-188']] },
-    { from: 'jira', at: '4:02 PM', text: 'Two need your call.',
+    { from: 'jira', at: ago(1, 16, 2), text: 'Two need your call.',
       card: { title: 'Needs a decision', rows: [
         ['SAT-BUS-212', 'Harness rework: no update since Oct 30, owner left the team.'],
         ['GND-OPS-88', 'Antenna calibration log: marked blocked, blocker resolved.'],
       ] } },
-    { from: 'jira', at: '4:03 PM', text: 'I can close the first and unblock the second.',
+    { from: 'jira', at: ago(1, 16, 3), text: 'I can close the first and unblock the second.',
       // failsOnce: the demo's first try fails, so the failed state can be seen; Try again succeeds.
       approval: { title: 'Close SAT-BUS-212, unblock GND-OPS-88', meta: '2 tickets in Jira · watchers get an email', state: null, failsOnce: true,
         doing: 'Updating', done: 'Updated', notDone: 'No changes made', failed: 'Couldn\'t update. Jira didn\'t respond.', denyReply: 'OK, I\'ll leave both as they are.',
         preview: { rows: [['SAT-BUS-212', 'Close as Won\'t do'], ['GND-OPS-88', 'Move from Blocked to To do']] } } },
   ],
   telemetry: [
-    { day: 'Yesterday' },
-    { event: 'Created by you, 8:30 AM' },
-    { from: 'telemetry', at: '8:30 AM', text: 'Hi Jordan, I\'m Telemetry Watch. A few things to know:\n- I keep working while you\'re away, on my own schedule.\n- I read your data sources the same way you do, and never change them.' },
-    { from: 'telemetry', at: '8:31 AM', text: 'Connect DuckDB so I can read the telemetry archive, and I\'ll check yesterday\'s thermal vac run right away.',
+    { from: 'telemetry', at: ago(1, 8, 30), text: 'Hi Jordan, I\'m Telemetry Watch. A few things to know:\n- I keep working while you\'re away, on my own schedule.\n- I read your data sources the same way you do, and never change them.' },
+    { from: 'telemetry', at: ago(1, 8, 31), text: 'Connect DuckDB so I can read the telemetry archive, and I\'ll check yesterday\'s thermal vac run right away.',
       connect: { source: 'duckdb', name: 'DuckDB', desc: 'Let Telemetry Watch query the telemetry archive', note: 'Read only. Disconnect at any time from Details.', connected: false } },
     { new: true },
-    { from: 'telemetry', at: '10:07 AM', text: 'I can also check in each morning on a test campaign, a ground station pass, or an anomaly you want to follow.\n\nWhere should I start?' },
+    { from: 'telemetry', at: ago(1, 10, 7), text: 'I can also check in each morning on a test campaign, a ground station pass, or an anomaly you want to follow.\n\nWhere should I start?' },
   ],
   teams: [
-    { day: 'Monday' },
-    { from: 'teams', at: '12:01 PM', text: 'Digest of 3 channels:\n- #thermal: the chamber is booked through Thursday.\n- #launch-ops: @Priya asked who owns the range safety brief.\n- #program-office: nothing new for you.' },
-    { event: 'Schedule paused by you, Mon 2:10 PM' },
+    { from: 'teams', at: ago(4, 12, 1), text: 'Digest of 3 channels:\n- #thermal: the chamber is booked through Thursday.\n- #launch-ops: @Priya asked who owns the range safety brief.\n- #program-office: nothing new for you.' },
+    { event: 'Schedule paused by you, Mon 2:10 PM', at: ago(4, 14, 10) },
   ],
   contracts: [
-    { day: 'Monday' },
-    { from: 'contracts', at: '9:00 AM', error: true, text: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open. Close it and press Run again.' },
+    { from: 'contracts', at: ago(4, 9, 0), error: true, text: 'Couldn\'t open Vendor 7 MSA.pdf. Another program has the file open. Close it and press Run again.' },
   ],
   timesheet: [
-    { day: 'December 5' },
-    { from: 'timesheet', at: '3:01 PM', text: 'Your timesheet draft is ready: 40 hours across 3 charge codes. It is not submitted.' },
+    { from: 'timesheet', at: ago(13, 15, 1), text: 'Your timesheet draft is ready: 40 hours across 3 charge codes. It is not submitted.' },
   ],
   'room:launch': [
-    { day: 'Yesterday' },
-    { from: 'me', at: '3:12 PM', text: 'Can the morning brief include the range safety update from now on? It lands in #launch-ops around 7 AM.' },
+    { from: 'me', at: ago(1, 15, 12), text: 'Can the morning brief include the range safety update from now on? It lands in #launch-ops around 7 AM.' },
     { new: true },
-    { day: 'Today' },
-    { from: 'brief', at: '7:35 AM', text: 'Range safety: no changes since Monday. The next review is Thursday at 10:00 AM. I\'ll include it every weekday from now on.' },
+    { from: 'brief', at: ago(0, 7, 35), text: 'Range safety: no changes since Monday. The next review is Thursday at 10:00 AM. I\'ll include it every weekday from now on.' },
   ],
   'room:suppliers': [
-    { day: 'December 5' },
-    { from: 'contracts', at: '11:04 AM', text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
-    { from: 'me', at: '11:30 AM', text: 'Thanks, I\'ll check the lead times with Ops.' },
+    { from: 'contracts', at: ago(13, 11, 4), text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
+    { from: 'me', at: ago(13, 11, 30), text: 'Thanks, I\'ll check the lead times with Ops.' },
   ],
 };
 

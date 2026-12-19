@@ -254,14 +254,23 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 }
 .messages > li + li { margin-top: 16px; }
 .messages > .msg[data-first="false"] { margin-top: 4px; }
+/* Optical: a card's drop shadow (0 2px 8px) shades ~4px under it, so the row after a card sits 4px further down
+   to read as the same gap as between bubbles. Connect cards end in a caption, not the card, so they're excluded. */
+.messages > li:has(> .msg-body > .result-card:last-child) + li { margin-top: 20px; }
+.messages > li:has(> .msg-body > .result-card:last-child) + .msg[data-first="false"] { margin-top: 8px; }
+/* Times, events and New start a block: 30px from the row above, 24px to the row below (edge to letters).
+   A marker under a card gets the card's 4px shadow allowance too. */
+.messages > li + :is(.day, .event, .new-divider) { margin-top: 30px; }
+.messages > :is(.day, .event, .new-divider) + li { margin-top: 24px; }
+.messages > li:has(> .msg-body > .result-card:last-child) + :is(.day, .event, .new-divider) { margin-top: 34px; }
 .day, .event {
   text-align: center; color: var(--color-text-secondary);
   font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caption);
+  font-weight: 450; /* a touch over regular (390), well under semibold */
+  text-box: trim-both cap alphabetic; /* gap = visible space: no line-box air around the letters */
 }
-.day { font-weight: var(--weight-semibold); margin-top: 8px; }
-.event { display: flex; align-items: center; gap: 12px; }
-.event::before, .event::after { content: ""; flex: 1; height: 1px; background: var(--color-divider); }
 .msg { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.msg.solo { grid-template-columns: minmax(0, 1fr); }
 .msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .msg-who { font-weight: var(--weight-semibold); margin-bottom: -4px; }
 .msg-who time { margin-left: 8px; font-weight: var(--weight-regular); font-size: var(--text-caption); color: var(--color-text-secondary); }
@@ -343,8 +352,10 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   display: flex; align-items: center; gap: 12px;
   font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent);
 }
+.new-divider span { text-box: trim-both cap alphabetic; }
 .new-divider::before, .new-divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--color-text-accent) 35%, transparent); }
 .thinking { display: flex; align-items: center; gap: 12px; padding-left: 4px; color: var(--color-text-secondary); font-size: var(--text-caption); }
+.thinking > span:last-child { text-box: trim-both cap alphabetic; }
 .dots { display: flex; gap: 4px; align-items: center; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--tint, var(--color-text-secondary)); animation: pulse 1.2s infinite var(--ease-out); }
 .dots i:nth-child(2) { animation-delay: 0.15s; }
@@ -352,7 +363,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 @keyframes pulse { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 40% { opacity: 1; transform: scale(1.25); } }
 
 /* New messages fade and rise; messages already there on open do not. */
-.thread[data-ready="true"] :is(.msg, .event, .thinking) {
+.thread[data-ready="true"] :is(.msg, .day, .event, .thinking) {
   transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out);
   @starting-style { opacity: 0; transform: translateY(8px); }
 }
@@ -959,7 +970,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .draft { transition-property: opacity; }
   .btn.ghost svg { transition: none; }
   .btn:active:not(:disabled), .send:active:not(:disabled), .icon-btn:active { transform: none; }
-  .thread[data-ready="true"] :is(.msg, .event, .thinking) { @starting-style { opacity: 0; transform: none; } }
+  .thread[data-ready="true"] :is(.msg, .day, .event, .thinking) { @starting-style { opacity: 0; transform: none; } }
   html[data-ready] .toolbar .status-text { @starting-style { opacity: 0; filter: blur(2px); transform: none; } }
   .sheet { @starting-style { opacity: 0; transform: none; } }
   .sheet[data-closing] { transform: none; }
