@@ -41,46 +41,65 @@ function flip(root, before) {
   }
 }
 
-// ---- Eyes: the hovered agent's Roxie looks at the pointer ----
-// Each .pupils group moves in its parent's own units (fit() scales Roxie, Meteor tilts her), so the pointer is
-// mapped into that space first. Rest offset (0.19r, 0.29r) is baked into eyes(); 0.67r keeps pupils in the whites.
-// The pupils ride a spring: from rest they start slow and ease into tracking, trail the pointer a touch, and settle
-// back with a hint of overshoot, like googly eyes. Retargets keep their speed, so nothing snaps.
+// ---- Eyes: the hovered agent's Roxie turns to look at the pointer ----
+// She looks every way but straight up or down: `gate` is 1 up to 55° off level and fades to 0 at 75°, so in the
+// band above or below her she stays at rest, eyes included. She leans toward the pointer's side from her base, and
+// her .face slides toward it, up and down too, like a head turning; the pupils look on top of that. Each .pupils group moves in its parent's own units (fit() scales Roxie, Meteor
+// tilts her), so the pointer is mapped into that space first. Rest offset (0.19r, 0.29r) is baked into face();
+// 0.67r keeps pupils in the whites. Lean, face and pupils share one spring: from rest they ease into tracking,
+// trail the pointer a touch, and settle back with a hint of overshoot. Retargets keep their speed, so nothing snaps.
 const STIFFNESS = 250, DAMPING = 2 * 0.75 * Math.sqrt(STIFFNESS); // damping ratio 0.75: settles in about 400ms
-const springs = new Map(); // .pupils element -> { x, y, vx, vy, tx, ty }
+const LEAN = 7, SLIDE = 1.6, SLIDE_Y = 1; // full turn: degrees of lean, face slide in icon units (of 40); less up/down so the cap bill doesn't swallow her eyes
+const springs = new Map(); // element -> { x, y, vx, vy, tx, ty, draw }
 let frame = 0, then = 0;
-function aim(p, tx, ty) {
-  const s = springs.get(p) || { x: 0, y: 0, vx: 0, vy: 0 };
-  Object.assign(s, { tx, ty });
-  springs.set(p, s);
+function aim(el, tx, ty, draw) {
+  const s = springs.get(el) || { x: 0, y: 0, vx: 0, vy: 0 };
+  Object.assign(s, { tx, ty, draw });
+  springs.set(el, s);
   frame ||= requestAnimationFrame(step);
 }
 function step(now) {
   const dt = Math.min(0.032, then ? (now - then) / 1000 : 1 / 60); // a long gap (hidden tab) can't explode the spring
   then = now;
-  for (const [p, s] of springs) {
+  for (const [el, s] of springs) {
     s.vx += ((s.tx - s.x) * STIFFNESS - s.vx * DAMPING) * dt; s.x += s.vx * dt;
     s.vy += ((s.ty - s.y) * STIFFNESS - s.vy * DAMPING) * dt; s.y += s.vy * dt;
     const home = s.tx === 0 && s.ty === 0 && Math.hypot(s.x, s.y, s.vx, s.vy) < 0.01;
-    p.style.translate = home ? '' : `${s.x}px ${s.y}px`;
-    if (home) springs.delete(p);
+    s.draw(home ? null : s);
+    if (home) springs.delete(el);
   }
   frame = springs.size ? requestAnimationFrame(step) : (then = 0);
 }
+const drawPupils = (p) => (s) => { p.style.translate = s ? `${s.x}px ${s.y}px` : ''; };
+const drawTurn = (svg) => (s) => {
+  svg.querySelector('.lean').style.rotate = s ? `${s.x * LEAN}deg` : '';
+  svg.querySelectorAll('.face').forEach((f) => { f.style.translate = s ? `${s.x * SLIDE}px ${s.y * SLIDE_Y}px` : ''; });
+};
 let watching = null;
-const rest = (svg) => svg?.querySelectorAll('.pupils').forEach((p) => aim(p, 0, 0));
+function rest(svg) {
+  if (!svg) return;
+  aim(svg, 0, 0, drawTurn(svg));
+  svg.querySelectorAll('.pupils').forEach((p) => aim(p, 0, 0, drawPupils(p)));
+}
 function lookAt(e) {
   const svg = e.pointerType === 'mouse' && !still() ? e.target.closest('.pin, .agent-row')?.querySelector('svg.avatar') : null;
   if (svg !== watching) { rest(watching); watching = svg; }
   if (!svg) return;
+  const box = svg.getBoundingClientRect();
+  const sx = e.clientX - (box.left + box.width / 2), sy = e.clientY - (box.top + box.height / 2);
+  const t = Math.min(1, Math.max(0, (75 - Math.atan2(Math.abs(sy), Math.abs(sx)) * 180 / Math.PI) / 20));
+  const gate = t * t * (3 - 2 * t); // smoothstep: 1 up to 55° off level, 0 from 75°
+  const dist = Math.hypot(sx, sy) || 1, reach = Math.min(1, dist / 24) * gate / dist; // 24px: no flip-flop over her middle
+  aim(svg, sx * reach, sy * reach, drawTurn(svg));
   for (const p of svg.querySelectorAll('.pupils')) {
     const m = p.parentNode.getScreenCTM();
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    const box = p.getBBox(), r = +p.firstElementChild.getAttribute('r');
-    const dx = at.x - (box.x + box.width / 2), dy = at.y - (box.y + box.height / 2);
+    const pb = p.getBBox(), r = +p.firstElementChild.getAttribute('r');
+    const dx = at.x - (pb.x + pb.width / 2), dy = at.y - (pb.y + pb.height / 2);
     const d = Math.hypot(dx, dy) || 1, near = 12 / Math.hypot(m.a, m.b); // 12px, in these units
     const k = 0.67 * r * Math.min(1, d / near);
-    aim(p, (dx / d) * k - 0.19 * r, (dy / d) * k - 0.29 * r);
+    // `gate` blends from rest (0, 0) to the full look, so the eyes give up exactly as the body does.
+    aim(p, gate * ((dx / d) * k - 0.19 * r), gate * ((dy / d) * k - 0.29 * r), drawPupils(p));
   }
 }
 const stopLooking = () => { rest(watching); watching = null; };

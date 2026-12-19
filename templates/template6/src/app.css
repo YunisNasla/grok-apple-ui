@@ -54,6 +54,8 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 [data-tint="brown"] { --tint: var(--tint-brown); }
 [data-tint="ink"] { --tint: var(--tint-ink); }
 .avatar { flex: none; display: block; overflow: visible; }
+/* Roxie leans toward the pointer from the bottom of her rock (Sidebar.js lookAt). */
+.avatar .lean { transform-origin: 20px 35px; }
 /* Roxie parts (src/agent-icons.js). Only .gear and friends take the agent's tint. */
 .avatar .rock { fill: var(--rock); }
 .avatar .speck { fill: var(--rock-shade); }
@@ -613,20 +615,20 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .icon-grid[data-picked] .icon-choice:has(:checked:not(:focus-visible)) .avatar {
   --pick: 640ms var(--ease-standard);
   &[data-icon="classic"] :is(.gear, .gear-shade, .logo) { transform-box: view-box; transform-origin: 8px 20px; animation: hat-tip var(--pick); }
-  &[data-icon="backwards"] > .gear-shade { transform-box: view-box; transform-origin: 27px 12.5px; animation: flick 560ms var(--ease-standard); }
-  &[data-icon="astronaut"] > g[transform] > * { animation: inner-bob 800ms var(--ease-standard); }
-  &[data-icon="jetpack"] { animation: float var(--pick); & > :is(.flame, .star) { transform-box: fill-box; transform-origin: top; animation: thrust var(--pick); } }
+  &[data-icon="backwards"] > .lean > .gear-shade { transform-box: view-box; transform-origin: 27px 12.5px; animation: flick 560ms var(--ease-standard); }
+  &[data-icon="astronaut"] > .lean > g[transform] > * { animation: inner-bob 800ms var(--ease-standard); }
+  &[data-icon="jetpack"] { animation: float var(--pick); & > .lean > :is(.flame, .star) { transform-box: fill-box; transform-origin: top; animation: thrust var(--pick); } }
   &[data-icon="meteor"] { animation: dart var(--pick); & .trail { transform-box: view-box; transform-origin: 24px 29px; animation: streak var(--pick); } }
   &[data-icon="ringed"] .line { transform-box: view-box; transform-origin: 20px 28px; animation: sway 720ms var(--ease-standard); }
   &[data-icon="satellite"] {
-    & > rect.gear { transform-box: fill-box; transform-origin: center; animation: panel-turn var(--pick); }
+    & > .lean > rect.gear { transform-box: fill-box; transform-origin: center; animation: panel-turn var(--pick); }
     & .panel-line { animation: fade-dip var(--pick); }
-    & > circle.gear { transform-box: fill-box; transform-origin: center; animation: beacon var(--pick); }
+    & > .lean > circle.gear { transform-box: fill-box; transform-origin: center; animation: beacon var(--pick); }
   }
   &[data-icon="shades"] :is(.dark, .device-line, .glint) { animation: peek 900ms var(--ease-standard); }
   &[data-icon="headset"] { transform-origin: 50% 85%; animation: bop 720ms var(--ease-standard); }
   &[data-icon="hardhat"] :is(.gear, .gear-shade) { animation: thunk 560ms var(--ease-standard); }
-  &[data-icon="moonlet"] > :not([transform]) { transform-box: view-box; transform-origin: 17.5px 24.5px; animation: orbit-swing 760ms var(--ease-standard); }
+  &[data-icon="moonlet"] > .lean > :not([transform]) { transform-box: view-box; transform-origin: 17.5px 24.5px; animation: orbit-swing 760ms var(--ease-standard); }
   &[data-icon="wizard"] {
     & :is(.gear, .gear-shade) { transform-box: view-box; transform-origin: 20px 20.6px; animation: sway var(--pick); }
     & .star { transform-box: fill-box; transform-origin: center; animation: twinkle var(--pick); }
