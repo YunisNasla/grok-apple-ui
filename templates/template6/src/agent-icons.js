@@ -6,12 +6,16 @@ import { html } from 'htm/preact';
 
 // Parts that move when Roxie turns toward the pointer (turnRig below) are tagged; the drawing itself is unchanged:
 // data-on="rock|cap" + data-ax/ay: sits on that ellipsoid and wraps around it. data-w: on its back half (starts hidden).
-// data-fade: fades out near the edge. data-depth="dx [dy]": sticks out, so it swings by that much. .pupil: looks.
+// data-fade: fades out near the edge. data-rim: on the cap's bottom edge, so it slides across but never up or down.
+// data-depth="dx [dy]": sticks out, so it swings by that much. .pupil: looks.
 const speck = (x, y, r, w) => `<circle class="speck" data-on="rock" data-ax="${x}" data-ay="${y}" data-fade cx="${x}" cy="${y}" r="${r}"`
   + (w ? ` data-w="${w}" opacity="0"/>` : '/>');
-const ROCK = '<path class="rock" d="M6 27C5 19 12 14 20 14C29 14 35 19 34.5 27C34 32 29 35 20 35C11 35 6.5 32 6 27Z"/>'
+const rock = (d) => `<path class="rock" d="${d}"/>`
   + speck(10, 29, 0.8) + speck(29.5, 31, 0.7) + speck(31, 24.5, 0.8) + speck(13, 33, 0.6)
   + speck(8.5, 23.5, 0.7, -0.35) + speck(31.5, 30, 0.6, -0.4) + speck(14, 20, 0.5, -0.5);
+const ROCK = rock('M6 27C5 19 12 14 20 14C29 14 35 19 34.5 27C34 32 29 35 20 35C11 35 6.5 32 6 27Z');
+// The same rock cut flat at a brim's middle (y 20.6), so no shoulder peeks out beside a narrow hat.
+const ROCK_UNDER_BRIM = rock('M6 27C5.7 24.57 6.13 22.42 7.1 20.6H33.26C34.2 22.42 34.65 24.57 34.5 27C34 32 29 35 20 35C11 35 6.5 32 6 27Z');
 const SMILE = '<path class="mouth" d="M17 31.2q3 1.6 6 0"/>';
 const GRIN = '<path class="dark" d="M16.2 30.4q3.8 4 7.6 0z"/>';
 const eye = (x, y) => `<g data-on="rock" data-ax="${x}" data-ay="${y}"><circle class="eye-white" cx="${x}" cy="${y}" r="3.7"/>`
@@ -33,7 +37,7 @@ export const AGENT_ICONS = [
   { id: 'backwards', label: 'Backwards cap', svg: ROCK + face(GRIN, 25)
     + '<path class="gear-shade" data-depth="-4 -3" d="M25 10.5L35.5 6.5Q37.5 8.5 35 11L28.5 14Z"/>'
     + '<path class="gear" d="M8.5 20C8.5 12 13.5 7 20 7C26.5 7 31.5 12 31.5 20Z"/>'
-    + '<path class="rock" data-on="cap" data-ax="20" data-ay="18.3" d="M16.5 20a3.5 3.5 0 0 1 7 0z"/><path class="logo" data-on="cap" data-ax="20" data-ay="16.3" d="M16 16.3h8"/>' },
+    + '<path class="rock" data-on="cap" data-rim data-ax="20" data-ay="18.3" d="M16.5 20a3.5 3.5 0 0 1 7 0z"/><path class="logo" data-on="cap" data-rim data-ax="20" data-ay="16.3" d="M16 16.3h8"/>' },
   { id: 'astronaut', label: 'Astronaut', svg: '<circle class="glass" cx="20" cy="21" r="16.5"/>' + fit(0.8)
     + '<rect class="gear" x="10" y="33" width="20" height="4.5" rx="2.25"/>'
     + '<circle class="glass-rim" cx="20" cy="21" r="16.5"/><path class="glint" d="M9.5 14.5a12 12 0 0 1 6-6.5"/>'
@@ -65,7 +69,7 @@ export const AGENT_ICONS = [
     + '<ellipse class="rock" cx="32.5" cy="12" rx="5.5" ry="4.5"/><path class="gear" d="M28 10.5a4.5 4.5 0 0 1 9 0z"/>'
     + '<circle class="eye-white" cx="30.8" cy="12.6" r="1.5"/><circle class="eye-white" cx="34.2" cy="12.6" r="1.5"/>'
     + '<circle class="pupil" cx="31" cy="12.9" r=".8"/><circle class="pupil" cx="34.4" cy="12.9" r=".8"/>' },
-  { id: 'wizard', label: 'Wizard', svg: ROCK + face(SMILE)
+  { id: 'wizard', label: 'Wizard', svg: ROCK_UNDER_BRIM + face(SMILE)
     + '<path class="gear" d="M9.5 20.5C14 15 17 8 23 1.5C23.5 8 27 15 30.5 20.5Z"/>'
     + '<ellipse class="gear-shade" cx="20" cy="20.6" rx="14" ry="2.6"/>' + star(17.5, 15) + star(22.8, 9.5, 0.8) },
 ];
@@ -88,7 +92,7 @@ function turnRig(svg) {
     const [cx, cy, rx, ry] = SHAPES[el.dataset.on], ax = +el.dataset.ax, ay = +el.dataset.ay;
     const u = clamp((ax - cx) / rx, -0.99, 0.99), v = clamp((ay - cy) / ry, -0.99, 0.99);
     const front = Math.sqrt(Math.max(0.01, 1 - u * u - v * v));
-    return { el, rx, ry, ax, ay, u, v, w: el.dataset.w ? +el.dataset.w * front : front, fade: 'fade' in el.dataset };
+    return { el, rx, ry, ax, ay, u, v, w: el.dataset.w ? +el.dataset.w * front : front, fade: 'fade' in el.dataset, rim: 'rim' in el.dataset };
   });
   const sticks = [...svg.querySelectorAll('[data-depth]')].map((el) => {
     const [dx, dy = dx] = el.dataset.depth.split(' ').map(Number);
@@ -106,8 +110,8 @@ function turnRig(svg) {
       const y = p.v * cp - w1 * sp, w = p.v * sp + w1 * cp;
       // Squash by how much the surface under the part now faces away, across and up/down.
       const kx = clamp((w1 / Math.hypot(x, w1)) / (p.w / Math.hypot(p.u, p.w)), 0.15, 1.25);
-      const ky = clamp((w / Math.hypot(y, w)) / (w1 / Math.hypot(p.v, w1)), 0.15, 1.25);
-      p.el.setAttribute('transform', `translate(${p.ax + (x - p.u) * p.rx} ${p.ay + (y - p.v) * p.ry}) scale(${kx} ${ky}) translate(${-p.ax} ${-p.ay})`);
+      const ky = p.rim ? 1 : clamp((w / Math.hypot(y, w)) / (w1 / Math.hypot(p.v, w1)), 0.15, 1.25);
+      p.el.setAttribute('transform', `translate(${p.ax + (x - p.u) * p.rx} ${p.ay + (p.rim ? 0 : (y - p.v) * p.ry)}) scale(${kx} ${ky}) translate(${-p.ax} ${-p.ay})`);
       if (p.fade) p.el.style.opacity = clamp((w - 0.15) / 0.12, 0, 1); // gone before it reaches the rim
     }
     for (const k of sticks) k.el.setAttribute('transform', `translate(${sy * k.dx} ${-sp * k.dy})`
