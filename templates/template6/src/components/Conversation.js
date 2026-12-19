@@ -1,5 +1,5 @@
 import { html } from 'htm/preact';
-import { useState, useEffect, useRef } from 'preact/hooks';
+import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark, clock, stamp } from '../ui.js';
 import { me } from '../data.js';
 
@@ -145,9 +145,34 @@ function Approval({ a, id, onAnswer }) {
     </section>`;
 }
 
+const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // --ease-out in tokens.css
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function Composer({ name, isRoom, ready, busy, onStop, onSend }) {
   const [text, setText] = useState('');
   const file = useRef(null);
+  const input = useRef(null);
+  const box = useRef(null);
+  const size = useRef(null); // { one: one-line textarea height, ta, box: last natural heights }
+  // The box eases only when it leaves or returns to one line (or a change lands mid-ease); 2+ line changes stay instant.
+  // Animating the box (not the textarea) keeps the bottom-aligned text still while the top edge moves.
+  // shortcut: a window resize that re-wraps across one line leaves size stale until the next change; add a ResizeObserver if it shows.
+  useLayoutEffect(() => {
+    const ta = input.current.offsetHeight, el = box.current;
+    const s = size.current;
+    if (!s) { size.current = { one: ta, ta, box: el.offsetHeight }; return; }
+    if (ta === s.ta) return; // same height: let a running ease finish
+    const running = el.getAnimations().filter((a) => a.id === 'grow'); // not the focus ring's transition
+    const from = running.length ? el.getBoundingClientRect().height : s.box; // a running box restarts from where it is
+    running.forEach((a) => a.cancel());
+    const to = el.offsetHeight;
+    if ((running.length || ta === s.one || s.ta === s.one) && !still() && from !== to) {
+      const grow = to > from;
+      el.animate([{ height: `${from}px`, overflow: 'clip' }, { height: `${to}px`, overflow: 'clip' }],
+        { duration: grow ? 240 : 140, easing: EASE, id: 'grow' }); // = .draft open/close: --duration-medium / --duration-fast
+    }
+    s.ta = ta; s.box = to;
+  }, [text]);
   const submit = (e) => {
     e.preventDefault();
     const t = text.trim();
@@ -159,11 +184,11 @@ function Composer({ name, isRoom, ready, busy, onStop, onSend }) {
   const attach = (e) => { const f = e.currentTarget.files[0]; if (f) onSend(`Attached ${f.name}`); e.currentTarget.value = ''; };
   return html`
     <form class="composer" onSubmit=${submit} data-ready=${ready}>
-      <div class="composer-box">
+      <div class="composer-box" ref=${box}>
         <input type="file" ref=${file} hidden onChange=${attach} />
         <button type="button" class="attach" disabled=${busy} onClick=${() => file.current.click()} aria-label="Attach a file" title="Attach a file"><${Icon} name="plus" /></button>
         <label class="sr-only" for="composer-input">Message ${name}</label>
-        <textarea id="composer-input" rows="1" placeholder="Message ${name}" value=${text}
+        <textarea id="composer-input" ref=${input} rows="1" placeholder="Message ${name}" value=${text}
           onInput=${(e) => setText(e.currentTarget.value)}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) submit(e); }}></textarea>
         <button class="send" type=${busy ? 'button' : 'submit'} data-busy=${busy} disabled=${!busy && !text.trim()}
