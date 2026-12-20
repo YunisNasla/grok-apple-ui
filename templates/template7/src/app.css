@@ -607,6 +607,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .confirm h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .confirm p { color: var(--color-text-secondary); text-wrap: balance; }
 .confirm-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.confirm-actions .btn { border-radius: var(--radius-full); } /* pills, like every other sheet button */
 .sheet form { display: flex; flex-direction: column; max-height: inherit; }
 .sheet-head { display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; }
 .sheet-head h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
@@ -815,7 +816,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 }
 .danger-text { flex: 1; min-width: 0; display: grid; gap: 6px; } /* 6px title to text, as under the other section titles */
 .danger-text .section-intro { margin-top: 0; display: grid; gap: 6px; }
-.danger-zone .btn { flex: none; }
+.danger-zone .btn { flex: none; border-radius: var(--radius-full); } /* a pill like Cancel / Save and Delete room */
 .section-title { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-semibold); }
 .section-intro { margin-top: -4px; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
