@@ -12,7 +12,7 @@ body {
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--color-focus);
+  caret-color: var(--color-text); /* the text colour: black in light, white in dark */
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -403,9 +403,10 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   background: var(--color-surface);
   /* Grok-style edge: a dim 1px outline at rest that darkens while hovered or typing in. Drawn as a shadow, so it takes no space. */
   --edge: var(--color-border);
-  box-shadow: 0 0 0 1px var(--edge), 0 2px 8px var(--color-shadow); /* the drop half of --shadow-raised */
+  box-shadow: 0 0 0 1px var(--edge), 0 2.5px 5px #0000000d; /* Grok's tight drop, measured: it makes the edge read darker */
   transition: box-shadow var(--duration-medium) var(--ease-out);
 }
+[data-theme="dark"] .composer-box { box-shadow: 0 0 0 1px var(--edge), 0 2px 8px var(--color-shadow); }
 @media (hover: hover) { .composer-box:hover { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); } }
 .composer-box:has(textarea:focus) { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); }
 .composer-box[data-stack="true"] { grid-template-areas: "text text text" "attach . send"; border-radius: var(--radius-sheet); }
