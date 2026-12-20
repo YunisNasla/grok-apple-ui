@@ -2,19 +2,10 @@ import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Avatar, Icon, RoomMark } from '../ui.js';
 import { MODELS } from '../data.js';
-import { ROOM_ICONS } from '../icons.js';
-import { TINTS } from '../agent-icons.js';
-import { Select, IconPicker } from './Picker.js';
+import { Select } from './Picker.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
 
 const HOPS = [1, 20, 10]; // min, max, default
-const pickAny = (list) => list[Math.floor(Math.random() * list.length)];
-// A new room starts on an icon no other room uses (any icon once all are taken), so rooms differ at a glance.
-const freshIcon = (rooms) => {
-  const free = ROOM_ICONS.filter(([id]) => !rooms.some((r) => r.icon === id));
-  return pickAny(free.length ? free : ROOM_ICONS)[0];
-};
-const roomIcon = (id, tint) => html`<span class="room-mark" data-tint=${tint}><${Icon} name=${id} size=${24} /></span>`;
 // shortcut: derived from the display name (Morning Brief → @morning-brief); read the agent's stored internal name once agents carry one.
 const handle = (name) => '@' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -25,7 +16,6 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
   const delRef = useRef(null);
   const [confirming, setConfirming] = useState(false);
   const [name, setName] = useState(room?.name || '');
-  const [look, setLook] = useState(() => ({ icon: room?.icon || freshIcon(rooms), tint: room?.tint || pickAny(TINTS) }));
   const [theme, setTheme] = useState(room?.theme || '');
   const [members, setMembers] = useState(() => (room ? room.members.filter((m) => m !== 'me') : []));
   const [model, setModel] = useState(room?.model || '');
@@ -46,7 +36,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
     const hopErr = hops >= HOPS[0] && hops <= HOPS[1] ? '' : `Enter a number from ${HOPS[0]} to ${HOPS[1]}`; // '' >= 1 is false
     setError(err); setHopError(hopErr);
     if (err || hopErr) { ref.current.querySelector(err ? '#room-name' : '#room-hops').focus(); return; }
-    close(() => onSave({ id: room?.id, name: n, theme: theme.trim(), model, hops, members: ['me', ...members], ...look }));
+    close(() => onSave({ id: room?.id, name: n, theme: theme.trim(), model, hops, members: ['me', ...members] }));
   };
 
   return html`
@@ -59,10 +49,6 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
         </header>
 
         <div class="sheet-body">
-          <div class="avatar-edit room" data-tint=${look.tint}>
-            <span class="avatar-swap" key=${look.icon + look.tint}><${Icon} name=${look.icon} size=${40} /></span>
-            <${IconPicker} agent=${look} onChange=${(v) => setLook((l) => ({ ...l, ...v }))} icons=${ROOM_ICONS} renderIcon=${roomIcon} />
-          </div>
           <div class="field">
             <label for="room-name">Room name</label>
             <input id="room-name" autofocus value=${name} onInput=${(e) => { setName(e.currentTarget.value); setError(''); }}
@@ -121,7 +107,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
         </footer>
       </form>
     </dialog>
-    ${confirming && html`<${ConfirmDelete} name=${room.name} art=${html`<${RoomMark} room=${room} cls="huge" size=${24} />`}
+    ${confirming && html`<${ConfirmDelete} name=${room.name} art=${html`<${RoomMark} cls="huge" size=${24} />`}
       body="Its conversation goes away for everyone in it. You can't undo this."
       onConfirm=${() => { setConfirming(false); close(() => onDelete(room.id)); }}
       onClose=${() => { setConfirming(false); requestAnimationFrame(() => delRef.current?.focus()); }} />`}`;

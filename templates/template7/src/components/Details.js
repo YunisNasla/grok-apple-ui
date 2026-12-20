@@ -80,7 +80,7 @@ function RoomDetails({ room, agents }) {
   return html`
     <div class="details-body">
       <div class="identity">
-        <${RoomMark} room=${room} cls="huge" size=${24} />
+        <${RoomMark} cls="huge" size=${24} />
         <h3>${room.name}</h3>
         <p class="description">${room.members.length} members</p>
       </div>

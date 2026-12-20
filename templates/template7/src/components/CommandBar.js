@@ -51,7 +51,7 @@ export function CommandBar({ agents, rooms, theme, actions, onClose, closing }) 
             ${head && html`<li class="palette-group" role="presentation">${head}</li>`}
             <li id=${'opt-' + n} role="option" aria-selected=${n === sel} class="palette-item"
               onMouseMove=${() => n !== sel && setSel(n)} onClick=${() => pick(i)}>
-              ${i.agent ? html`<${Avatar} agent=${i.agent} size=${22} />` : i.room ? html`<${RoomMark} room=${i.room} />` : html`<span class="side-icon"><${Icon} name=${i.icon} /></span>`}
+              ${i.agent ? html`<${Avatar} agent=${i.agent} size=${22} />` : i.room ? html`<${RoomMark} />` : html`<span class="side-icon"><${Icon} name=${i.icon} /></span>`}
               <span>${i.label}</span>
               ${i.meta && html`<span class="side-meta">${i.meta}</span>`}
             </li>`;

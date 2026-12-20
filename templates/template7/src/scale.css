@@ -1,11 +1,6 @@
-/* The app-wide scale-up, layered over app.css so every rule it touches stays in one place:
-   type one Apple step up (15/13), every control step +4px, and Grok Bot's panel widths and sidebar avatar sizes. */
-
-/* Type: one Apple-scale step up (Subheadline 15/20, Footnote 13/18). Untracked, as in tokens.css. */
-:root {
-  --text-body-sm: 15px; --leading-body-sm: calc(20 / 15); --tracking-body-sm: 0em;
-  --text-caption: 13px; --leading-caption: calc(18 / 13); --tracking-caption: 0em;
-}
+/* Per-component sizes, layered over app.css so every rule they touch stays in one place: every control step +4px,
+   and Grok Bot's Details panel and sidebar rows. The shared sizes (type, panel widths, header height) are tokens
+   in design-system/tokens.css. */
 
 /* Controls: +4px on each control step. */
 :root {
@@ -27,14 +22,9 @@
 @media (min-width: 861px) {
   :root {
     .side-row { height: 38px; }
-    .agent-row { height: auto; }
+    :is(.agent-row, .room-row) { height: auto; }
   }
 }
-
-/* Panels: Grok's widths and sidebar avatar sizes. Not in the icon rail (<861px). */
-:root { --details-width: 352px; }
-/* Header: Grok's 36px Share button spans 15–51px down the flush window (centre 33), so the bar is 66px tall. */
-:root { --toolbar-height: 66px; }
 
 /* Details: Grok's panel, matched letter for letter from a 1:1 screenshot (Geist sits ~1px lower in its line than
    Grok's font, hence the uneven row paddings). Near-white ground like the chat; 16px insets; 15/20 regular headings. */
@@ -48,7 +38,7 @@
   .details .group-title {
     font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); padding: 0 14px 11.5px;
   }
-  .details .group { border-radius: 12px; }
+  .details .group { border-radius: var(--radius-xl); }
   .details .group > * { padding: 14px 14px 16px; }        /* one line: 50 tall */
   .details .group > .routine { padding: 10px 14px 13px; } /* two lines: 63 tall */
   .details .group > li:has(> :is(.avatar, .person)) { padding-block: 12px 14px; } /* room members: 24px avatar, still 50 */
@@ -57,12 +47,12 @@
   .details .routine-sub { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
   .details .instructions { padding: 14px 14px 16px; }
 }
+/* Sidebar avatar sizes and rows. Not in the icon rail (<861px). */
 @media (min-width: 861px) {
   :root {
-    --sidebar-width: 300px;
     .row-avatar .avatar { width: 44px; height: 44px; }
     .pin-avatar .avatar { width: 56px; height: 56px; }
-    .side-row.agent-row { min-height: 59px; padding: 7.5px 10px 7.5px 7px; } /* 44px avatar; name + preview (42) centred: 59 tall */
+    .side-row:is(.agent-row, .room-row) { min-height: 59px; padding: 7.5px 10px 7.5px 7px; } /* 44px avatar; name + preview (42) centred: 59 tall */
     .sidebar .side-icon { width: 44px; }
     .sidebar .side-row .side-icon svg { width: 18px; height: 18px; } /* Activity and room icons 16 → 18 beside the 44px avatars */
     /* Avatar centered on the 44px icon axis (42px in), name on the 73px text column. */
@@ -75,7 +65,7 @@
     .side-head h2 { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); }
     .sidebar ul:not(.pinned) { gap: 5px; }
     .sidebar ul:not(.pinned) li + li > .side-row::before { inset: -5px 0 auto; height: 5px; }
-    .side-row { border-radius: 12px; padding: 0 10px 0 7px; gap: 9px; }
+    .side-row { border-radius: var(--radius-xl); padding: 0 10px 0 7px; gap: 9px; }
     .side-row[aria-current="page"] { background: var(--color-sidebar-selected); }
     .side-text { gap: 2px; }
     .side-preview, .side-text .status-line { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }

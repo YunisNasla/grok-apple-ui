@@ -133,8 +133,8 @@ export const agents = [
 ];
 
 export const rooms = [
-  { id: 'launch', icon: 'rocket', tint: 'orange', name: 'Launch readiness', theme: 'Track everything that could hold up the launch and flag it early.', members: ['me', 'brief'], model: '', hops: 10, unread: 3 },
-  { id: 'suppliers', icon: 'satellite-dish', tint: 'teal', name: 'Supplier follow-ups', theme: 'Keep supplier contracts, renewals and lead times on track.', members: ['me', 'contracts'], model: '', hops: 10, unread: 0 },
+  { id: 'launch', name: 'Launch readiness', theme: 'Track everything that could hold up the launch and flag it early.', members: ['me', 'brief'], model: '', hops: 10, unread: 3 },
+  { id: 'suppliers', name: 'Supplier follow-ups', theme: 'Keep supplier contracts, renewals and lead times on track.', members: ['me', 'contracts'], model: '', hops: 10, unread: 0 },
 ];
 
 // Thread keys: agent id or `room:<id>`. `from` is 'me', an agent id or a person id.

@@ -141,11 +141,9 @@ export function TimePicker({ id, label, value, min = 0, max = 1439, onChange, di
       </div>`}`;
 }
 
-// The pencil badge on an agent's Roxie or a room's tile: an icon pool and a tint, in a popover.
-// Agents pass nothing extra (the Roxie pool); rooms pass ROOM_ICONS and draw each as a Lucide icon.
+// The pencil badge on an agent's Roxie: the Roxie pool and a tint, in a popover.
 // Tab moves between the icon and color rows, so only Escape, a click outside or tabbing out of it closes it.
-const roxie = (id, tint) => html`<${Avatar} agent=${{ icon: id, tint }} size=${52} />`;
-export function IconPicker({ agent, onChange, icons = AGENT_ICONS.map((i) => [i.id, i.label]), renderIcon = roxie }) {
+export function IconPicker({ agent, onChange }) {
   // Icons animate only once you pick one, so the preselected icon stays still when the picker opens.
   const [picked, setPicked] = useState(false);
   const p = usePopup({ matchWidth: false, onOpen: (el) => el.querySelector('input:checked').focus() });
@@ -159,10 +157,10 @@ export function IconPicker({ agent, onChange, icons = AGENT_ICONS.map((i) => [i.
         data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left}>
         <div class="appearance" data-tint=${agent.tint}>
           <div class="icon-grid" role="radiogroup" aria-label="Icon" data-picked=${picked || null}>
-            ${icons.map(([id, label]) => html`
+            ${AGENT_ICONS.map(({ id, label }) => html`
               <label class="icon-choice" title=${label}>
                 <input type="radio" name="icon" value=${id} checked=${agent.icon === id} onChange=${() => { onChange({ icon: id }); setPicked(true); }} />
-                ${renderIcon(id, agent.tint)}
+                <${Avatar} agent=${{ icon: id, tint: agent.tint }} size=${52} />
                 <span class="sr-only">${label}</span>
               </label>`)}
           </div>

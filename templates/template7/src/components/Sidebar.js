@@ -57,6 +57,12 @@ const lastSaid = (msgs = []) => {
   return m ? html`<span class="side-preview">${m.text}</span>` : null;
 };
 
+// A room's last message with who said it ("Brief: …", "You: …").
+const roomSaid = (msgs = [], agents) => {
+  const m = msgs.findLast((x) => x.from && x.text);
+  return m && html`<span class="side-preview">${m.from === 'me' ? 'You' : agents.find((a) => a.id === m.from)?.name}: ${m.text}</span>`;
+};
+
 export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
   const on = (kind, id) => view.kind === kind && view.id === id;
   const pinned = agents.filter((a) => a.pinned).sort((a, b) => a.pinned - b.pinned);
@@ -109,8 +115,8 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
   };
   const menuItems = ({ kind, item: a }) => {
     if (kind === 'new') return [
-      { label: 'New agent', icon: 'message-circle', run: pick(actions.create) },
-      { label: 'New room', icon: 'users', run: pick(actions.createRoom) },
+      { label: 'New agent', icon: 'bot', run: pick(actions.create) },
+      { label: 'New room', icon: 'messages-square', run: pick(actions.createRoom) }, // the rooms' own mark (RoomMark)
     ];
     if (kind === 'room') return [
       { label: 'Edit room', icon: 'pencil', run: pick(() => actions.editRoom(a)) },
@@ -163,10 +169,13 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
         <ul role="list">
           ${rooms.map((r) => html`
             <li key=${r.id} data-flip=${'room-' + r.id}>
-              <a class="side-row" href="#" aria-current=${on('room', r.id) ? 'page' : null} title=${r.name}
+              <a class="side-row room-row" href="#" aria-current=${on('room', r.id) ? 'page' : null} title=${r.name}
                 onClick=${go({ kind: 'room', id: r.id })} onContextMenu=${openMenu('room', r)}>
-                <${RoomMark} room=${r} />
-                <span class="side-name">${r.name}</span>
+                <${RoomMark} />
+                <span class="side-text">
+                  <span class="side-name">${r.name}</span>
+                  ${roomSaid(threads['room:' + r.id], agents)}
+                </span>
               </a>
             </li>`)}
         </ul>
@@ -203,7 +212,7 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
         items=${menuItems(menu)} closing=${pop.closing} onClose=${closeMenu} />`}
       ${doomed && html`<${ConfirmDelete} name=${doomed.item.name}
         art=${doomed.kind === 'room'
-          ? html`<${RoomMark} room=${doomed.item} cls="huge" size=${24} />`
+          ? html`<${RoomMark} cls="huge" size=${24} />`
           : html`<${Avatar} agent=${doomed.item} size=${48} />`}
         body=${doomed.kind === 'room'
           ? 'Its conversation goes away for everyone in it. You can\'t undo this.'

@@ -1,8 +1,9 @@
-/* template4 design tokens: template2's tokens, with template3's agent character colors.
-   Colors: from the agent-app mockup on grok.com/product/bot (extracted 2026-12-10); text colors marked AA
-   were darkened to pass WCAG AA.
-   Everything else (type, spacing, radii, shadows, motion): Apple's language, from the apple.com
-   stylesheets (raw extraction kept in tokens-apple.css for reference). */
+/* template7 design tokens: the app's shared colours, type, radii, shadows, panel sizes and motion.
+   Light colours: from the agent-app mockup on grok.com/product/bot (extracted 2026-12-10); text colours marked AA
+   were darkened to pass WCAG AA. Dark colours: Grok's neutral greys, measured 2026-12-19.
+   Type sizes and radii follow Apple's scale; panel sizes are Grok Bot's, measured from 1:1 screenshots.
+   Per-component sizes (rows, paddings, control heights) live in src/scale.css; colours measured for a single
+   component (e.g. Grok's dark pill and message-box edges) sit next to it in src/app.css. */
 
 /* Geist, bundled for every platform (SIL OFL, see vendor/fonts/LICENSE-Geist). Variable: wght 100-900,
    Latin subset (Google Fonts v5). No local(): an installed static Geist would snap the
@@ -27,12 +28,10 @@
   --color-dot-success: #34c759;           /* status dots: full-strength signal colours (no text sits on them, so no AA darkening) */
   --color-dot-danger: #ff3b30;
   --color-dot-info: #007aff;
-  --color-text-warning: #965a00;          /* AA-adjusted */
 
   /* Surfaces */
   --color-bg: #fcfcfc;
   --color-bg-elevated: #fcfcfc;
-  --color-bg-card: #0000000a;
   --color-bg-tertiary: #0000000d;
   --color-bg-hover: #0000000a;
   --color-bg-active: #00000014;
@@ -43,7 +42,6 @@
   /* Fills */
   --color-fill-emphasis: #111110;
   --color-fill-emphasis-ink: #fcfcfc;
-  --color-fill-secondary: #1010000a;
   --color-fill-accent: #006ceb;
   --color-fill-accent-ink: #ffffff;
   --color-fill-danger: #c0362c;          /* destructive buttons; text red is too light to carry white text in dark */
@@ -51,7 +49,6 @@
   --color-focus: #006ceb;
 
   /* Chat */
-  --color-bubble-user: #252525;
   --color-bubble-user-sheen: linear-gradient(#2c2c2c, #1c1c1c);
   --color-bubble-user-ink: #ffffff;
   --color-bubble-agent: #f4f4f4;    /* mixed with the agent tint in app.css */
@@ -88,7 +85,6 @@
   --bubble-green: #2c9c60;  --bubble-green-sheen: linear-gradient(#2c9c60, #0b9655);
   --bubble-orange: #d5601e; --bubble-orange-sheen: linear-gradient(#d5601e, #d2550a);
   --bubble-brown: #8e643c;  --bubble-brown-sheen: linear-gradient(#8e643c, #86592e);
-  --eye-on-tint: #1d1d1d;
   --eye-on-ink: #ffffff;
 
   /* Roxie, the mascot avatar (src/agent-icons.js) */
@@ -101,11 +97,12 @@
   --star: #ffcf4a;
 
   /* Type (Apple scale). The bundled Geist everywhere, so Mac and Windows render the same.
-     Text sizes (up to 17px) untracked: Geist is spaced for text as shipped. */
+     Text sizes (up to 17px) untracked: Geist is spaced for text as shipped. The app's text is Subheadline 15/20
+     (body-sm, the chat and sidebar) and Footnote 13/18 (caption). */
   --font-sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: 0em;
-  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: 0em;
+  --text-caption: 13px;   --leading-caption: calc(18 / 13); --tracking-caption: 0em;
+  --text-body-sm: 15px;   --leading-body-sm: calc(20 / 15); --tracking-body-sm: 0em;
   --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: 0em;
   --text-subhead: 21px;   --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
   --text-title: 24px;     --leading-title: 1.1667;    --tracking-title: 0.009em;
@@ -114,12 +111,7 @@
   --weight-regular: 408;
   --weight-semibold: 582;
 
-  /* Spacing (4px grid) */
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
-  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
-
   /* Radius (Apple) */
-  --radius-xs: 5px;
   --radius-sm: 6px;      /* inside an 8px control with 2px inset (segmented thumb, small icon buttons) */
   --radius-md: 8px;
   --radius-lg: 10px;
@@ -134,13 +126,17 @@
   /* Glass: toolbar only, over content scrolling beneath it */
   --glass-toolbar: saturate(180%) blur(20px);
 
-  /* Layout */
-  --sidebar-width: 272px;   /* fits three pinned tiles */
-  --toolbar-height: 52px;
+  /* Layout: Grok Bot's panels (the sidebar kept at 300px; Grok's is 396). Below 861px app.css turns the
+     sidebar into a 72px icon rail. */
+  --sidebar-width: 300px;   /* fits three pinned tiles */
+  /* Grok's 36px Share button spans 15–51px down the flush window (centre 33), so the bar is 66px tall. */
+  --toolbar-height: 66px;
   --chat-width: 844px;
-  --details-width: 320px;
+  --details-width: 352px;
 
-  /* Motion (Apple curves and durations) */
+  /* Motion: three durations and three curves (the standard curve for colour changes and Roxie's icon animations,
+     a strong ease-out for enters, exits and presses, the iOS sheet curve for things that slide: the Details
+     panel and the card's tab indicator) */
   --duration: 0.32s;          /* sheets, drawers */
   --duration-medium: 0.24s;   /* panels, new messages, state swaps */
   --duration-fast: 0.14s;     /* hover, press, exits */
@@ -161,11 +157,9 @@
   --color-dot-success: #30d158;
   --color-dot-danger: #ff453a;
   --color-dot-info: #0a84ff;
-  --color-text-warning: #e8a33d;
 
   --color-bg: #121212;            /* Grok's dark greys, measured: neutral, no blue */
   --color-bg-elevated: #202020;
-  --color-bg-card: #ffffff0f;
   --color-bg-tertiary: #ffffff12;
   --color-bg-hover: #ffffff0f;
   --color-bg-active: #ffffff1f;
@@ -175,15 +169,13 @@
 
   --color-fill-emphasis: #f0f0f0;
   --color-fill-emphasis-ink: #1c1c1c;
-  --color-fill-secondary: #ffffff0f;
   --color-fill-accent: #136dd2;
   --color-fill-accent-ink: #ffffff;
   --color-fill-danger: #d93d30;
   --color-fill-danger-ink: #ffffff;
   --color-focus: #136dd2;
 
-  --color-bubble-user: #ecece8;
-  --color-bubble-user-sheen: var(--color-bubble-user);
+  --color-bubble-user-sheen: #ecece8;
   --color-bubble-user-ink: #141414;
   --color-bubble-agent: #242424;
 
