@@ -330,7 +330,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
    green once done, red if it failed, grey if denied. --state is a registered colour (@property at the end of
    this file) so both fade between states; a gradient alone can't transition. */
 .approval {
-  --state: var(--color-fill-accent);
+  --state: var(--color-text-accent); /* its label is text: the text blue (same as the fill in light) */
   align-self: flex-start; width: min(440px, 100%); position: relative; overflow: hidden; isolation: isolate;
   transition: --state var(--duration-medium) var(--ease-out);
 }
@@ -381,6 +381,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 }
 .new-divider span { text-box: trim-both cap alphabetic; }
 .new-divider::before, .new-divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--color-text-accent) 35%, transparent); }
+[data-theme="dark"] .new-divider { --color-text-accent: #64b5ff; } /* the New line keeps the lighter blue in dark (text and rules) */
 .thinking { display: flex; align-items: center; gap: 12px; padding-left: 4px; color: var(--color-text-secondary); font-size: var(--text-caption); }
 .thinking > span:last-child { text-box: trim-both cap alphabetic; }
 .dots { display: flex; gap: 4px; align-items: center; }
@@ -712,7 +713,6 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   border-color: var(--color-fill-accent); background-color: var(--color-fill-accent);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 4.9 8.6 9.4 3.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-[data-theme="dark"] .checks input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 4.9 8.6 9.4 3.6' fill='none' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 /* Room card (RoomSheet.js): the facilitator is built in, so its first row is greyed and read-only; its model sits
    beneath in the same box, a setting of the facilitator rather than a field of its own. */
@@ -806,7 +806,6 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   transition: translate 160ms var(--ease-out), scale 160ms var(--ease-out);
 }
 .switch:checked { background: var(--color-fill-accent); }
-[data-theme="dark"] .switch:checked { background: #136dd2; } /* Grok dark toggle */
 .switch:checked::before { translate: 14px 0; transform-origin: right center; }
 .switch:active::before { scale: 1.1875 1; }
 .switch:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }

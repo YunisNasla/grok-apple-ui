@@ -152,7 +152,7 @@
   --color-text: #f5f5f5;
   --color-text-secondary: #afafaf;   /* solid: alphas render brighter than their maths here; matched to Grok's glyphs */
   --color-text-tertiary: #ffffff5c;
-  --color-text-accent: #64b5ff;
+  --color-text-accent: #3b8ef5;   /* thin text reads darker than a fill: a lighter blue so it looks like the #136dd2 buttons */
   --color-text-danger: #ff6b5e;
   --color-text-success: #4cc79b;
   --color-text-warning: #e8a33d;
@@ -170,11 +170,11 @@
   --color-fill-emphasis: #f0f0f0;
   --color-fill-emphasis-ink: #1c1c1c;
   --color-fill-secondary: #ffffff0f;
-  --color-fill-accent: #64b5ff;
-  --color-fill-accent-ink: #141414;
+  --color-fill-accent: #136dd2;
+  --color-fill-accent-ink: #ffffff;
   --color-fill-danger: #d93d30;
   --color-fill-danger-ink: #ffffff;
-  --color-focus: #64b5ff;
+  --color-focus: #136dd2;
 
   --color-bubble-user: #ecece8;
   --color-bubble-user-sheen: var(--color-bubble-user);
