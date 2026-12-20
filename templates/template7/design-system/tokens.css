@@ -128,11 +128,13 @@
 
   /* Layout: Grok Bot's panels (the sidebar kept at 300px; Grok's is 396). Below 861px app.css turns the
      sidebar into a 72px icon rail. */
-  --sidebar-width: 300px;   /* fits three pinned tiles */
+  --sidebar-width: var(--sidebar-pref, 300px);   /* fits three pinned tiles; dragged 240–440 or the 96px rail (Resizer.js) */
   /* Grok's 36px Share button spans 15–51px down the flush window (centre 33), so the bar is 66px tall. */
   --toolbar-height: 66px;
   --chat-width: 844px;
-  --details-width: 352px;
+  /* Dragged from 330 up to Grok's cap, half of what the sidebar leaves, so the chat is never narrower than Details;
+     narrower windows or a wider sidebar squeeze it, and it grows back to the chosen width (Resizer.js). */
+  --details-width: min(var(--details-pref, 352px), max(330px, (100vw - var(--sidebar-width)) / 2));
 
   /* Motion: three durations and three curves (the standard curve for colour changes and Roxie's icon animations,
      a strong ease-out for enters, exits and presses, the iOS sheet curve for things that slide: the Details

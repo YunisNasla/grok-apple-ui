@@ -50,7 +50,7 @@ function lookAt(e) {
 }
 const stopLooking = () => { lookAway(watching); watching = null; };
 
-// Below 860px the sidebar becomes an icon rail (see app.css); `title` keeps every row named there.
+// In the icon rail (html[data-rail], app.css) names are hidden; `title` keeps every row named there.
 // The agent's latest message in its chat, one line, like a messaging app. A new agent with no messages yet shows its status instead.
 const lastSaid = (msgs = []) => {
   const m = msgs.findLast((x) => x.from && x.from !== 'me' && x.text);

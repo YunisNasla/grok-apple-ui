@@ -37,6 +37,19 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
   transition: grid-template-columns var(--duration-medium) var(--ease-drawer);
 }
 .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--details-width); transition-duration: var(--duration); }
+/* Drag handles on the sidebar and Details seams (Resizer.js): invisible 8px hit areas centred on the 1px lines. Hover
+   only changes the cursor, as in native split views. While dragging the grid follows the pointer, no easing, except
+   for the rail snap (data-snap). Above the sticky header (2) and tips (3), below the Details overlay (10) and menus. */
+.resizer { position: fixed; top: 0; bottom: 0; z-index: 5; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
+.resizer[data-side="sidebar"] { left: calc(var(--sidebar-width) - 4px); }
+.resizer[data-side="details"] { right: calc(var(--details-width) - 4px); }
+.resizer::after {
+  content: ""; position: absolute; inset: 0 3px; background: var(--color-focus); opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.resizer:focus-visible::after { opacity: 1; }
+html[data-resizing] { cursor: col-resize; user-select: none; }
+html[data-resizing]:not([data-snap]) .app { transition: none; }
 /* The conversation fills the window, as in Grok: no gap, corners or shadow, just Grok's 1px line where it meets the
    sidebar (measured: 230 light, 32 dark; solid, drawn as a shadow so it takes no space). */
 .main {
@@ -1013,23 +1026,37 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
    because Chrome restyles at the new width a frame before the width listener runs. */
 @media (max-width: 1180px) {
   .app[data-overlay] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
-  .app[data-overlay] .details { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--details-width); box-shadow: var(--shadow-popover); }
+  /* It hangs below the chat header, which stays on top so its Details button can close it again. */
+  .app[data-overlay] .toolbar { z-index: 11; }
+  .app[data-overlay] .details { position: fixed; z-index: 10; top: var(--toolbar-height); right: 0; bottom: 0; width: var(--details-width); box-shadow: var(--shadow-popover); }
+  .app[data-overlay] .details-body { padding-top: 6px; } /* 66 + 6 = the usual 72: the content stays put */
 }
-/* Below 860px the sidebar becomes an icon rail (template3). */
 @media (max-width: 860px) {
-  :root { --sidebar-width: 72px; }
-  .sidebar { padding: 12px 8px 8px; align-items: center; }
+  :root { --sidebar-width: 96px; }
+  .resizer[data-side="sidebar"] { display: none; } /* the window decides the rail here */
+}
+/* The icon rail (template3): below 860px, or with the sidebar dragged narrow (html[data-rail], Resizer.js). The rail
+   swaps in one frame while the column eases to 96px (the .app transition). Avatars, room and Activity icons keep the
+   full sidebar's sizes (scale.css); only the pinned avatars step down to the rows' 44. */
+html[data-rail] {
   .side-top { flex-direction: column; align-items: center; gap: 8px; margin: 0 0 12px; }
-  .btn.pill.side-round { width: 40px; height: 40px; --tip-from: -4px -50%; --tip-to: 0 -50%; }
+  .btn.pill.side-round { --tip-from: -4px -50%; --tip-to: 0 -50%; }
   .side-round .tip { top: 50%; left: calc(100% + 8px); transform-origin: left center; } /* stacked circles: tips go to the side */
   .side-head h2, .side-text, .side-name, .side-meta, .pin-name { display: none; }
-  .side-scroll { display: flex; flex-direction: column; align-items: center; }
+  /* The list runs edge to edge, with the scrollbar's lane kept on both sides so the icons stay centred under Search
+     and New. The scrollbar is see-through until the pointer is over the list, then sits against the chat's edge. */
+  .side-scroll { margin-inline: -13px; scrollbar-gutter: stable both-edges; scrollbar-color: transparent transparent; }
+  .side-scroll:hover { scrollbar-color: var(--color-bg-active) transparent; } /* the app's scrollbar colour (top of file) */
+  .side-scroll > * { width: 70px; margin-inline: auto; } /* the 70px under Search and New (96 − 2 × 13) */
   .sidebar .pinned { grid-template-columns: 1fr; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-sidebar-separator); }
   .pin { padding: 6px; }
   .pinned li + li > .pin::before { inset: -4px 0 auto; width: auto; height: 4px; }
-  .pin-avatar .avatar { width: 36px; height: 36px; }
-  .side-row, :is(.agent-row, .room-row) { justify-content: center; width: 48px; height: 44px; min-height: 0; padding: 0; }
-  .side-head { justify-content: center; padding: 16px 0 6px; }
+  .pin-avatar .avatar { width: 44px; height: 44px; }
+  .side-row { justify-content: center; padding-inline: 0; }
+  /* Sections 16px apart. Room rows drop to the Activity row's 38px (same 18px icon) so rooms sit as close as the
+     agents do and the 16px still reads as a break. */
+  .side-head { justify-content: center; min-height: 0; padding: 8px 0; }
+  .side-row.room-row { height: 38px; min-height: 0; padding-block: 0; }
   .side-foot { flex-direction: column; gap: 10px; padding: 10px 0 2px; }
 }
 @media (max-width: 760px) {

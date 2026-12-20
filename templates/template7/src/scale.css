@@ -19,12 +19,6 @@
   .menu-item { height: 34px; }
   .card-actions { min-height: 32px; }
 }
-@media (min-width: 861px) {
-  :root {
-    .side-row { height: 38px; }
-    :is(.agent-row, .room-row) { height: auto; }
-  }
-}
 
 /* Details: Grok's panel, matched letter for letter from a 1:1 screenshot (Geist sits ~1px lower in its line than
    Grok's font, hence the uneven row paddings). Near-white ground like the chat; 16px insets; 15/20 regular headings. */
@@ -47,28 +41,28 @@
   .details .routine-sub { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
   .details .instructions { padding: 14px 14px 16px; }
 }
-/* Sidebar avatar sizes and rows. Not in the icon rail (<861px). */
-@media (min-width: 861px) {
-  :root {
-    .row-avatar .avatar { width: 44px; height: 44px; }
-    .pin-avatar .avatar { width: 56px; height: 56px; }
-    .side-row:is(.agent-row, .room-row) { min-height: 59px; padding: 7.5px 10px 7.5px 7px; } /* 44px avatar; name + preview (42) centred: 59 tall */
-    .sidebar .side-icon { width: 44px; }
-    .sidebar .side-row .side-icon svg { width: 18px; height: 18px; } /* Activity and room icons 16 → 18 beside the 44px avatars */
-    /* Avatar centered on the 44px icon axis (42px in), name on the 73px text column. */
-    .side-foot { padding-left: 17px; gap: 19px; }
-
-    /* Sidebar: Grok's rows, matched letter for letter from a 1:1 screenshot at our 300px width.
-       Pills 13px in, 12px corners, 5px apart; 15/20 regular headings and previews; Grok's grey selection. */
-    .sidebar { padding: 15px 13px 8px; } /* 15px down: the 36px round buttons centre on the header's 33px line */
-    .side-head { padding: 13px 2px 5.5px 9px; } /* the 30px-tall head centres the title 5px down: 23 from a row to its capitals, 15 from its baseline to the next row */
-    .side-head h2 { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); }
-    .sidebar ul:not(.pinned) { gap: 5px; }
-    .sidebar ul:not(.pinned) li + li > .side-row::before { inset: -5px 0 auto; height: 5px; }
-    .side-row { border-radius: var(--radius-xl); padding: 0 10px 0 7px; gap: 9px; }
-    .side-row[aria-current="page"] { background: var(--color-sidebar-selected); }
-    .side-text { gap: 2px; }
-    .side-preview, .side-text .status-line { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
-    .side-text .status-line .dot { margin-top: 7px; }
-  }
+/* Sidebar: Grok's rows, matched letter for letter from a 1:1 screenshot at our 300px width. Pills 13px in, 12px
+   corners, 5px apart; 44px avatars; Grok's grey selection. These sizes hold in the icon rail too (html[data-rail], app.css). */
+:root {
+  .sidebar { padding: 15px 13px 8px; } /* 15px down: the 36px round buttons centre on the header's 33px line */
+  .side-row { height: 38px; padding-block: 0; border-radius: var(--radius-xl); }
+  .side-row:is(.agent-row, .room-row) { height: auto; min-height: 59px; padding-block: 7.5px; } /* 44px avatar; name + preview (42) centred: 59 tall */
+  .row-avatar .avatar { width: 44px; height: 44px; }
+  .sidebar .side-icon { width: 44px; }
+  .sidebar .side-row .side-icon svg { width: 18px; height: 18px; } /* Activity and room icons 16 → 18 beside the 44px avatars */
+  .sidebar ul:not(.pinned) { gap: 5px; }
+  .sidebar ul:not(.pinned) li + li > .side-row::before { inset: -5px 0 auto; height: 5px; }
+  .side-row[aria-current="page"] { background: var(--color-sidebar-selected); }
+}
+/* The full sidebar only: names, previews and headings at 15/20 regular, on the 73px text column. */
+:root:not([data-rail]) {
+  .pin-avatar .avatar { width: 56px; height: 56px; }
+  .side-row { padding-inline: 7px 10px; gap: 9px; }
+  /* Avatar centered on the 44px icon axis (42px in), name on the 73px text column. */
+  .side-foot { padding-left: 17px; gap: 19px; }
+  .side-head { padding: 13px 2px 5.5px 9px; } /* the 30px-tall head centres the title 5px down: 23 from a row to its capitals, 15 from its baseline to the next row */
+  .side-head h2 { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); }
+  .side-text { gap: 2px; }
+  .side-preview, .side-text .status-line { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); }
+  .side-text .status-line .dot { margin-top: 7px; }
 }

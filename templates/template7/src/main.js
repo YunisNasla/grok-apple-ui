@@ -9,6 +9,7 @@ import { Details } from './components/Details.js';
 import { AgentSheet } from './components/AgentSheet.js';
 import { RoomSheet } from './components/RoomSheet.js';
 import { CommandBar } from './components/CommandBar.js';
+import { Resizer } from './components/Resizer.js'; // also sets the rail before first paint
 import { nextRun, isManual, usePresence } from './ui.js';
 
 const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -206,6 +207,8 @@ function App() {
               detailsOpen=${showDetails && !details.closing} actions=${actions} />`}
       </main>
       ${showDetails && html`<${Details} closing=${details.closing} agent=${agent} room=${room} agents=${agents} actions=${actions} />`}
+      <${Resizer} side="sidebar" />
+      ${showDetails && !details.closing && !overlay && html`<${Resizer} side="details" />`}
       ${sheet && html`<${AgentSheet} agent=${sheet.agent} pinFull=${pinFull} onSave=${actions.save}
         onDelete=${(id) => { actions.remove(id); setSheet(null); requestAnimationFrame(() => document.querySelector('[data-flip="activity"]')?.focus()); }}
         onClose=${() => setSheet(null)} />`}
