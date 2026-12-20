@@ -33,7 +33,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
     <div class="conversation">
       <div class="thread" ref=${scroller} data-ready=${ready}>
         <header class="toolbar">
-          ${agent ? html`<${Avatar} agent=${agent} size=${30} />` : html`<${RoomMark} room=${room} cls="big" />`}
+          ${agent ? html`<${Avatar} agent=${agent} size=${36} />` : html`<${RoomMark} room=${room} cls="big" />`}
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent
