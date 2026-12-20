@@ -1,7 +1,7 @@
 import { html } from 'htm/preact';
 import { useRef, useEffect } from 'preact/hooks';
 import { Icon, Avatar, lookToward, lookAway, PersonAvatar, RoomMark, formatTime, isManual, scheduleLabel } from '../ui.js';
-import { me, FREQUENCIES, M365, SOURCES } from '../data.js';
+import { me, FREQUENCIES, M365, M365_ACCESS, SOURCES } from '../data.js';
 
 export function Details({ agent, room, agents, actions, closing }) {
   return html`
@@ -13,8 +13,8 @@ export function Details({ agent, room, agents, actions, closing }) {
 
 function AgentDetails({ agent: a, actions }) {
   const paused = a.status === 'paused' || a.wasPaused; // wasPaused: a manual run on a paused agent
-  // Microsoft 365 services first, then company sources, in catalogue order.
-  const sources = [...M365.filter((m) => a.m365?.[m.id]).map((m) => ({ ...m, icon: 'cloud' })), ...SOURCES.filter((s) => a.sources.includes(s.id))];
+  // Microsoft 365 services first (with their access, worded as in the Edit sheet), then company sources, in catalogue order.
+  const sources = [...M365.filter((m) => a.m365?.[m.id]).map((m) => ({ ...m, icon: 'cloud', access: M365_ACCESS.find(([k]) => k === a.m365[m.id])?.[1] })), ...SOURCES.filter((s) => a.sources.includes(s.id))];
   // Roxie turns toward the pointer anywhere in a band as tall as her and nearly as wide as the panel.
   const zone = useRef(null);
   const roxie = () => zone.current?.querySelector('svg.avatar');
@@ -52,7 +52,7 @@ function AgentDetails({ agent: a, actions }) {
         <h4 class="group-title">Data sources</h4>
         <ul class="group" role="list">
           ${sources.length === 0 && html`<li class="muted">None yet</li>`}
-          ${sources.map((s) => html`<li><${Icon} name=${s.icon} />${s.name}</li>`)}
+          ${sources.map((s) => html`<li><${Icon} name=${s.icon} />${s.name}${s.access && html`<span class="muted push">${s.access}</span>`}</li>`)}
         </ul>
       </section>
 
