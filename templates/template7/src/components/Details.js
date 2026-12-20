@@ -24,10 +24,10 @@ function AgentDetails({ agent: a, actions }) {
     <div class="details-body">
       <div class="identity" data-tint=${a.tint}>
         <div class="avatar-zone" ref=${zone} onPointerMove=${(e) => lookToward(roxie(), e)} onPointerLeave=${() => lookAway(roxie())}>
-          <button type="button" class="avatar-hit" aria-label="Edit agent" onClick=${() => actions.edit(a)}>
+          <button type="button" class="avatar-hit has-tip" aria-label="Edit agent" onClick=${() => actions.edit(a)}>
             <${Avatar} agent=${a} size=${72} />
             <span class="avatar-pencil" aria-hidden="true"><${Icon} name="pencil" size=${20} /></span>
-            <span class="avatar-tip" aria-hidden="true">Edit agent</span>
+            <span class="tip" aria-hidden="true">Edit agent</span>
           </button>
         </div>
         <h3>${a.name}</h3>

@@ -534,22 +534,29 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .avatar-hit .avatar * { pointer-events: visiblePainted; cursor: pointer; }
 .avatar-hit .avatar { transition: filter var(--duration-fast) var(--ease-out); }
 .avatar-pencil { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
-.avatar-tip {
-  position: absolute; bottom: calc(100% + 3px); left: 50%; translate: -50% 4px; z-index: 1; white-space: nowrap;
+/* A small label pill for an icon-only control (Edit agent, Search, New, Details): it waits 250ms (these get clicked
+   often, so it only shows when someone pauses on one), then grows out of
+   the control over 200ms ease-out; it leaves in 150ms. Below the control by default; the control can move it with
+   --tip-from / --tip-to (its hidden and shown translate) plus its own top/left. z-index 3 clears the sticky chat header (2). */
+.has-tip { position: relative; }
+.tip {
+  position: absolute; top: calc(100% + 6px); left: 50%; translate: var(--tip-from, -50% -4px); z-index: 3; white-space: nowrap; pointer-events: none;
   padding: 4px 8px; border-radius: var(--radius-sm); font-size: var(--text-caption); line-height: var(--leading-caption);
   background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-popover);
-  /* Above the avatar, growing up out of it. Leaving: 150ms ease-out; arriving (below): 200ms ease-out after a 150ms wait. */
-  opacity: 0; scale: 0.96; transform-origin: bottom center;
+  opacity: 0; scale: 0.96; transform-origin: top center;
   transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out), translate 150ms var(--ease-out);
 }
+.avatar-hit { --tip-from: -50% 4px; }
+.avatar-hit .tip { top: auto; bottom: calc(100% + 3px); transform-origin: bottom center; }
+.has-tip:focus-visible > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 250ms; }
 .avatar-hit:focus-visible .avatar { filter: brightness(0.4); }
 .avatar-hit:focus-visible .avatar-pencil { opacity: 1; }
-.avatar-hit:focus-visible .avatar-tip { opacity: 1; scale: 1; translate: -50% 0; transition-duration: 200ms; transition-delay: 150ms; }
 @media (hover: hover) and (pointer: fine) {
+  .has-tip:hover > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 250ms; }
   .avatar-hit:hover .avatar { filter: brightness(0.4); }   /* Grok dims to about 35–40% */
   .avatar-hit:hover .avatar-pencil { opacity: 1; }
-  .avatar-hit:hover .avatar-tip { opacity: 1; scale: 1; translate: -50% 0; transition-duration: 200ms; transition-delay: 150ms; } /* the pill waits before arriving */
 }
+.has-tip[aria-expanded="true"] > .tip { opacity: 0; transition-delay: 0s; } /* its menu opens where the tip was */
 .avatar-hit:active { scale: 0.97; }
 .identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-regular); }
 .description { color: var(--color-text-secondary); }
@@ -1019,7 +1026,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   :root { --sidebar-width: 72px; }
   .sidebar { padding: 12px 8px 8px; align-items: center; }
   .side-top { flex-direction: column; align-items: center; gap: 8px; margin: 0 0 12px; }
-  .btn.pill.side-round { width: 40px; height: 40px; }
+  .btn.pill.side-round { width: 40px; height: 40px; --tip-from: -4px -50%; --tip-to: 0 -50%; }
+  .side-round .tip { top: 50%; left: calc(100% + 8px); transform-origin: left center; } /* stacked circles: tips go to the side */
   .side-head h2, .side-text, .side-name, .side-meta, .pin-name { display: none; }
   .side-scroll { display: flex; flex-direction: column; align-items: center; }
   .sidebar .pinned { grid-template-columns: 1fr; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-sidebar-separator); }
@@ -1066,8 +1074,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .avatar-swap, .folder-path, .skills-folder .btn.swap { @starting-style { opacity: 0; scale: 1; filter: none; } }
   .skill-list > li { transition-delay: 0s; @starting-style { opacity: 0; translate: none; } }
   .avatar-badge:active { scale: 1; }
-  .avatar-hit:active, .avatar-tip { scale: 1; }
-  .avatar-tip { translate: -50% 0; }
+  .avatar-hit:active, .tip { scale: 1; }
+  .tip { --tip-from: var(--tip-to, -50% 0); }
 }
 
 /* Registered so .approval can transition it (see the approval card). */

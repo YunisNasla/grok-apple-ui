@@ -43,7 +43,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
               : html`<p class="status-line">${room.members.map((m) => { const s = sender(m); return s.icon ? s.name : s.name.split(' ')[0]; }).join(', ')}</p>`}
           </div>
           <div class="toolbar-actions">
-            <button class="icon-btn" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen} aria-label="Details" title="Details"><${Icon} name="panel-right" size=${18} /></button>
+            <button class="icon-btn has-tip" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen} aria-label="Details"><${Icon} name="panel-right" size=${18} /><span class="tip" aria-hidden="true">Details</span></button>
             ${agent && (agent.status === 'running'
               ? html`<button key="stop" class="btn pill swap" onClick=${() => actions.stop(agent.id)}
                   title=${stopTitle(agent)}>Stop</button>`

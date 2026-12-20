@@ -130,11 +130,11 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
   return html`
     <nav class="sidebar" aria-label="Rooms and agents">
       <div class="side-top">
-        <button class="btn pill side-round" onClick=${actions.openPalette} aria-label="Search or jump to" title=${`Search (${isMac ? '⌘' : 'Ctrl '}K)`}>
-          <${Icon} name="magnifier" size=${16} />
+        <button class="btn pill side-round has-tip" onClick=${actions.openPalette} aria-label="Search or jump to" aria-keyshortcuts=${isMac ? 'Meta+K' : 'Control+K'}>
+          <${Icon} name="magnifier" size=${16} /><span class="tip" aria-hidden="true">Search</span>
         </button>
-        <button class="btn pill side-round" onClick=${openNew} aria-label="New" aria-haspopup="menu" title="New">
-          <${Icon} name="plus" size=${18} />
+        <button class="btn pill side-round has-tip" onClick=${openNew} aria-label="New" aria-haspopup="menu" aria-expanded=${!!(pop.open && menu?.kind === 'new')}>
+          <${Icon} name="plus" size=${18} /><span class="tip" aria-hidden="true">New</span>
         </button>
       </div>
 
