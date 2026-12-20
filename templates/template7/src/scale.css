@@ -1,0 +1,49 @@
+/* The app-wide scale-up, layered over app.css so every rule it touches stays in one place:
+   type one Apple step up (15/13), every control step +4px, and Grok Bot's panel widths and sidebar avatar sizes. */
+
+/* Type: one Apple-scale step up (Subheadline 15/20, Footnote 13/18). Inter dynmetrics tracking. */
+:root {
+  --text-body-sm: 15px; --leading-body-sm: calc(20 / 15); --tracking-body-sm: -0.009em;
+  --text-caption: 13px; --leading-caption: calc(18 / 13); --tracking-caption: -0.003em;
+}
+
+/* Controls: +4px on each control step. */
+:root {
+  .btn { height: 36px; }
+  .btn.small { height: 32px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .icon-btn.small { width: 28px; height: 28px; }
+  .side-head .icon-btn.small, .side-foot .icon-btn.small { width: 30px; height: 30px; }
+  .segmented button { height: 30px; }
+  .field input:not([type="radio"], [type="checkbox"]), .field .picker-trigger, .field textarea { min-height: 40px; }
+  .day-row button { height: 40px; }
+  .time-opt { height: 36px; }
+  .card-tabs [role="tab"], .nav-indicator { height: 38px; }
+  .nav-indicator { transform: translateY(calc(var(--i) * 40px)); } /* 38px row + 2px gap */
+  .palette-item { height: 40px; }
+  .menu-item { height: 34px; }
+  .card-actions { min-height: 32px; }
+}
+@media (min-width: 861px) {
+  :root {
+    .search-field { height: 36px; }
+    .side-row { height: 38px; }
+    .agent-row { height: auto; }
+    .side-count { width: 30px; } /* follows the 30px + buttons */
+  }
+}
+
+/* Panels: Grok's widths and sidebar avatar sizes. Not in the icon rail (<861px). */
+:root { --details-width: 352px; }
+@media (min-width: 861px) {
+  :root {
+    --sidebar-width: 300px;
+    .row-avatar .avatar { width: 40px; height: 40px; }
+    .pin-avatar .avatar { width: 56px; height: 56px; }
+    .agent-row { min-height: 56px; }
+    .sidebar .side-icon { width: 40px; }
+    .sidebar .side-row .side-icon svg { width: 18px; height: 18px; } /* Activity and room icons 16 → 18 beside the 40px avatars */
+    /* Avatar centered on the 40px icon axis (36px in), name on the 66px text column. */
+    .side-foot { padding-left: 16px; gap: 18px; }
+  }
+}

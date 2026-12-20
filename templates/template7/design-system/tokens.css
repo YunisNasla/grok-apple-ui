@@ -1,0 +1,199 @@
+/* template4 design tokens: template2's tokens, with template3's agent character colors.
+   Colors: from the agent-app mockup on grok.com/product/bot (extracted 2026-12-10); text colors marked AA
+   were darkened to pass WCAG AA.
+   Everything else (type, spacing, radii, shadows, motion): Apple's language, from the apple.com
+   stylesheets (raw extraction kept in tokens-apple.css for reference). */
+
+/* Inter, bundled for every platform (SIL OFL, see vendor/fonts/LICENSE-Inter). Variable: wght 100-900,
+   opsz 14-32, Latin subset (Google Fonts v21). No local(): an installed static Inter would snap the
+   in-between weights below to 400/600. */
+@font-face {
+  font-family: "Inter";
+  src: url("../vendor/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Text */
+  --color-text: #0a0a0a;
+  --color-text-secondary: #0000008c;      /* 4.7:1 */
+  --color-text-tertiary: #0000006b;       /* AA-adjusted, 3:1: placeholders, hints, icons only */
+  --color-text-accent: #006ceb;           /* AA-adjusted */
+  --color-text-danger: #c0362c;
+  --color-text-success: #18785a;          /* AA-adjusted */
+  --color-text-warning: #965a00;          /* AA-adjusted */
+
+  /* Surfaces */
+  --color-bg: #fcfcfc;
+  --color-bg-elevated: #fcfcfc;
+  --color-bg-card: #0000000a;
+  --color-bg-tertiary: #0000000d;
+  --color-bg-hover: #0000000a;
+  --color-bg-active: #00000014;
+  --color-border: #0000001a;
+  --color-surface: #ffffff;               /* raised cards and sheets */
+  --color-backdrop: #0000002e;            /* behind modal sheets */
+
+  /* Fills */
+  --color-fill-emphasis: #111110;
+  --color-fill-emphasis-ink: #fcfcfc;
+  --color-fill-secondary: #1010000a;
+  --color-fill-accent: #006ceb;
+  --color-fill-accent-ink: #ffffff;
+  --color-fill-danger: #c0362c;          /* destructive buttons; text red is too light to carry white text in dark */
+  --color-fill-danger-ink: #ffffff;
+  --color-focus: #006ceb;
+
+  /* Chat */
+  --color-bubble-user: #252525;
+  --color-bubble-user-sheen: linear-gradient(#2c2c2c, #1c1c1c);
+  --color-bubble-user-ink: #ffffff;
+  --color-bubble-agent: #f4f4f4;    /* mixed with the agent tint in app.css */
+
+  /* Sidebar */
+  --color-sidebar-tint: #f6f6f6;   /* the window ground the conversation panel floats on (template5's side panel grey) */
+  --color-sidebar-text: var(--color-text);   /* one text ramp: the sidebar uses the app's text colours in both themes */
+  --color-sidebar-text-secondary: var(--color-text-secondary);
+  --color-sidebar-separator: #14141426;
+  --color-sidebar-hover: #0a0a0a0a;
+  --color-sidebar-selected: #0a0a0a12;
+
+  /* Raised cards */
+  --color-ring: #1c1c1c1f;
+  --color-divider: #1c1c1c14;
+  --color-shadow: #1c1c1c09;
+
+  /* Agent character colors (template3). Avatars are decorative and paired with the agent's name. */
+  /* Grok Bot's swatches, converted from the screenshot's display profile (DELL S3422DWG) to sRGB, 2026-12-19. */
+  --tint-teal: #15b7a2;
+  --tint-violet: #8f59f9;
+  --tint-pink: #f93598;
+  --tint-blue: #1c86fc;
+  --tint-green: #16c16f;
+  --tint-orange: #fd690f;
+  --tint-brown: #a06a39;
+  --tint-ink: #000000;     /* flips with the theme */
+  /* Your chat bubble and send button: Grok Bot's bubble shades, a touch darker than the tints above, with its faint top-to-bottom sheen.
+     Sampled from the screenshots' display profile into sRGB, 2026-12-19. The flat value (the sheen's lighter top) is the send button. */
+  --bubble-blue: #3078d6;   --bubble-blue-sheen: linear-gradient(#3078d6, #146fd4);
+  --bubble-teal: #2d9989;   --bubble-teal-sheen: linear-gradient(#2d9989, #0f9381);
+  --bubble-violet: #7d4fd4; --bubble-violet-sheen: linear-gradient(#7d4fd4, #7442d1);
+  --bubble-pink: #cb3981;   --bubble-pink-sheen: linear-gradient(#cb3981, #c82879);
+  --bubble-green: #2c9c60;  --bubble-green-sheen: linear-gradient(#2c9c60, #0b9655);
+  --bubble-orange: #d5601e; --bubble-orange-sheen: linear-gradient(#d5601e, #d2550a);
+  --bubble-brown: #8e643c;  --bubble-brown-sheen: linear-gradient(#8e643c, #86592e);
+  --eye-on-tint: #1d1d1d;
+  --eye-on-ink: #ffffff;
+
+  /* Roxie, the mascot avatar (src/agent-icons.js) */
+  --rock: #a29d95;
+  --rock-shade: #6f6a63;
+  --googly: #ffffff;
+  --pupil: #1d1d1f;
+  --device: #2c2c2e;
+  --flame: #f59e2b;
+  --star: #ffcf4a;
+
+  /* Type (Apple scale). The bundled Inter everywhere, so Mac and Windows render the same.
+     Tracking up to 17px is Inter's own for its size (rsms.me/inter/dynmetrics), not SF Pro's. */
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: 0em;    
+  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.006em;
+  --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: -0.013em;
+  --text-subhead: 21px;   --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
+  --text-title: 24px;     --leading-title: 1.1667;    --tracking-title: 0.009em;
+  /* Inter set to SF Pro's stem thickness at 14px (SF 400 → 390, SF 600 → 585), measured 2026-12-15. */
+  --weight-regular: 390;
+  --weight-semibold: 585;
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+
+  /* Radius (Apple) */
+  --radius-xs: 5px;
+  --radius-sm: 6px;      /* inside an 8px control with 2px inset (segmented thumb, small icon buttons) */
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-sheet: 18px;
+  --radius-full: 980px;
+
+  /* Elevation: hairline ring plus a soft drop; popovers use Apple's one shadow */
+  --shadow-raised: 0 0 0 0.5px var(--color-ring), 0 2px 8px var(--color-shadow);
+  --shadow-popover: 0 0 0 0.5px var(--color-ring), 0 8px 24px #0000001a;
+
+  /* Glass: toolbar only, over content scrolling beneath it */
+  --glass-toolbar: saturate(180%) blur(20px);
+
+  /* Layout */
+  --sidebar-width: 272px;   /* fits three pinned tiles */
+  --toolbar-height: 52px;
+  --chat-width: 844px;
+  --details-width: 320px;
+
+  /* Motion (Apple curves and durations) */
+  --duration: 0.32s;          /* sheets, drawers */
+  --duration-medium: 0.24s;   /* panels, new messages, state swaps */
+  --duration-fast: 0.14s;     /* hover, press, exits */
+  --ease-standard: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* strong: moves on the first frame; every enter and exit */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet/drawer curve */
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text: #f2f2f2;
+  --color-text-secondary: #ffffff94;
+  --color-text-tertiary: #ffffff5c;
+  --color-text-accent: #64b5ff;
+  --color-text-danger: #ff6b5e;
+  --color-text-success: #4cc79b;
+  --color-text-warning: #e8a33d;
+
+  --color-bg: #191c22;
+  --color-bg-elevated: #242830;
+  --color-bg-card: #ffffff0f;
+  --color-bg-tertiary: #ffffff12;
+  --color-bg-hover: #ffffff0f;
+  --color-bg-active: #ffffff1f;
+  --color-border: #ffffff1f;
+  --color-surface: #242830;
+  --color-backdrop: #00000066;
+
+  --color-fill-emphasis: #f0f0f0;
+  --color-fill-emphasis-ink: #1c1c1c;
+  --color-fill-secondary: #ffffff0f;
+  --color-fill-accent: #64b5ff;
+  --color-fill-accent-ink: #141414;
+  --color-fill-danger: #d93d30;
+  --color-fill-danger-ink: #ffffff;
+  --color-focus: #64b5ff;
+
+  --color-bubble-user: #ecece8;
+  --color-bubble-user-sheen: var(--color-bubble-user);
+  --color-bubble-user-ink: #141414;
+  --color-bubble-agent: #ffffff0f;
+
+  --color-sidebar-tint: #0e1014;
+  --color-sidebar-separator: #ffffff1f;
+  --color-sidebar-hover: #ffffff0d;
+  --color-sidebar-selected: #ffffff17;
+
+  --color-ring: #ffffff1a;
+  --shadow-popover: 0 0 0 0.5px var(--color-ring), 3px 5px 30px #00000038;
+  --color-divider: #ffffff14;
+  --color-shadow: #0000004d;
+
+  --tint-ink: #f2f2f2;
+  --eye-on-ink: #1d1d1d;
+
+  --rock: #b3aea6;
+  --rock-shade: #7a756e;
+  --device: #d1d1d6;
+}

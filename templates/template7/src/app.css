@@ -1,0 +1,1014 @@
+/* template7 styles (template6 matched to Grok Bot; the app-wide scale is in scale.css). template6 was template5 with a floating conversation panel, agent tints, a blue accent and a blue-black dark mode.
+   Values come from design-system/tokens.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  letter-spacing: var(--tracking-body-sm);
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-focus);
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; }
+a { color: inherit; text-decoration: none; }
+time, .side-meta, dd { font-variant-numeric: tabular-nums; }
+::selection { background: color-mix(in srgb, var(--color-fill-accent) 24%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-bg-active) transparent; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--color-text-secondary); }
+
+/* ---------- Shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 0px;
+  height: 100vh; overflow: hidden; background: var(--color-sidebar-tint);
+  /* Always 3 tracks so the Details column can animate: the chat narrows as the pane slides in from the edge.
+     Close 240ms (keep in step with usePresence for details in main.js), open 320ms. */
+  transition: grid-template-columns var(--duration-medium) var(--ease-drawer);
+}
+.app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--details-width); transition-duration: var(--duration); }
+/* The conversation floats as a rounded panel on the window ground; sidebar and Details sit on the ground. */
+.main {
+  min-width: 0; min-height: 0; margin: 8px 8px 8px 0; border-radius: var(--radius-xl); overflow: hidden;
+  background: var(--color-bg); box-shadow: var(--shadow-raised);
+}
+
+/* ---------- Shared atoms ---------- */
+/* Agent gear color. --tint comes from data-tint; --bubble-tint is the send button (the lighter top of your bubble's sheen), --bubble-sheen your bubble. */
+[data-tint="teal"] { --tint: var(--tint-teal); --bubble-tint: var(--bubble-teal); --bubble-sheen: var(--bubble-teal-sheen); }
+[data-tint="violet"] { --tint: var(--tint-violet); --bubble-tint: var(--bubble-violet); --bubble-sheen: var(--bubble-violet-sheen); }
+[data-tint="pink"] { --tint: var(--tint-pink); --bubble-tint: var(--bubble-pink); --bubble-sheen: var(--bubble-pink-sheen); }
+[data-tint="blue"] { --tint: var(--tint-blue); --bubble-tint: var(--bubble-blue); --bubble-sheen: var(--bubble-blue-sheen); }
+[data-tint="green"] { --tint: var(--tint-green); --bubble-tint: var(--bubble-green); --bubble-sheen: var(--bubble-green-sheen); }
+[data-tint="orange"] { --tint: var(--tint-orange); --bubble-tint: var(--bubble-orange); --bubble-sheen: var(--bubble-orange-sheen); }
+[data-tint="brown"] { --tint: var(--tint-brown); --bubble-tint: var(--bubble-brown); --bubble-sheen: var(--bubble-brown-sheen); }
+[data-tint="ink"] { --tint: var(--tint-ink); }
+.avatar { flex: none; display: block; overflow: visible; }
+/* Roxie parts (src/agent-icons.js). Only .gear and friends take the agent's tint. */
+.avatar .rock { fill: var(--rock); }
+.avatar .speck { fill: var(--rock-shade); }
+.avatar .gear { fill: var(--tint); }
+.avatar .gear-shade { fill: color-mix(in srgb, var(--tint) 74%, #000); }
+.avatar .eye-white { fill: var(--googly); stroke: var(--rock-shade); stroke-width: 0.5; }
+.avatar :is(.pupil, .dark) { fill: var(--pupil); }
+.avatar .device { fill: var(--device); }
+.avatar .star { fill: var(--star); }
+.avatar .flame { fill: var(--flame); }
+.avatar :is(.mouth, .logo, .line, .trail, .glint, .device-line, .panel-line, .orbit, .glass-rim) { fill: none; stroke-linecap: round; }
+.avatar .mouth { stroke: var(--pupil); stroke-width: 1.3; }
+.avatar .logo { stroke: var(--googly); stroke-width: 1.4; }
+.avatar[data-tint="ink"] .logo { stroke: var(--eye-on-ink); }
+.avatar :is(.line, .glass-rim) { stroke: var(--tint); stroke-width: 2.2; }
+.avatar .glass { fill: var(--tint); fill-opacity: 0.16; }
+.avatar .glint { stroke: #fff; stroke-width: 1.3; opacity: 0.8; }
+.avatar .trail { stroke: var(--flame); stroke-width: 2.4; }
+.avatar .device-line { stroke: var(--device); stroke-width: 1.8; }
+.avatar .panel-line { stroke: var(--googly); stroke-opacity: 0.55; stroke-width: 0.8; }
+.avatar .orbit { stroke: var(--rock-shade); stroke-width: 1.2; stroke-dasharray: 1.5 2.2; }
+
+.person {
+  --size: 24px;
+  width: var(--size); height: var(--size); flex: none;
+  display: inline-grid; place-items: center; border-radius: 50%;
+  background: var(--color-bg-active); color: var(--color-text-secondary);
+  font-size: calc(var(--size) * 0.4); font-weight: var(--weight-semibold); letter-spacing: 0;
+}
+.side-icon { width: 22px; height: 22px; flex: none; display: inline-grid; place-items: center; color: var(--color-text-secondary); }
+/* In the sidebar, icon rows take the agent avatar's 32px slot so every name starts on one line. */
+.sidebar .side-icon { width: 32px; }
+.side-icon.big { width: 28px; height: 28px; border-radius: calc(28px * 0.26); background: var(--color-bg-tertiary); }
+.side-icon.huge { width: 56px; height: 56px; border-radius: calc(56px * 0.26); background: var(--color-bg-tertiary); }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--color-text-tertiary); }
+.dot[data-status="idle"] { display: none; }
+.dot[data-status="running"] { background: var(--color-text-success); }
+.dot[data-status="failed"] { background: var(--color-text-danger); }
+
+.btn {
+  height: 32px; padding: 0 16px; gap: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-md); white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.42; }
+.btn.primary { background: var(--color-fill-emphasis); color: var(--color-fill-emphasis-ink); }
+.btn.secondary { background: var(--color-bg-tertiary); }
+.btn.secondary[aria-pressed="true"] { background: var(--color-bg-active); }
+/* Grok's "Share" pill: white with a thin outline, light grey fill on hover. */
+.btn.pill {
+  border-radius: var(--radius-full); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border);
+  min-width: 96px; justify-content: center; /* whole-pixel width keeps the icon beside it on the pixel grid */
+}
+@media (hover: hover) { .btn.pill:hover { background: var(--color-bg-tertiary); } }
+[data-theme="dark"] .btn.pill { background: transparent; } /* the header shows through, as in Grok */
+@media (hover: hover) { [data-theme="dark"] .btn.pill:hover { background: var(--color-bg-active); } } /* 12% white */
+.btn.small { height: 28px; padding: 0 12px; font-size: var(--text-caption); }
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-emphasis) 86%, var(--color-bg)); }
+  .btn.secondary:hover:not(:disabled) { background: var(--color-bg-active); }
+}
+
+.icon-btn {
+  width: 32px; height: 32px; flex: none;
+  display: inline-grid; place-items: center;
+  border-radius: var(--radius-md); color: var(--icon-rest, var(--color-text-secondary));
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-out);
+}
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn.small { width: 24px; height: 24px; border-radius: var(--radius-sm); }
+.icon-btn[aria-pressed="true"] { background: var(--color-bg-active); color: var(--color-text); }
+@media (hover: hover) { .icon-btn:hover { background: var(--color-bg-hover); color: var(--color-text); } }
+
+.status-line {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caption);
+  color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status-line[data-status="failed"] { color: var(--color-text-danger); }
+.status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Only the toolbar line animates, so one status change never moves in several places at once. */
+html[data-ready] .toolbar .status-text {
+  transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(2px); transform: translateY(2px); }
+}
+/* Run now / Stop swap crossfades the same way, but not on first paint. */
+.thread[data-ready="true"] .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
+/* Pausing, resuming or running changes the details button (Stop / Pause / Resume), the Schedule title, the red
+   "schedule paused" phrase and the Next run row at once: all crossfade the same way. The row's exit is instant. */
+html[data-ready] .details-actions .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
+html[data-ready] :is(.details .schedule-title, .details .next-row, .details .swap-value, .status-line [data-tone="danger"]) {
+  transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(2px); }
+}
+/* The approval label and result crossfade, both directions. */
+.thread[data-ready="true"] :is(.card-done, .approval .card-label) {
+  transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(2px); }
+}
+/* "Sending…" waits 400ms before fading in, so a fast action goes straight to its result without a flash. */
+.thread[data-ready="true"] .card-done[data-state="sending"] { transition-delay: 400ms; }
+
+.notice {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px; border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text-danger) 8%, transparent);
+}
+.notice > svg { color: var(--color-text-danger); flex: none; margin-top: 2px; }
+.notice p { flex: 1; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--color-sidebar-tint); color: var(--color-sidebar-text);
+  padding: 12px 8px 8px;
+}
+.search-field {
+  display: flex; align-items: center; gap: 8px;
+  height: 32px; margin: 0 4px 12px; padding: 0 10px;
+  border-radius: var(--radius-md); background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary); text-align: left;
+}
+.search-field span { flex: 1; }
+kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-secondary); }
+.side-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.sidebar .pinned { grid-template-columns: repeat(var(--n), calc((100% - 8px) / 3)); justify-content: center; gap: 4px; margin-bottom: 12px; }
+.pin {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 4px 8px; border-radius: var(--radius-xl);
+  transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-out);
+}
+.pin:active { scale: 0.97; }
+.pin[aria-current="page"] { background: color-mix(in srgb, var(--tint) 16%, transparent); }
+/* z-index: an avatar flying between a row and a tile (Sidebar.js flip) passes over the rows it crosses. */
+.pin-avatar, .row-avatar { display: block; position: relative; z-index: 1; flex: none; }
+.pin-avatar .dot { position: absolute; right: -1px; bottom: 1px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--color-sidebar-tint); }
+.pin-name { max-width: 100%; font-size: var(--text-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) {
+  .pin:not([aria-current]):hover { background: var(--color-sidebar-hover); }
+}
+/* Right padding 4px + the + button's own inset puts its glyph on the same right edge as row counts, which sit 12px in. */
+.side-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 4px 8px 12px; }
+.side-head h2 { font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: var(--weight-semibold); color: var(--color-sidebar-text-secondary); }
+.side-head .icon-btn.small, .side-foot .icon-btn.small { width: 26px; height: 26px; }
+.sidebar ul { display: grid; gap: 2px; }
+.side-row {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  height: 34px; padding: 0 12px 0 8px; border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.side-row[aria-current="page"] { background: color-mix(in srgb, var(--color-fill-accent) 13%, transparent); }
+@media (hover: hover) { .side-row:not([aria-current]):hover { background: var(--color-sidebar-hover); } }
+.agent-row { height: auto; min-height: 48px; padding: 6px 8px; }
+/* The gap between stacked items belongs to the item after it, so the pointer never drops into dead space. */
+.sidebar ul:not(.pinned) li + li > .side-row::before,
+.card-tabs [role="tab"] + [role="tab"]::before,
+.time-opt + .time-opt::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; }
+.pinned li + li > .pin::before { content: ""; position: absolute; inset: 0 auto 0 -4px; width: 4px; }
+.side-text { flex: 1; min-width: 0; display: grid; }
+.side-text .status-line { color: var(--color-sidebar-text-secondary); align-items: flex-start; }
+.side-text .status-line .dot { margin-top: 5px; }
+.side-text .status-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.side-text .status-line[data-status="failed"] { color: var(--color-text-danger); }
+.side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Last message under the name: the status line's type, one line (line breaks fold into spaces). */
+.side-preview {
+  font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caption);
+  color: var(--color-sidebar-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.side-meta {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  font-size: var(--text-caption); color: var(--color-sidebar-text-secondary);
+}
+/* Activity's count (items that need you or failed) centers on the section + buttons' axis:
+   the same width and right edge as .side-head .icon-btn.small (4px + 8px in from the sidebar's edge). */
+.side-count { width: 26px; margin-right: -8px; justify-content: center; color: var(--color-text-danger); font-weight: 500; } /* medium: between regular (390) and semibold (585) */
+.checks label:has(:disabled) { cursor: default; color: var(--color-text-secondary); }
+.checks input:disabled { opacity: 0.42; }
+.side-foot {
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 8px; padding: 10px 4px 2px 12px; /* avatar centered on the 32px icon axis, name on the 58px text column */
+  border-top: 0.5px solid var(--color-sidebar-separator);
+}
+
+/* ---------- Conversation ---------- */
+.conversation { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.thread { overflow-y: auto; min-height: 0; }
+.toolbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  height: var(--toolbar-height); padding: 0 12px 0 20px;
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent); /* the chat's own color: flush at rest, frosted over scrolled content */
+  -webkit-backdrop-filter: var(--glass-toolbar); backdrop-filter: var(--glass-toolbar);
+}
+.toolbar-title { min-width: 0; flex: 1; }
+.toolbar-title h1 { font-size: var(--text-body-sm); line-height: 1.3; font-weight: var(--weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toolbar-actions { display: flex; align-items: center; gap: 8px; }
+/* Header icons rest a step stronger than other icon buttons: 1px lines on a 1x screen read thin and grainy at 55%. */
+.toolbar { --icon-rest: color-mix(in srgb, var(--color-text) 75%, transparent); }
+
+.messages {
+  width: min(var(--chat-width), 100% - 48px); margin: 0 auto;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: calc(100% - var(--toolbar-height)); padding: 24px 0 60px;
+}
+.messages > li + li { margin-top: 18px; }
+.messages > .msg[data-first="false"] { margin-top: 4px; }
+/* Optical: a card's drop shadow (0 2px 8px) shades ~4px under it, so the row after a card sits 4px further down
+   to read as the same gap as between bubbles. Connect cards end in a caption, not the card, so they're excluded. */
+.messages > li:has(> .msg-body > .result-card:last-child) + li { margin-top: 22px; }
+.messages > li:has(> .msg-body > .result-card:last-child) + .msg[data-first="false"] { margin-top: 8px; }
+/* Times, events and New start a block: 30px from the row above, 25px to the row below (edge to letters).
+   A marker under a card gets the card's 4px shadow allowance too. */
+.messages > li + :is(.day, .event, .new-divider) { margin-top: 30px; }
+.messages > :is(.day, .event, .new-divider) + li { margin-top: 25px; }
+.messages > li:has(> .msg-body > .result-card:last-child) + :is(.day, .event, .new-divider) { margin-top: 34px; }
+.day, .event {
+  text-align: center; color: var(--color-text-secondary);
+  font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caption);
+  font-weight: var(--weight-regular); /* plain, like Grok Bot's markers */
+  text-box: trim-both cap alphabetic; /* gap = visible space: no line-box air around the letters */
+}
+.msg { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.msg.solo { grid-template-columns: minmax(0, 1fr); }
+.msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.msg-who { font-weight: var(--weight-semibold); margin-bottom: -4px; }
+.msg-who time { margin-left: 8px; font-weight: var(--weight-regular); font-size: var(--text-caption); color: var(--color-text-secondary); }
+.msg.mine { display: flex; justify-content: flex-end; }
+.bubble {
+  max-width: min(85%, 616px); padding: 8px 13px; border-radius: 20px;
+  background: var(--color-bubble-agent); overflow-wrap: anywhere;
+}
+/* Your bubble carries Grok's faint top-to-bottom sheen (the *-sheen tokens). */
+.msg.mine .bubble { background: var(--color-bubble-user-sheen); color: var(--color-bubble-user-ink); }
+/* In an agent's thread your bubble and the send button take its bubble shade (Grok's, a touch darker than the tint), with white text.
+   Rooms (no agent) and ink agents keep the default. The send button stays flat so it keeps its grey → color fade. */
+.msg.mine[data-tint]:not([data-tint="ink"]) .bubble { background: var(--bubble-sheen); color: #fff; }
+.composer[data-tint]:not([data-tint="ink"]) .send:not(:disabled) { background: var(--bubble-tint); color: #fff; }
+.bubble :is(p, ul) + :is(p, ul) { margin-top: 10px; }
+.bubble ul { padding-left: 18px; list-style: disc; }
+.bubble li::marker { color: var(--color-text-secondary); }
+.mention { color: var(--color-text-accent); font-weight: var(--weight-semibold); }
+.msg.mine .mention { color: inherit; }
+.msg-body .checks { display: grid; gap: 4px; padding: 2px 0; }
+.msg-body .checks li { display: flex; gap: 8px; align-items: baseline; }
+.msg-body .checks svg { color: var(--color-text-success); flex: none; position: relative; top: 2px; }
+.msg-body .checks strong { font-weight: var(--weight-semibold); }
+.result-card {
+  align-self: stretch; padding: 16px; border-radius: var(--radius-xl);
+  background: var(--color-surface); box-shadow: var(--shadow-raised);
+}
+.result-card h3 { font-size: var(--text-body-sm); font-weight: var(--weight-semibold); margin-bottom: 4px; }
+.result-card dl > div { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 0.5px solid var(--color-divider); }
+.result-card dl > div:first-child { border-top: 0; }
+.result-card dd { color: var(--color-text-secondary); }
+/* The card that waits on you. Wash and label follow its state: blue while it needs you or is running,
+   green once done, red if it failed, grey if denied. --state is a registered colour (@property at the end of
+   this file) so both fade between states; a gradient alone can't transition. */
+.approval {
+  --state: var(--color-fill-accent);
+  align-self: flex-start; width: min(440px, 100%); position: relative; overflow: hidden; isolation: isolate;
+  transition: --state var(--duration-medium) var(--ease-out);
+}
+.approval[data-state="approved"] { --state: var(--color-text-success); }
+.approval[data-state="failed"] { --state: var(--color-text-danger); }
+.approval[data-state="denied"] { --state: var(--color-text-tertiary); }
+.approval::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--state) 6%, transparent), transparent 70%);
+  transition: opacity var(--duration-medium) var(--ease-out);
+}
+.approval[data-state="denied"]::after { opacity: 0; }
+.approval .btn.primary { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+@media (hover: hover) { .approval .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-accent) 86%, var(--color-bg)); } }
+.card-label { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent); margin-bottom: 6px; }
+.approval .card-label { color: var(--state); }
+.approval[data-state="denied"] .card-label { color: var(--color-text-secondary); }
+.card-meta { display: block; color: var(--color-text-secondary); }
+.card-actions { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-top: 12px; }
+.card-done { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); }
+.spinner { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+/* Preview: a quiet toggle whose chevron turns as the draft opens. */
+.btn.ghost { gap: 4px; padding: 0 8px 0 10px; color: var(--color-text-secondary); }
+.btn.ghost svg { transition: rotate var(--duration-medium) var(--ease-out); }
+.btn.ghost[aria-expanded="true"] svg { rotate: 180deg; }
+@media (hover: hover) { .btn.ghost:hover { background: var(--color-bg-hover); color: var(--color-text); } }
+/* The draft grows from 0fr to 1fr so the rows below slide instead of jumping. Closing is faster than opening. */
+.draft {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+.draft[data-open="true"] { grid-template-rows: 1fr; opacity: 1; transition-duration: var(--duration-medium); }
+.draft-inner { min-height: 0; overflow: hidden; }
+.draft dl { margin-top: 12px; }
+.result-card .draft dl > div { grid-template-columns: 72px minmax(0, 1fr); }
+.result-card .draft dl > div:first-child { border-top: 0.5px solid var(--color-divider); }
+.draft-body { padding: 10px 0 2px; border-top: 0.5px solid var(--color-divider); white-space: pre-wrap; }
+.connect { display: flex; align-items: center; gap: 14px; max-width: 560px; }
+.source-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-xl); background: var(--color-bg-tertiary); color: var(--tint); }
+.connect-text { flex: 1; min-width: 0; }
+.connect h3 { margin-bottom: 0; }
+.caption { font-size: var(--text-caption); color: var(--color-text-secondary); margin: -2px 0 0 16px; }
+.new-divider {
+  display: flex; align-items: center; gap: 12px;
+  font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent);
+}
+.new-divider span { text-box: trim-both cap alphabetic; }
+.new-divider::before, .new-divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--color-text-accent) 35%, transparent); }
+.thinking { display: flex; align-items: center; gap: 12px; padding-left: 4px; color: var(--color-text-secondary); font-size: var(--text-caption); }
+.thinking > span:last-child { text-box: trim-both cap alphabetic; }
+.dots { display: flex; gap: 4px; align-items: center; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--tint, var(--color-text-secondary)); animation: pulse 1.2s infinite var(--ease-out); }
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pulse { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 40% { opacity: 1; transform: scale(1.25); } }
+
+/* New messages fade and rise; messages already there on open do not. */
+.thread[data-ready="true"] :is(.msg, .day, .event, .thinking) {
+  transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(8px); }
+}
+
+/* Messages scroll under a fade into the composer. */
+.composer {
+  position: relative; z-index: 1; margin-top: -28px; padding: 28px 24px 19px;
+  background: linear-gradient(transparent, var(--color-bg) 28px);
+}
+.composer-box {
+  width: min(var(--chat-width), 100%); margin: 0 auto;
+  /* One row while the text fits between the buttons; once it wraps, the text takes the full width above them. */
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "attach text send";
+  align-items: end; align-content: end; gap: 8px; /* end: the buttons stay put while the height eases */
+  padding: 7px; border-radius: 23px; /* half the 46px one-line height: a pill */
+  background: var(--color-surface);
+  /* Grok-style edge: a dim 1px outline at rest that darkens while hovered or typing in. Drawn as a shadow, so it takes no space. */
+  --edge: var(--color-border);
+  box-shadow: 0 0 0 1px var(--edge), 0 2px 8px var(--color-shadow); /* the drop half of --shadow-raised */
+  transition: box-shadow var(--duration-medium) var(--ease-out);
+}
+@media (hover: hover) { .composer-box:hover { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); } }
+.composer-box:has(textarea:focus) { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); }
+.composer-box[data-stack="true"] { grid-template-areas: "text text text" "attach . send"; border-radius: var(--radius-sheet); }
+.composer-box[data-stack="true"] { row-gap: 9px; }
+.composer-box[data-stack="true"] textarea { padding: 0 4px; min-height: 0; }
+.composer-box .attach { grid-area: attach; }
+.composer-box .send { grid-area: send; }
+.composer textarea {
+  grid-area: text; min-width: 0; min-height: 32px; max-height: 200px; padding: 6px 0;
+  border: 0; background: transparent; resize: none; outline: none;
+  field-sizing: content; line-height: var(--leading-body-sm);
+}
+textarea::placeholder, input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.send {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: var(--color-fill-emphasis); color: var(--color-fill-emphasis-ink);
+  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-out);
+}
+.send:active:not(:disabled) { transform: scale(0.94); }
+.send:disabled { background: var(--color-bg-active); color: var(--color-text-tertiary); }
+/* Send ↔ Stop: one button, both icons stacked; the hidden one turns, shrinks and blurs out. Transitions, so a run that ends mid-swap reverses smoothly. */
+.send-icon { grid-area: 1 / 1; display: inline-grid; }
+.send-icon.stop rect { fill: currentColor; }
+.send[data-busy="true"] .send-icon.arrow { opacity: 0; scale: 0.6; rotate: -90deg; filter: blur(2px); }
+.send:not([data-busy="true"]) .send-icon.stop { opacity: 0; scale: 0.6; rotate: 90deg; filter: blur(2px); }
+/* Not on first paint: a thread opened mid-run just shows Stop. */
+.composer[data-ready="true"] .send-icon {
+  transition: opacity var(--duration-medium) var(--ease-out), scale var(--duration-medium) var(--ease-out),
+    rotate var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+}
+.attach {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: var(--color-bg-tertiary); color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+@media (hover: hover) { .attach:hover:not(:disabled) { background: var(--color-bg-active); color: var(--color-text); } }
+.attach:disabled { color: var(--color-text-tertiary); }
+
+/* ---------- Activity ---------- */
+.segmented {
+  --i: 0; --n: 3;
+  position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  padding: 2px; border-radius: var(--radius-md); background: var(--color-bg-tertiary);
+}
+.segmented::before {
+  content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px;
+  width: calc((100% - 4px) / var(--n)); border-radius: var(--radius-sm);
+  background: var(--color-surface); box-shadow: var(--shadow-raised);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--duration-medium) var(--ease-drawer);
+}
+.segmented button {
+  position: relative;
+  height: 26px; padding: 0 12px; border-radius: var(--radius-sm);
+  font-size: var(--text-caption); color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.segmented button[aria-checked="true"] { color: var(--color-text); }
+.activity { width: min(var(--chat-width), 100% - 48px); margin: 0 auto; padding: 24px 0 40px; display: grid; gap: 24px; }
+/* Activity's title sits in the page at title size; the toolbar keeps only the filter, on the right. */
+.page-head { display: grid; gap: 4px; padding: 0 4px; }
+.page-head h1 {
+  font-size: var(--text-title); line-height: var(--leading-title); letter-spacing: var(--tracking-title);
+  font-weight: var(--weight-semibold); overflow-wrap: break-word; min-width: 0;
+}
+.toolbar > .segmented { margin-left: auto; }
+.group-title { font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); padding: 0 4px 8px; }
+.group { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: 0 0 0 0.5px var(--color-ring); overflow: hidden; }
+.group > * + * { border-top: 0.5px solid var(--color-divider); }
+.activity-row {
+  width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  padding: 10px 12px; text-align: left;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.activity-row:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .activity-row:hover { background: var(--color-bg-hover); } }
+.activity-text { display: grid; min-width: 0; }
+.activity-agent { font-size: var(--text-caption); color: var(--color-text-secondary); }
+.activity-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-row time { font-size: var(--text-caption); color: var(--color-text-secondary); }
+.tag { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent); }
+[data-tone="danger"] { color: var(--color-text-danger); }
+.empty { text-align: center; padding: 96px 24px; }
+.empty h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); margin-bottom: 8px; }
+.empty p { color: var(--color-text-secondary); }
+
+/* ---------- Details ---------- */
+.details {
+  min-height: 0; min-width: var(--details-width); overflow-y: auto;
+  background: var(--color-sidebar-tint);
+  transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-drawer);
+  @starting-style { opacity: 0; transform: translateX(16px); }
+}
+.details[data-closing] { opacity: 0; transform: translateX(16px); transition-duration: var(--duration-fast); pointer-events: none; }
+.details-body { padding: var(--toolbar-height) 20px 32px; display: grid; gap: 20px; }
+.identity { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.identity > :first-child { margin-bottom: 6px; }
+.identity > .avatar-zone { justify-self: stretch; display: flex; justify-content: center; } /* Roxie's tracking band (Details.js) */
+.identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
+.identity .status-line { display: block; text-align: center; white-space: normal; text-wrap: balance; }
+.identity .status-line .dot:not([data-status="idle"]) { display: inline-block; vertical-align: middle; margin: -2px 6px 0 0; }
+.identity .status-text { white-space: normal; overflow: visible; }
+.description { color: var(--color-text-secondary); }
+.details-actions { display: flex; justify-content: center; gap: 8px; }
+/* Stop / Pause / Resume share one width (Resume's), so the label swap never shoves Edit sideways. */
+.details-actions .btn.swap { min-width: 7.5em; }
+.details .group > * { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.details dl.group > div { justify-content: space-between; }
+.details .group dd { color: var(--color-text-secondary); text-align: right; }
+.details .group dd[data-tone="danger"] { color: var(--color-text-danger); }
+.details .group svg { color: var(--color-text-secondary); flex: none; }
+.details .runs > div:has(dd) dt { display: flex; align-items: center; gap: 8px; }
+.details .runs > div:has(dd) dt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-success); }
+.details .runs > div:has(dd[data-tone="danger"]) dt::before { background: var(--color-text-danger); }
+.details .instructions { display: block; padding: 12px; white-space: pre-wrap; color: var(--color-text-secondary); }
+.push { margin-left: auto; }
+
+/* ---------- Sheet (dialog) ---------- */
+dialog { padding: 0; border: 0; color: var(--color-text); }
+.sheet {
+  width: min(560px, 100vw - 32px); max-height: min(780px, 100vh - 32px);
+  border-radius: var(--radius-sheet); background: var(--color-surface); box-shadow: var(--shadow-popover);
+  opacity: 1; transform: none;
+  transition: opacity var(--duration) var(--ease-out), transform var(--duration) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+.sheet[data-closing] { opacity: 0; transform: translateY(4px) scale(0.99); transition-duration: var(--duration-fast); }
+.sheet[data-closing]::backdrop { opacity: 0; transition-duration: var(--duration-fast); }
+.sheet::backdrop {
+  background: var(--color-backdrop);
+  transition: opacity var(--duration) var(--ease-out);
+  @starting-style { opacity: 0; }
+}
+.btn.danger { background: var(--color-fill-danger); color: var(--color-fill-danger-ink); }
+@media (hover: hover) { .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-danger) 88%, #000); } }
+/* Delete confirmation: a small yes/no card, so it grows in quicker than the form sheets and from the center (it's a modal). */
+.sheet.confirm {
+  width: min(340px, 100vw - 32px); padding: 24px 20px 20px;
+  justify-items: center; gap: 6px; text-align: center;
+  transition-duration: 200ms;
+  @starting-style { opacity: 0; transform: scale(0.96); }
+}
+/* [open] only: an author display would override the browser's hidden state for a closed dialog. */
+.sheet.confirm[open] { display: grid; }
+.sheet.confirm[data-closing] { transition-duration: var(--duration-fast); }
+.confirm :is(.avatar, .side-icon) { margin-bottom: 6px; }
+.confirm .side-icon.huge { width: 48px; height: 48px; }
+.confirm h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.confirm p { color: var(--color-text-secondary); text-wrap: balance; }
+.confirm-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.sheet form { display: flex; flex-direction: column; max-height: inherit; }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; }
+.sheet-head h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
+.sheet-body { overflow-y: auto; padding: 4px 24px 8px; display: grid; gap: 16px; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 20px; border-top: 0.5px solid var(--color-divider); }
+.field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field > :is(label, legend), .field-label { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); padding: 0; margin-bottom: 6px; }
+.field > label, .field-label { margin-bottom: 0; }
+.field-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; }
+.field input:not([type="radio"], [type="checkbox"]), .field .picker-trigger, .field textarea {
+  width: 100%; min-height: 36px; padding: 0 12px;
+  border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-elevated);
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.field textarea { padding: 8px 12px; resize: vertical; line-height: var(--leading-body-sm); }
+.field :is(input, .picker-trigger, textarea):focus-visible { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+.field :is(input, .picker-trigger):disabled { opacity: 0.42; }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:focus-visible { border-color: var(--color-text-danger); }
+.field [aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-text-danger) 24%, transparent); }
+.field-error {
+  font-size: var(--text-caption); color: var(--color-text-danger);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(-2px); }
+}
+/* Schedule: day toggles, then How often / From / Until. Turning off every day dims the row as one piece. */
+.day-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-row button {
+  height: 36px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-elevated);
+  font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary);
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-out);
+}
+.day-row button[aria-pressed="true"] { background: var(--color-fill-accent); border-color: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+.day-row button:active { transform: scale(0.97); }
+.day-row button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .day-row button[aria-pressed="false"]:hover { background: var(--color-bg-tertiary); color: var(--color-text); }
+}
+.schedule-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); margin-top: 6px; transition: opacity var(--duration-medium) var(--ease-out); }
+.schedule-row[data-off] { opacity: 0.42; }
+.schedule-row .picker-trigger:disabled { opacity: 1; }
+.field-hint {
+  font-size: var(--text-caption); color: var(--color-text-secondary);
+  transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(-2px); }
+}
+/* Pickers (Picker.js): How often, From and Until. App-drawn, so macOS and Windows match. The trigger is a field;
+   the popup is the right-click .menu shell, opened as a popover so the sheet can't clip it. */
+.field .picker-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.picker-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.picker-trigger svg { flex: none; color: var(--color-text-secondary); }
+.field .picker-trigger[aria-expanded="true"] { border-color: var(--color-focus); }
+.picker-pop { position: fixed; inset: auto; margin: 0; border: 0; color: inherit; overflow: visible; } /* undo the [popover] UA box */
+.picker-pop .menu-item span.picker-check { display: inline-grid; width: 16px; flex: none; } /* beats the later .menu-item span:first-of-type */
+.menu-item span.picker-check + span { flex: 1; white-space: nowrap; }
+.time-pop { padding: 6px; }
+.time-cols { display: grid; grid-template-columns: 52px 52px 56px; }
+.time-col { position: relative; max-height: 232px; overflow-y: auto; scrollbar-width: none; display: grid; align-content: start; gap: 2px; padding: 0 4px; }
+.time-col::-webkit-scrollbar { display: none; }
+.time-col + .time-col { border-left: 0.5px solid var(--color-divider); }
+/* Fade the scrolling columns at both ends, so there's visibly more above and below. */
+.time-col[data-scroll] { padding-block: 12px; mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.time-opt {
+  position: relative; height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); outline: none; cursor: default;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.time-opt[aria-selected="true"] { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); font-weight: var(--weight-semibold); }
+.time-opt[aria-disabled="true"] { color: var(--color-text-tertiary); }
+.time-opt:focus-visible { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px color-mix(in srgb, var(--color-focus) 60%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .time-opt:not([aria-selected="true"], [aria-disabled="true"]):hover { background: var(--color-bg-tertiary); }
+}
+/* Icon + color picker: one group like Data sources; tiles fill equal columns so both rows span the width.
+   The selection takes the chosen tint (--tint from .appearance[data-tint]). */
+.appearance { padding: 4px; }
+.icon-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.icon-choice, .tint-choice { position: relative; display: grid; place-items: center; cursor: pointer; border-radius: 6px; }
+.icon-choice { height: 68px; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.icon-choice input, .tint-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.icon-choice:has(:checked) { background: color-mix(in srgb, var(--tint) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 64%, transparent); }
+@media (hover: hover) { .icon-choice:not(:has(:checked)):hover, .tint-choice:hover { background: var(--color-bg-hover); } }
+.icon-choice:has(:focus-visible), .tint-choice:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+/* Each Roxie plays its own small move when picked with a pointer (arrow keys skip it via :focus-visible).
+   Only parts without a transform attribute move: CSS transforms would replace fit()'s placement.
+   view-box origins are in the icon's 40×40 units (src/agent-icons.js). */
+@media (prefers-reduced-motion: no-preference) {
+.icon-grid[data-picked] .icon-choice:has(:checked:not(:focus-visible)) .avatar {
+  --pick: 640ms var(--ease-standard);
+  &[data-icon="classic"] :is(.gear, .gear-shade, .logo) { transform-box: view-box; transform-origin: 8px 20px; animation: hat-tip var(--pick); }
+  &[data-icon="backwards"] > .lean > .gear-shade { transform-box: view-box; transform-origin: 27px 12.5px; animation: flick 560ms var(--ease-standard); }
+  &[data-icon="astronaut"] > .lean > g[transform] > * { animation: inner-bob 800ms var(--ease-standard); }
+  &[data-icon="jetpack"] { animation: float var(--pick); & > .lean > :is(.flame, .star) { transform-box: fill-box; transform-origin: top; animation: thrust var(--pick); } }
+  &[data-icon="meteor"] { animation: dart var(--pick); & .trail { transform-box: view-box; transform-origin: 24px 29px; animation: streak var(--pick); } }
+  &[data-icon="ringed"] .line { transform-box: view-box; transform-origin: 20px 28px; animation: sway 720ms var(--ease-standard); }
+  &[data-icon="satellite"] {
+    & > .lean > rect.gear { transform-box: fill-box; transform-origin: center; animation: panel-turn var(--pick); }
+    & .panel-line { animation: fade-dip var(--pick); }
+    & > .lean > circle.gear { transform-box: fill-box; transform-origin: center; animation: beacon var(--pick); }
+  }
+  &[data-icon="shades"] :is(.dark, .device-line, .glint) { animation: peek 900ms var(--ease-standard); }
+  &[data-icon="headset"] { transform-origin: 50% 85%; animation: bop 720ms var(--ease-standard); }
+  &[data-icon="hardhat"] :is(.gear, .gear-shade) { animation: thunk 560ms var(--ease-standard); }
+  &[data-icon="moonlet"] > .lean > :not([transform]) { transform-box: view-box; transform-origin: 17.5px 24.5px; animation: orbit-swing 760ms var(--ease-standard); }
+  &[data-icon="wizard"] {
+    & :is(.gear, .gear-shade) { transform-box: view-box; transform-origin: 20px 20.6px; animation: sway var(--pick); }
+    & .star { transform-box: fill-box; transform-origin: center; animation: twinkle var(--pick); }
+    & .star + .star { animation-delay: 90ms; }
+  }
+}
+}
+@keyframes hat-tip { 35%, 55% { translate: 0 -2.5px; rotate: -9deg; } }
+@keyframes flick { 25% { rotate: -28deg; } 50% { rotate: 6deg; } 70% { rotate: 0deg; } }
+@keyframes float { 45% { translate: 0 -4px; } }
+@keyframes inner-bob { 40% { translate: 0 -3px; } 70% { translate: 0 0.8px; } }
+@keyframes thrust { 30%, 55% { scale: 1 1.5; } }
+@keyframes dart { 30% { translate: -3px -2px; } }
+@keyframes streak { 30% { scale: 1.3; opacity: 0.6; } }
+@keyframes sway { 30% { rotate: -10deg; } 65% { rotate: 5deg; } }
+@keyframes panel-turn { 45% { scale: 0.15 1; } }
+@keyframes fade-dip { 45% { opacity: 0; } }
+@keyframes beacon { 30% { scale: 1.6; } }
+@keyframes peek { 25%, 60% { translate: 0 2.2px; } }
+@keyframes bop { 25% { rotate: -5deg; } 50% { rotate: 4deg; } 75% { rotate: -2deg; } }
+@keyframes thunk { 35% { translate: 0 -3px; } 60% { translate: 0 0.6px; } 75% { translate: 0 0; } }
+@keyframes orbit-swing { 40% { rotate: -16deg; } 75% { rotate: 3deg; } }
+@keyframes twinkle { 40% { scale: 1.6; rotate: 72deg; } }
+.tint-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 0.5px solid var(--color-divider); }
+.tint-choice { height: 40px; transition: background-color var(--duration-fast) var(--ease-standard); }
+.tint-choice span[data-tint] { width: 22px; height: 22px; border-radius: 50%; background: var(--tint); transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.tint-choice:has(:checked) span[data-tint] { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--tint); }
+.checks label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+/* Own checkbox: the native check is too heavy and can't be thinned. A 1.5 stroke matches SF Symbols' regular checkmark. */
+.checks input {
+  appearance: none; flex: none; width: 16px; height: 16px; margin: 0;
+  border: 1px solid var(--color-text-tertiary); border-radius: 4px;
+  background: var(--color-bg-elevated) no-repeat center / 12px;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.checks input:checked {
+  border-color: var(--color-fill-accent); background-color: var(--color-fill-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 4.9 8.6 9.4 3.6' fill='none' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .checks input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.3 4.9 8.6 9.4 3.6' fill='none' stroke='%23141414' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Room card (RoomSheet.js): the facilitator is built in, so its first row is greyed and read-only; its model sits
+   beneath in the same box, a setting of the facilitator rather than a field of its own. */
+.checks label .avatar { flex: none; }
+.facilitator > * { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; }
+.facilitator-id { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
+.facilitator-id .side-icon.big { background: var(--color-surface); }
+.facilitator .row-select { margin: 0 0 0 auto; } /* .field resets margin, so .push alone loses */
+.sheet-foot .btn.danger { margin-right: auto; } /* Delete room sits alone on the left, away from Save */
+.field.hop-field input { width: 96px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Agent card (AgentSheet.js): a nav column of pages beside one page at a time ----------
+   Fixed size, so switching pages never resizes the card. The nav is the sidebar in miniature. */
+.agent-card { width: min(820px, 100vw - 32px); height: min(680px, 100vh - 32px); max-height: none; }
+.agent-card form { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100%; max-height: none; }
+.card-nav {
+  grid-row: 1 / -1; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto;
+  padding: 20px 8px 12px; background: var(--color-sidebar-tint); color: var(--color-sidebar-text);
+  border-right: 0.5px solid var(--color-border);
+}
+.card-nav h2 { padding: 0 10px; font-size: var(--text-body); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-weight: var(--weight-semibold); }
+.card-tabs { position: relative; display: grid; gap: 2px; }
+.card-tabs [role="tab"] {
+  position: relative; height: 34px; padding: 0 10px; border-radius: var(--radius-md); text-align: left; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.card-tabs [role="tab"] svg { flex: none; color: var(--color-text-secondary); transition: color var(--duration-fast) var(--ease-out); }
+.card-tabs [role="tab"][aria-selected="true"] svg { color: var(--color-text); }
+.card-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .card-tabs [role="tab"][aria-selected="false"]:hover { background: var(--color-sidebar-hover); } }
+/* One highlight that slides to the picked page (34px row + 2px gap), like the segmented control's thumb.
+   Arrow keys move it instantly: keyboard actions don't animate. */
+.nav-indicator {
+  position: absolute; top: 0; left: 0; right: 0; height: 34px; border-radius: var(--radius-md);
+  background: var(--color-sidebar-selected);
+  transform: translateY(calc(var(--i) * 36px));
+  transition: transform var(--duration-medium) var(--ease-out);
+}
+.card-tabs[data-instant] :is(.nav-indicator, svg) { transition: none; }
+.card-page { min-height: 0; overflow-y: auto; padding: 24px 28px 28px; }
+/* Each page is keyed, so it fades and rises in on arrival. No exit: input is never held up. */
+.card-page-inner {
+  display: grid; gap: 20px; align-content: start;
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out);
+  @starting-style { opacity: 0; translate: 0 6px; }
+}
+.card-page[data-instant] .card-page-inner { transition: none; }
+/* The page heading is a section heading (.card-section, .section-title, .section-intro), so every heading in the card is
+   one size and sits the same distance from what follows: 10px, a section's gap, not the page's 20px. */
+.card-page-head { margin-bottom: -10px; }
+.agent-card .sheet-foot { grid-column: 2; }
+.card-section { display: grid; gap: 10px; }
+/* Delete this agent: last on Advanced, in the same row card as the Memory toggle, outlined in the danger red.
+   Text on the left (what goes, then what stays), the button on the right at its own width. */
+.danger-zone {
+  display: flex; align-items: center; gap: 16px; padding: 12px 14px;
+  background: var(--color-surface); border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-danger) 55%, transparent);
+}
+.danger-text { flex: 1; min-width: 0; display: grid; gap: 6px; } /* 6px title to text, as under the other section titles */
+.danger-text .section-intro { margin-top: 0; display: grid; gap: 6px; }
+.danger-zone .btn { flex: none; }
+.section-title { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-semibold); }
+.section-intro { margin-top: -4px; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.field-row.halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+/* Fields that stop applying (summarizing off) dim as one piece, like the schedule row. */
+.dims { transition: opacity var(--duration-medium) var(--ease-out); }
+.dims[data-off] { opacity: 0.42; }
+.dims :disabled { opacity: 1; }
+
+/* Toggle row: label and hint on the left, a pill switch on the right, in a group card. */
+.toggle-row {
+  display: flex; align-items: center; gap: 16px; padding: 12px 14px;
+  background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: 0 0 0 0.5px var(--color-ring);
+}
+.toggle-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.toggle-text label { cursor: pointer; }
+.switch {
+  appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0;
+  border-radius: var(--radius-full); background: var(--color-bg-active); cursor: pointer;
+  transition: background-color 160ms var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+/* The thumb stretches 3px while pressed, toward where it will go, then slides over. Scale from the trailing edge,
+   not width, so the press never lays out. */
+.switch::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: var(--radius-full);
+  background: #fff; box-shadow: 0 1px 2px #00000040, 0 0 0 0.5px #0000000f;
+  transform-origin: left center;
+  transition: translate 160ms var(--ease-out), scale 160ms var(--ease-out);
+}
+.switch:checked { background: var(--color-fill-accent); }
+.switch:checked::before { translate: 14px 0; transform-origin: right center; }
+.switch:active::before { scale: 1.1875 1; }
+.switch:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+
+/* Callout: shaped like .notice, in the accent color instead of red. */
+.callout {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-fill-accent) 8%, transparent);
+}
+.callout > svg { color: var(--color-text-accent); flex: none; margin-top: 2px; }
+.callout p { flex: 1; }
+.callout strong { font-weight: var(--weight-semibold); }
+
+/* General: the agent's Roxie with a pencil badge that opens the icon picker. */
+/* The circle takes the agent's color, as the picked tile does in the icon picker. */
+.avatar-edit {
+  position: relative; justify-self: start; width: 88px; height: 88px; border-radius: 50%;
+  display: grid; place-items: center; background: color-mix(in srgb, var(--tint) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 28%, transparent);
+  transition: background-color var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
+}
+/* Keyed by icon and color: a new pick fades in through a slight blur, so the swap reads as one change. */
+.avatar-swap {
+  display: block;
+  transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out), filter 200ms var(--ease-out);
+  @starting-style { opacity: 0; scale: 0.96; filter: blur(2px); }
+}
+.avatar-badge {
+  position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--color-surface); color: var(--color-text-secondary); box-shadow: var(--shadow-raised);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out);
+}
+.avatar-badge:active { scale: 0.95; }
+.avatar-badge[aria-expanded="true"] { color: var(--color-text); }
+@media (hover: hover) and (pointer: fine) {
+  .avatar-badge:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 94%, var(--color-text)); }
+}
+.icon-pop { width: min(420px, 100vw - 16px); padding: 4px; }
+/* Rooms: the same preview as a rounded tile (rooms are tiles, agents circles), the room's icon in its tint. */
+.avatar-edit.room { border-radius: calc(88px * 0.26); }
+
+/* A room's icon (RoomMark, the room card's preview and picker). The tint is mixed toward the text color
+   so light tints (teal, green) stay readable as thin line icons on both themes. */
+:is(.room-mark, .avatar-edit.room) { color: color-mix(in srgb, var(--tint) 75%, var(--color-text)); }
+.room-mark:is(.big, .huge) { background: color-mix(in srgb, var(--tint) 12%, transparent); }
+.icon-choice .room-mark { display: grid; } /* no text line around the icon: it centers in its cell instead of sitting 2.5px high */
+
+/* Data sources and folders: list rows in group cards. */
+.source-list > li { display: flex; align-items: center; gap: 10px; }
+.source-head { padding: 10px 12px; }
+.source-head .source-name { font-weight: var(--weight-semibold); }
+/* Checkbox and icon sit in the middle of the row (.checks label centers them). The checkbox gets a 28px column,
+   the width of an icon tile, so it centers under the Microsoft 365 cloud and every row on the page shares one grid. */
+.source-row label { flex: 1; min-width: 0; }
+.source-row label > input { margin: 0 6px; }
+.source-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.source-desc { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
+.row-select { flex: none; width: 160px; margin-right: 12px; }
+.row-select.read-only { width: auto; font-size: var(--text-caption); color: var(--color-text-secondary); }
+.folder-list > li { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; }
+.folder-list .row-select { margin-right: 0; }
+.folder-empty {
+  display: grid; place-items: center; min-height: 72px;
+  border: 1px dashed var(--color-border); border-radius: var(--radius-lg); color: var(--color-text-secondary);
+}
+/* Content that appears in place (access dropdowns, a new folder, the schedule pickers) eases in. */
+:is(.reveal, .row-select, .folder-list > li, .folder-list, .folder-empty) {
+  transition: opacity var(--duration-medium) var(--ease-out), translate var(--duration-medium) var(--ease-out);
+  @starting-style { opacity: 0; translate: 0 -4px; }
+}
+/* Skills folder (Instructions page): a path row like the Folders header, and the skills it holds in a group card. */
+.folder-path { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: var(--text-body-sm); }
+.folder-path svg { flex: none; color: var(--color-text-secondary); }
+.folder-path span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mono only for a real path: the empty state is a sentence, so it reads in the UI font like every other hint. */
+.folder-path[data-empty] { font-family: inherit; color: var(--color-text-secondary); }
+.skill-name { font-family: var(--font-mono); font-size: var(--text-body-sm); font-weight: var(--weight-semibold); }
+/* A new path fades in through a slight blur; the button's Choose / Reading… label swaps like Stop / Resume (.btn has the transition). */
+.folder-path {
+  transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(2px); }
+}
+.skills-folder .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
+/* Skills fill in one after another, 40ms apart (--n caps at 8), so a big folder never lags. */
+.skill-list > li {
+  display: grid; gap: 2px; padding: 10px 12px;
+  transition: opacity var(--duration-medium) var(--ease-out), translate var(--duration-medium) var(--ease-out);
+  transition-delay: calc(var(--n) * 40ms);
+  @starting-style { opacity: 0; translate: 0 4px; }
+}
+.manifest {
+  margin: 0; padding: 12px; max-height: 280px; overflow: auto; white-space: pre;
+  border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-elevated);
+  font-family: var(--font-mono); font-size: var(--text-caption); line-height: 1.5; color: var(--color-text-secondary);
+}
+.manifest:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+
+@media (max-width: 640px) {
+  .agent-card form { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .card-nav { grid-row: auto; gap: 8px; padding: 16px 12px 8px; overflow: visible; border-right: 0; border-bottom: 0.5px solid var(--color-border); }
+  .card-tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .card-tabs [role="tab"] { flex: none; }
+  .card-tabs [role="tab"][aria-selected="true"] { background: var(--color-sidebar-selected); }
+  .nav-indicator { display: none; }
+  .agent-card .sheet-foot { grid-column: 1; }
+  .card-page { padding: 18px 16px 24px; }
+  .field-row.halves { grid-template-columns: minmax(0, 1fr); }
+  .danger-zone { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Command bar: short fade and a slight scale, no travel, since it's opened from the keyboard many times a day ---------- */
+.palette {
+  width: min(600px, 100vw - 32px); margin: 12vh auto auto;
+  border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-popover); overflow: hidden;
+}
+/* In 220ms, out 160ms (keep in step with usePresence in main.js). A 2% scale makes the short fade readable. */
+.palette { transition: opacity 220ms var(--ease-out), scale 220ms var(--ease-out); @starting-style { opacity: 0; scale: 0.98; } }
+.palette::backdrop { transition: opacity 220ms var(--ease-out); @starting-style { opacity: 0; } }
+.palette::backdrop { background: color-mix(in srgb, var(--color-backdrop) 50%, transparent); }
+.palette[data-closing] { opacity: 0; scale: 0.98; pointer-events: none; transition-duration: 160ms; }
+.palette[data-closing]::backdrop { opacity: 0; transition-duration: 160ms; }
+.palette-input { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-divider); }
+.palette-input input {
+  flex: 1; height: 100%; border: 0; background: transparent; outline: none; color: var(--color-text);
+  font-size: var(--text-body); letter-spacing: var(--tracking-body);
+}
+.palette-list { max-height: 360px; overflow-y: auto; padding: 6px; }
+.palette-group { padding: 10px 10px 4px; font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); }
+.palette-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: var(--radius-md); cursor: pointer; }
+.palette-item span:nth-child(2) { flex: 1; }
+.palette-item[aria-selected="true"] { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+.palette-item[aria-selected="true"] :is(.side-icon, .side-meta) { color: inherit; }
+.palette-empty { padding: 24px; text-align: center; color: var(--color-text-secondary); }
+
+/* ---------- Context menu: right-click an agent. Quick grow from the pointer corner, quicker fade out ---------- */
+.menu {
+  position: fixed; z-index: 20; min-width: 200px; padding: 4px;
+  border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-popover);
+  outline: none;
+  transition: opacity 140ms var(--ease-out), scale 140ms var(--ease-out);
+  @starting-style { opacity: 0; scale: 0.97; }
+}
+/* 100ms: keep in step with usePresence for the menu in Sidebar.js. */
+.menu[data-closing] { opacity: 0; pointer-events: none; transition-duration: 100ms; }
+.menu-item {
+  width: 100%; height: 30px; padding: 0 10px; gap: 10px;
+  display: flex; align-items: center; text-align: left;
+  border-radius: var(--radius-sm); outline: none;
+}
+.menu-item span:first-of-type { flex: 1; }
+.menu-item svg { flex: none; color: var(--color-text-secondary); }
+.menu-item:focus { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+.menu-item:focus svg { color: inherit; }
+.menu-item[data-tone="danger"] svg { color: inherit; }
+.menu-item[data-tone="danger"]:focus { background: color-mix(in srgb, var(--color-text-danger) 14%, transparent); color: var(--color-text-danger); }
+.menu-item:disabled { color: var(--color-text-tertiary); }
+.menu-item:disabled svg { color: inherit; }
+.menu-hint { font-size: var(--text-caption); }
+.menu-sep { height: 0.5px; margin: 4px 10px; background: var(--color-divider); }
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 1180px) {
+  .app, .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+  .details { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--details-width); box-shadow: var(--shadow-popover); }
+}
+/* Below 860px the sidebar becomes an icon rail (template3). */
+@media (max-width: 860px) {
+  :root { --sidebar-width: 72px; }
+  .sidebar { padding: 12px 8px 8px; align-items: center; }
+  .search-field { width: 40px; height: 40px; margin: 0 0 12px; padding: 0; justify-content: center; border-radius: 50%; }
+  .rail-hide, .side-head h2, .side-text, .side-name, .side-meta, .pin-name { display: none; }
+  .side-scroll { display: flex; flex-direction: column; align-items: center; }
+  .sidebar .pinned { grid-template-columns: 1fr; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-sidebar-separator); }
+  .pin { padding: 6px; }
+  .pinned li + li > .pin::before { inset: -4px 0 auto; width: auto; height: 4px; }
+  .pin-avatar .avatar { width: 36px; height: 36px; }
+  .side-row, .agent-row { justify-content: center; width: 48px; height: 44px; min-height: 0; padding: 0; }
+  .side-head { justify-content: center; padding: 16px 0 6px; }
+  .side-foot { flex-direction: column; gap: 10px; padding: 10px 0 2px; }
+}
+@media (max-width: 760px) {
+  .messages, .activity { width: calc(100% - 32px); }
+  .composer { padding: 0 16px 12px; }
+  .result-card dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .details { width: calc(100% - var(--sidebar-width)); }
+  .toolbar .segmented button { padding: 0 8px; }
+  .field-row { grid-template-columns: minmax(0, 1fr) 120px; }
+  .schedule-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .schedule-row > :first-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+  .draft { transition-property: opacity; }
+  .btn.ghost svg { transition: none; }
+  .btn:active:not(:disabled), .send:active:not(:disabled), .icon-btn:active { transform: none; }
+  .thread[data-ready="true"] :is(.msg, .day, .event, .thinking) { @starting-style { opacity: 0; transform: none; } }
+  html[data-ready] .toolbar .status-text { @starting-style { opacity: 0; filter: blur(2px); transform: none; } }
+  .sheet { @starting-style { opacity: 0; transform: none; } }
+  .sheet[data-closing] { transform: none; }
+  .sheet.confirm { @starting-style { opacity: 0; transform: none; } }
+  .details { @starting-style { opacity: 0; transform: none; } }
+  .details[data-closing] { transform: none; }
+  .palette, .palette[data-closing] { scale: 1; @starting-style { opacity: 0; scale: 1; } }
+  .field-error, .field-hint { @starting-style { opacity: 0; transform: none; } }
+  .day-row button:active { transform: none; }
+  .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
+  .segmented::before, .app { transition: none; }
+  .dots i { animation: none; }
+  .pin:active { scale: 1; }
+  .menu { @starting-style { opacity: 0; scale: 1; } }
+  .nav-indicator, .switch::before { transition: none; }
+  .card-page-inner, :is(.reveal, .row-select, .folder-list > li, .folder-list, .folder-empty) { @starting-style { opacity: 0; translate: none; } }
+  .avatar-swap, .folder-path, .skills-folder .btn.swap { @starting-style { opacity: 0; scale: 1; filter: none; } }
+  .skill-list > li { transition-delay: 0s; @starting-style { opacity: 0; translate: none; } }
+  .avatar-badge:active { scale: 1; }
+}
+
+/* Registered so .approval can transition it (see the approval card). */
+@property --state { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
