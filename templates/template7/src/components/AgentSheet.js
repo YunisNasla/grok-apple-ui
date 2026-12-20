@@ -438,8 +438,8 @@ export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
           </div>
         </div>
         <footer class="sheet-foot">
-          <button type="button" class="btn secondary" onClick=${() => close()}>Cancel</button>
-          <button type="submit" class="btn primary">${agent ? 'Save' : 'Create agent'}</button>
+          <button type="button" class="btn soft" onClick=${() => close()}>Cancel</button>
+          <button type="submit" class="btn ink">${agent ? 'Save' : 'Create agent'}</button>
         </footer>
       </form>
     </dialog>

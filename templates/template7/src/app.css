@@ -114,6 +114,15 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .btn.pill:hover { background: var(--color-bg-tertiary); } }
 [data-theme="dark"] .btn.pill { background: transparent; } /* the header shows through, as in Grok */
 @media (hover: hover) { [data-theme="dark"] .btn.pill:hover { background: var(--color-bg-active); } } /* 12% white */
+/* A sheet's Cancel / Save: the Run now pill's shape. Cancel rests on the pill's hover grey; Save takes the agent "ink"
+   color (black, off-white in dark mode). Fills ease out. */
+.btn:is(.soft, .ink) { border-radius: var(--radius-full); min-width: 96px; transition-timing-function: var(--ease-out); }
+.btn.soft { background: var(--color-bg-tertiary); }
+.btn.ink { background: var(--tint-ink); color: var(--eye-on-ink); }
+@media (hover: hover) {
+  .btn.soft:hover { background: var(--color-bg-active); }
+  .btn.ink:hover { background: color-mix(in srgb, var(--tint-ink) 84%, var(--color-bg)); }
+}
 .btn.small { height: 28px; padding: 0 12px; font-size: var(--text-caption); }
 @media (hover: hover) {
   .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-emphasis) 86%, var(--color-bg)); }
@@ -176,8 +185,8 @@ html[data-ready] :is(.details .schedule-title, .details .next-row, .details .swa
 }
 .search-field {
   display: flex; align-items: center; gap: 8px;
-  height: 32px; margin: 0 4px 12px; padding: 0 10px;
-  border-radius: var(--radius-md); background: var(--color-bg-tertiary);
+  height: 32px; margin: 0 4px 12px; padding: 0 14px 0 12px; /* a pill: the icon and shortcut sit clear of the round ends */
+  border-radius: var(--radius-full); background: var(--color-bg-tertiary);
   color: var(--color-text-secondary); text-align: left;
 }
 .search-field span { flex: 1; }
@@ -331,6 +340,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 }
 .approval[data-state="denied"]::after { opacity: 0; }
 .approval .btn.primary { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
+.approval .card-actions .btn:is(.primary, .secondary) { border-radius: var(--radius-full); padding: 0 14px; } /* Approve / Deny: pills, like the sheet buttons */
 @media (hover: hover) { .approval .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-accent) 86%, var(--color-bg)); } }
 .card-label { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent); margin-bottom: 6px; }
 .approval .card-label { color: var(--state); }
@@ -705,7 +715,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .facilitator-id { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
 .facilitator-id .side-icon.big { background: var(--color-surface); }
 .facilitator .row-select { margin: 0 0 0 auto; } /* .field resets margin, so .push alone loses */
-.sheet-foot .btn.danger { margin-right: auto; } /* Delete room sits alone on the left, away from Save */
+.sheet-foot .btn.danger { margin-right: auto; border-radius: var(--radius-full); } /* Delete room sits alone on the left, away from Save; a pill like them */
 .field.hop-field input { width: 96px; font-variant-numeric: tabular-nums; }
 
 /* ---------- Agent card (AgentSheet.js): a nav column of pages beside one page at a time ----------
@@ -848,7 +858,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .source-row label > input { margin: 0 6px; }
 .source-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .source-desc { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
-.row-select { flex: none; width: 160px; margin-right: 12px; }
+.row-select { flex: none; width: auto; min-width: 160px; margin-right: 12px; } /* grows for a long label instead of spilling out of its row */
+.row-select .picker-trigger { border-radius: var(--radius-full); padding: 0 12px 0 14px; } /* in-row dropdowns are pills, like the sheet buttons */
 .row-select.read-only { width: auto; font-size: var(--text-caption); color: var(--color-text-secondary); }
 .folder-list > li { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; }
 .folder-list .row-select { margin-right: 0; }

@@ -116,8 +116,8 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
 
         <footer class="sheet-foot">
           ${room && html`<button type="button" class="btn danger" ref=${delRef} onClick=${() => setConfirming(true)}><${Icon} name="trash-2" size=${14} />Delete room</button>`}
-          <button type="button" class="btn secondary" onClick=${() => close()}>Cancel</button>
-          <button type="submit" class="btn primary">${room ? 'Save' : 'Create room'}</button>
+          <button type="button" class="btn soft" onClick=${() => close()}>Cancel</button>
+          <button type="submit" class="btn ink">${room ? 'Save' : 'Create room'}</button>
         </footer>
       </form>
     </dialog>

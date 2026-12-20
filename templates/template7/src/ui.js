@@ -47,9 +47,15 @@ function statusShortLine(a) {
   return next[0].toUpperCase() + next.slice(1);
 }
 
-export function statusLine(a) {
+// lastOnly (the chat header): what it did last, no next run. "Schedule paused" stays, it's a warning, not a time.
+export function statusLine(a, lastOnly) {
   const lc = (t) => (t || '').replace(/^(Today|Tomorrow|Yesterday)/, (w) => w.toLowerCase());
   const when = lc(a.next), last = lc(a.last);
+  if (lastOnly && a.status !== 'paused') {
+    if (a.status === 'running') return (a.doing || 'Working') + (a.wasPaused ? ' · schedule paused' : '');
+    if (a.status === 'failed') return `Last run failed ${last}`;
+    return !a.last || a.last === 'Never' ? "Hasn't run yet" : `Last ran ${last}`;
+  }
   const next = a.wasPaused ? 'schedule paused' // a manual run on a paused agent
     : isManual(a) || !when ? 'runs when you start it' : `next run ${when}`;
   if (a.status === 'running') return `${a.doing || 'Working'} · ${next}`;
@@ -64,8 +70,8 @@ export const stopTitle = (a) => (isManual(a) ? 'Ends this run'
 
 // Keyed by its text, so each change crossfades in (see .status-text in app.css).
 // "Schedule paused" is drawn red, so a paused schedule reads at a glance.
-export function StatusLine({ agent, live, short }) {
-  const full = statusLine(agent);
+export function StatusLine({ agent, live, short, lastOnly }) {
+  const full = statusLine(agent, lastOnly);
   const text = short ? statusShortLine(agent) : full;
   return html`
     <p class="status-line" data-status=${agent.status} aria-live=${live ? 'polite' : null} title=${short ? full : null}>

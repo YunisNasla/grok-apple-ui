@@ -37,7 +37,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent
-              ? html`<${StatusLine} agent=${agent} live />`
+              ? html`<${StatusLine} agent=${agent} live lastOnly />`
               : html`<p class="status-line">${room.members.map((m) => { const s = sender(m); return s.icon ? s.name : s.name.split(' ')[0]; }).join(', ')}</p>`}
           </div>
           <div class="toolbar-actions">
