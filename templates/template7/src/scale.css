@@ -1,10 +1,10 @@
 /* The app-wide scale-up, layered over app.css so every rule it touches stays in one place:
    type one Apple step up (15/13), every control step +4px, and Grok Bot's panel widths and sidebar avatar sizes. */
 
-/* Type: one Apple-scale step up (Subheadline 15/20, Footnote 13/18). Inter dynmetrics tracking. */
+/* Type: one Apple-scale step up (Subheadline 15/20, Footnote 13/18). Untracked, as in tokens.css. */
 :root {
-  --text-body-sm: 15px; --leading-body-sm: calc(20 / 15); --tracking-body-sm: -0.009em;
-  --text-caption: 13px; --leading-caption: calc(18 / 13); --tracking-caption: -0.003em;
+  --text-body-sm: 15px; --leading-body-sm: calc(20 / 15); --tracking-body-sm: 0em;
+  --text-caption: 13px; --leading-caption: calc(18 / 13); --tracking-caption: 0em;
 }
 
 /* Controls: +4px on each control step. */

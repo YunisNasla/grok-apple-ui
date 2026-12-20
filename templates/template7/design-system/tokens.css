@@ -4,12 +4,12 @@
    Everything else (type, spacing, radii, shadows, motion): Apple's language, from the apple.com
    stylesheets (raw extraction kept in tokens-apple.css for reference). */
 
-/* Inter, bundled for every platform (SIL OFL, see vendor/fonts/LICENSE-Inter). Variable: wght 100-900,
-   opsz 14-32, Latin subset (Google Fonts v21). No local(): an installed static Inter would snap the
+/* Geist, bundled for every platform (SIL OFL, see vendor/fonts/LICENSE-Geist). Variable: wght 100-900,
+   Latin subset (Google Fonts v5). No local(): an installed static Geist would snap the
    in-between weights below to 400/600. */
 @font-face {
-  font-family: "Inter";
-  src: url("../vendor/fonts/Inter.woff2") format("woff2");
+  font-family: "Geist";
+  src: url("../vendor/fonts/Geist.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -97,18 +97,19 @@
   --flame: #f59e2b;
   --star: #ffcf4a;
 
-  /* Type (Apple scale). The bundled Inter everywhere, so Mac and Windows render the same.
-     Tracking up to 17px is Inter's own for its size (rsms.me/inter/dynmetrics), not SF Pro's. */
-  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  /* Type (Apple scale). The bundled Geist everywhere, so Mac and Windows render the same.
+     Text sizes (up to 17px) untracked: Geist is spaced for text as shipped. */
+  --font-sans: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: 0em;    
-  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: -0.006em;
-  --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: -0.013em;
+  --text-caption: 12px;   --leading-caption: 1.3334;  --tracking-caption: 0em;
+  --text-body-sm: 14px;   --leading-body-sm: 1.4286;  --tracking-body-sm: 0em;
+  --text-body: 17px;      --leading-body: 1.4706;     --tracking-body: 0em;
   --text-subhead: 21px;   --leading-subhead: 1.1905;  --tracking-subhead: 0.011em;
   --text-title: 24px;     --leading-title: 1.1667;    --tracking-title: 0.009em;
-  /* Inter set to SF Pro's stem thickness at 14px (SF 400 → 390, SF 600 → 585), measured 2026-12-15. */
-  --weight-regular: 390;
-  --weight-semibold: 585;
+  /* Geist at the stem thickness Inter had at 15px (390 → 408, 585 → 582; Inter was matched to SF Pro's 400/600),
+     canvas-measured 2026-12-19. */
+  --weight-regular: 408;
+  --weight-semibold: 582;
 
   /* Spacing (4px grid) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
