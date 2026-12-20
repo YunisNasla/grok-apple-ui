@@ -85,6 +85,12 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
     setMenu({ kind, item, from: e.currentTarget, kb, x: kb ? r.left + 12 : e.clientX, y: kb ? r.bottom - 4 : e.clientY, n: (menu?.n || 0) + 1 });
     pop.show();
   };
+  // The + menu hangs under its button, not at the pointer.
+  const openNew = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenu({ kind: 'new', item: { name: 'New' }, from: e.currentTarget, kb: e.detail === 0, x: r.left, y: r.bottom + 6, n: (menu?.n || 0) + 1 });
+    pop.show();
+  };
   const closeMenu = (refocus) => { pop.hide(); if (refocus === true) menu.from.focus(); };
   // Act first, then fade the menu out, so nothing waits on the exit.
   const pick = (fn) => () => { fn(); pop.hide(); };
@@ -102,6 +108,10 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
     block.animate([{ opacity: 0, transform: still() ? 'none' : 'scale(0.96)' }], { duration: 160, easing: EASE, fill: 'forwards' }).finished.then(done, done);
   };
   const menuItems = ({ kind, item: a }) => {
+    if (kind === 'new') return [
+      { label: 'New agent', icon: 'message-circle', run: pick(actions.create) },
+      { label: 'New room', icon: 'users', run: pick(actions.createRoom) },
+    ];
     if (kind === 'room') return [
       { label: 'Edit room', icon: 'pencil', run: pick(() => actions.editRoom(a)) },
       'sep',
@@ -119,11 +129,14 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
 
   return html`
     <nav class="sidebar" aria-label="Rooms and agents">
-      <button class="search-field" onClick=${actions.openPalette} title="Search or jump to">
-        <${Icon} name="search" size=${14} />
-        <span class="rail-hide">Search or jump to</span>
-        <kbd class="rail-hide">${isMac ? '⌘' : 'Ctrl'} K</kbd>
-      </button>
+      <div class="side-top">
+        <button class="btn pill side-round" onClick=${actions.openPalette} aria-label="Search or jump to" title=${`Search (${isMac ? '⌘' : 'Ctrl '}K)`}>
+          <${Icon} name="magnifier" size=${16} />
+        </button>
+        <button class="btn pill side-round" onClick=${openNew} aria-label="New" aria-haspopup="menu" title="New">
+          <${Icon} name="plus" size=${18} />
+        </button>
+      </div>
 
       <div class="side-scroll" ref=${scroll} onPointerMove=${lookAt} onPointerLeave=${stopLooking}>
         ${pinned.length > 0 && html`
@@ -146,7 +159,6 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
 
         <div class="side-head" data-flip="rooms-head">
           <h2>Rooms</h2>
-          <button class="icon-btn small" onClick=${actions.createRoom} aria-label="New room" title="New room"><${Icon} name="plus" size=${16} /></button>
         </div>
         <ul role="list">
           ${rooms.map((r) => html`
@@ -161,7 +173,6 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
 
         <div class="side-head" data-flip="agents-head">
           <h2>Agents</h2>
-          <button class="icon-btn small" onClick=${actions.create} aria-label="New agent" title="New agent"><${Icon} name="plus" size=${16} /></button>
         </div>
         <ul role="list">
           ${rest.map((a) => html`

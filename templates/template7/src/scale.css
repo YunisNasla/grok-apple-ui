@@ -13,7 +13,7 @@
   .btn.small { height: 32px; }
   .icon-btn { width: 36px; height: 36px; }
   .icon-btn.small { width: 28px; height: 28px; }
-  .side-head .icon-btn.small, .side-foot .icon-btn.small { width: 30px; height: 30px; }
+  .side-foot .icon-btn.small { width: 30px; height: 30px; }
   .segmented button { height: 30px; }
   .field input:not([type="radio"], [type="checkbox"]), .field .picker-trigger, .field textarea { min-height: 40px; }
   .day-row button { height: 40px; }
@@ -26,7 +26,6 @@
 }
 @media (min-width: 861px) {
   :root {
-    .search-field { height: 36px; }
     .side-row { height: 38px; }
     .agent-row { height: auto; }
   }
@@ -71,9 +70,8 @@
 
     /* Sidebar: Grok's rows, matched letter for letter from a 1:1 screenshot at our 300px width.
        Pills 13px in, 12px corners, 5px apart; 15/20 regular headings and previews; Grok's grey selection. */
-    .sidebar { padding: 15px 13px 8px; } /* 15px down: the 36px search centres on the header's 33px line */
-    .search-field { margin: 0 0 12px; }
-    .side-head { padding: 13px 2px 5.5px 9px; } /* the 30px + button centres the title 5px down: 23 from a row to its capitals, 15 from its baseline to the next row */
+    .sidebar { padding: 15px 13px 8px; } /* 15px down: the 36px round buttons centre on the header's 33px line */
+    .side-head { padding: 13px 2px 5.5px 9px; } /* the 30px-tall head centres the title 5px down: 23 from a row to its capitals, 15 from its baseline to the next row */
     .side-head h2 { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); }
     .sidebar ul:not(.pinned) { gap: 5px; }
     .sidebar ul:not(.pinned) li + li > .side-row::before { inset: -5px 0 auto; height: 5px; }
