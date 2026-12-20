@@ -47,7 +47,7 @@ function statusShortLine(a) {
   return next[0].toUpperCase() + next.slice(1);
 }
 
-// lastOnly (the chat header): what it did last, no next run. "Schedule paused" stays, it's a warning, not a time.
+// lastOnly (the chat header): what it did last, no next run. "Paused" stays, it's a state, not a time.
 export function statusLine(a, lastOnly) {
   const lc = (t) => (t || '').replace(/^(Today|Tomorrow|Yesterday)/, (w) => w.toLowerCase());
   const when = lc(a.next), last = lc(a.last);
@@ -59,23 +59,22 @@ export function statusLine(a, lastOnly) {
   const next = a.wasPaused ? 'schedule paused' // a manual run on a paused agent
     : isManual(a) || !when ? 'runs when you start it' : `next run ${when}`;
   if (a.status === 'running') return `${a.doing || 'Working'} · ${next}`;
-  if (a.status === 'paused') return `Schedule paused · last ran ${last}`;
+  if (a.status === 'paused') return `Paused · last ran ${last}`;
   if (a.status === 'failed') return `Last run failed ${last} · ${next}`;
   return `${next[0].toUpperCase() + next.slice(1)} · last ran ${last}`;
 }
 
-// Tooltip for both Stop buttons (toolbar and details), so they can't drift apart.
+// Tooltip for the chat header's Stop button.
 export const stopTitle = (a) => (isManual(a) ? 'Ends this run'
   : a.wasPaused ? 'Ends this run. The schedule stays paused.' : 'Ends this run. Scheduled runs continue.');
 
 // Keyed by its text, so each change crossfades in (see .status-text in app.css).
-// "Schedule paused" is drawn red, so a paused schedule reads at a glance.
 export function StatusLine({ agent, live, short, lastOnly }) {
   const full = statusLine(agent, lastOnly);
   const text = short ? statusShortLine(agent) : full;
   return html`
     <p class="status-line" data-status=${agent.status} aria-live=${live ? 'polite' : null} title=${short ? full : null}>
-      ${(short || agent.status !== 'paused') && html`<${StatusDot} status=${agent.status} />`}<span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text.split(/(schedule paused)/i).map((p, i) => (i % 2 ? html`<span data-tone="danger">${p}</span>` : p))}</span>
+      ${(short || agent.status !== 'paused') && html`<${StatusDot} status=${agent.status} />`}<span class="status-text" key=${text}>${!short && agent.status === 'running' && html`<span class="sr-only">Running: </span>`}${text}</span>
     </p>`;
 }
 

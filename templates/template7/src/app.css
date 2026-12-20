@@ -154,10 +154,8 @@ html[data-ready] .toolbar .status-text {
 }
 /* Run now / Stop swap crossfades the same way, but not on first paint. */
 .thread[data-ready="true"] .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
-/* Pausing, resuming or running changes the details button (Stop / Pause / Resume), the Schedule title, the red
-   "schedule paused" phrase and the Next run row at once: all crossfade the same way. The row's exit is instant. */
-html[data-ready] .details-actions .btn.swap { @starting-style { opacity: 0; filter: blur(2px); } }
-html[data-ready] :is(.details .schedule-title, .details .next-row, .details .swap-value, .status-line [data-tone="danger"]) {
+/* The schedule switch swaps the routine's window for "Paused" and back: a crossfade, not on first paint. */
+html[data-ready] .details .routine-sub {
   transition: opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
   @starting-style { opacity: 0; filter: blur(2px); }
 }
@@ -262,7 +260,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   -webkit-backdrop-filter: var(--glass-toolbar); backdrop-filter: var(--glass-toolbar);
 }
 .toolbar-title { min-width: 0; flex: 1; padding-top: 1.5px; } /* the 18px name line sits lower; the status line keeps its place */
-.toolbar-title h1 { font-size: var(--text-body-sm); line-height: 18px; /* name + 18px status line = 36px, the avatar's height */ font-weight: var(--weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toolbar-title h1 { font-size: var(--text-body-sm); line-height: 18px; /* name + 18px status line = 36px, the avatar's height */ font-weight: var(--weight-regular); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .toolbar-actions { display: flex; align-items: center; gap: 8px; }
 /* Header icons rest a step stronger than other icon buttons: 1px lines on a 1x screen read thin and grainy at 55%. */
 .toolbar { --icon-rest: color-mix(in srgb, var(--color-text) 75%, transparent); }
@@ -292,7 +290,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .msg { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
 .msg.solo { grid-template-columns: minmax(0, 1fr); }
 .msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.msg-who { font-weight: var(--weight-semibold); margin-bottom: -4px; }
+.msg-who { font-weight: var(--weight-regular); margin-bottom: -4px; } /* names read like the sidebar's: regular, not bold */
 .msg-who time { margin-left: 8px; font-weight: var(--weight-regular); font-size: var(--text-caption); color: var(--color-text-secondary); }
 .msg.mine { display: flex; justify-content: flex-end; }
 .bubble {
@@ -508,14 +506,8 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .identity { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .identity > :first-child { margin-bottom: 6px; }
 .identity > .avatar-zone { justify-self: stretch; display: flex; justify-content: center; } /* Roxie's tracking band (Details.js) */
-.identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); }
-.identity .status-line { display: block; text-align: center; white-space: normal; text-wrap: balance; }
-.identity .status-line .dot:not([data-status="idle"]) { display: inline-block; vertical-align: middle; margin: -2px 6px 0 0; }
-.identity .status-text { white-space: normal; overflow: visible; }
+.identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-regular); }
 .description { color: var(--color-text-secondary); }
-.details-actions { display: flex; justify-content: center; gap: 8px; }
-/* Stop / Pause / Resume share one width (Resume's), so the label swap never shoves Edit sideways. */
-.details-actions .btn.swap { min-width: 7.5em; }
 .details .group > * { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .details dl.group > div { justify-content: space-between; }
 .details .group dd { color: var(--color-text-secondary); text-align: right; }
@@ -524,6 +516,9 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .details .runs > div:has(dd) dt { display: flex; align-items: center; gap: 8px; }
 .details .runs > div:has(dd) dt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-success); }
 .details .runs > div:has(dd[data-tone="danger"]) dt::before { background: var(--color-text-danger); }
+/* Schedule: one routine row, like Grok's. The whole row is the switch's label. */
+.details .routine { cursor: pointer; }
+.routine-sub { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
 .details .instructions { display: block; padding: 12px; white-space: pre-wrap; color: var(--color-text-secondary); }
 .push { margin-left: auto; }
 

@@ -100,13 +100,15 @@ function App() {
       const names = ids.map((id) => agents.find((a) => a.id === id).name);
       post(key, { event: `Stopped ${new Intl.ListFormat('en').format(names)} by you, ${now()}` });
     },
+    // The schedule switch works mid-run too: the run carries on, and ends paused or idle from wasPaused.
     pause(id) {
-      patchAgent(id, { status: 'paused', next: '' });
+      const running = agents.find((x) => x.id === id).status === 'running';
+      patchAgent(id, running ? { wasPaused: true, next: '' } : { status: 'paused', next: '' });
       post(id, { event: `Schedule paused by you, ${now()}` });
     },
     resume(id) {
       const a = agents.find((x) => x.id === id);
-      patchAgent(id, { status: 'idle', next: nextRun(a) });
+      patchAgent(id, a.status === 'running' ? { wasPaused: false, next: nextRun(a) } : { status: 'idle', next: nextRun(a) });
       post(id, { event: `Schedule resumed by you, ${now()}` });
     },
     togglePin(id) {
