@@ -29,12 +29,13 @@
     .search-field { height: 36px; }
     .side-row { height: 38px; }
     .agent-row { height: auto; }
-    .side-count { width: 30px; } /* follows the 30px + buttons */
   }
 }
 
 /* Panels: Grok's widths and sidebar avatar sizes. Not in the icon rail (<861px). */
 :root { --details-width: 352px; }
+/* Header: Grok's 36px Share button spans 15–51px down the flush window (centre 33), so the bar is 66px tall. */
+:root { --toolbar-height: 66px; }
 
 /* Details: Grok's panel, matched letter for letter from a 1:1 screenshot (Geist sits ~1px lower in its line than
    Grok's font, hence the uneven row paddings). Near-white ground like the chat; 16px insets; 15/20 regular headings. */
@@ -70,7 +71,7 @@
 
     /* Sidebar: Grok's rows, matched letter for letter from a 1:1 screenshot at our 300px width.
        Pills 13px in, 12px corners, 5px apart; 15/20 regular headings and previews; Grok's grey selection. */
-    .sidebar { padding: 12px 13px 8px; }
+    .sidebar { padding: 15px 13px 8px; } /* 15px down: the 36px search centres on the header's 33px line */
     .search-field { margin: 0 0 12px; }
     .side-head { padding: 13px 2px 5.5px 9px; } /* the 30px + button centres the title 5px down: 23 from a row to its capitals, 15 from its baseline to the next row */
     .side-head h2 { font-size: var(--text-body-sm); line-height: var(--leading-body-sm); font-weight: var(--weight-regular); }

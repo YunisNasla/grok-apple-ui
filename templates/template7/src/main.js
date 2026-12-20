@@ -177,7 +177,7 @@ function App() {
 
   return html`
     <div class="app" data-details=${showDetails && !details.closing}>
-      <${Sidebar} agents=${live} threads=${threads} pending=${items.filter((i) => i.needsYou || i.failed).length} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
+      <${Sidebar} agents=${live} threads=${threads} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
       <main class="main">
         ${view.kind === 'activity'
           ? html`<${Activity} agents=${live} items=${items} actions=${actions} />`

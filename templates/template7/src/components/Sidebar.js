@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useRef, useLayoutEffect } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine, StatusDot, statusLine, usePresence, RoomMark, lookToward, lookAway } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, StatusDot, agentState, usePresence, RoomMark, lookToward, lookAway } from '../ui.js';
 import { ContextMenu } from './ContextMenu.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
 import { me } from '../data.js';
@@ -57,7 +57,7 @@ const lastSaid = (msgs = []) => {
   return m ? html`<span class="side-preview">${m.text}</span>` : null;
 };
 
-export function Sidebar({ agents, threads, pending, rooms, view, theme, actions }) {
+export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
   const on = (kind, id) => view.kind === kind && view.id === id;
   const pinned = agents.filter((a) => a.pinned).sort((a, b) => a.pinned - b.pinned);
   const rest = agents.filter((a) => !a.pinned);
@@ -130,11 +130,11 @@ export function Sidebar({ agents, threads, pending, rooms, view, theme, actions 
           <ul class="pinned" role="list" aria-label="Pinned agents" style=${{ '--n': pinned.length }}>
             ${pinned.map((a) => html`
               <li key=${a.id} data-flip=${'pin-' + a.id}>
-                <a class="pin" href="#" data-tint=${a.tint} aria-current=${on('agent', a.id) ? 'page' : null} title=${`${a.name} · ${statusLine(a)}`}
+                <a class="pin" href="#" data-tint=${a.tint} aria-current=${on('agent', a.id) ? 'page' : null} title=${`${a.name} · ${agentState(a, threads[a.id]).text}`}
                   onClick=${go({ kind: 'agent', id: a.id })} onContextMenu=${openMenu('agent', a)}>
-                  <span class="pin-avatar" data-flip=${'avatar-' + a.id}><${Avatar} agent=${a} size=${48} /><${StatusDot} status=${a.status} /></span>
+                  <span class="pin-avatar" data-flip=${'avatar-' + a.id}><${Avatar} agent=${a} size=${48} /><${StatusDot} status=${agentState(a, threads[a.id]).state} /></span>
                   <span class="pin-name flip-fade">${a.name}</span>
-                  <span class="sr-only">, ${statusLine(a)}</span>
+                  <span class="sr-only">, ${agentState(a, threads[a.id]).text}</span>
                 </a>
               </li>`)}
           </ul>`}
@@ -142,7 +142,6 @@ export function Sidebar({ agents, threads, pending, rooms, view, theme, actions 
         <a class="side-row" href="#" data-flip="activity" aria-current=${view.kind === 'activity' ? 'page' : null} title="Activity" onClick=${go({ kind: 'activity' })}>
           <span class="side-icon"><${Icon} name="activity" /></span>
           <span class="side-name">Activity</span>
-          ${pending > 0 && html`<span class="side-meta side-count" aria-label="${pending} need attention">${pending}</span>`}
         </a>
 
         <div class="side-head" data-flip="rooms-head">
@@ -169,7 +168,7 @@ export function Sidebar({ agents, threads, pending, rooms, view, theme, actions 
             <li key=${a.id} data-flip=${'row-' + a.id}>
               <a class="side-row agent-row" href="#" aria-current=${on('agent', a.id) ? 'page' : null} title=${a.name}
                 onClick=${go({ kind: 'agent', id: a.id })} onContextMenu=${openMenu('agent', a)}>
-                <span class="row-avatar" data-flip=${'avatar-' + a.id}><${Avatar} agent=${a} size=${32} /></span>
+                <span class="row-avatar" data-flip=${'avatar-' + a.id}><${Avatar} agent=${a} size=${32} /><${StatusDot} status=${agentState(a, threads[a.id]).state} /></span>
                 <span class="side-text flip-fade">
                   <span class="side-name">${a.name}</span>
                   ${lastSaid(threads[a.id]) ?? html`<${StatusLine} agent=${a} short />`}

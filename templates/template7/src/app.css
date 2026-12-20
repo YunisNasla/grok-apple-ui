@@ -37,15 +37,13 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
   transition: grid-template-columns var(--duration-medium) var(--ease-drawer);
 }
 .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--details-width); transition-duration: var(--duration); }
-/* The conversation floats as a rounded panel on the window ground; sidebar and Details sit on the ground. */
+/* The conversation fills the window, as in Grok: no gap, corners or shadow, just Grok's 1px line where it meets the
+   sidebar (measured: 230 light, 32 dark; solid, drawn as a shadow so it takes no space). */
 .main {
-  min-width: 0; min-height: 0; margin: 8px 8px 8px 0; border-radius: var(--radius-xl); overflow: hidden;
-  background: var(--color-bg); box-shadow: var(--shadow-raised);
-  /* Opening Details joins it to this card (see Narrow windows): the gap and right corners ease with the column. */
-  transition: margin-right var(--duration-medium) var(--ease-drawer), border-radius var(--duration-medium) var(--ease-drawer);
+  min-width: 0; min-height: 0; overflow: hidden;
+  background: var(--color-bg); box-shadow: -1px 0 0 #e6e6e6;
 }
-.app[data-details="true"] .main { transition-duration: var(--duration); }
-[data-theme="dark"] .main { box-shadow: 0 0 0 1px #202020; } /* Grok dark panel edge: 1px #202020, no drop shadow */
+[data-theme="dark"] .main { box-shadow: -1px 0 0 #202020; }
 
 /* ---------- Shared atoms ---------- */
 /* Agent gear color. --tint comes from data-tint; --bubble-tint is the send button (the lighter top of your bubble's sheen), --bubble-sheen your bubble. */
@@ -95,8 +93,16 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--color-text-tertiary); }
 .dot[data-status="idle"] { display: none; }
-.dot[data-status="running"] { background: var(--color-text-success); }
-.dot[data-status="failed"] { background: var(--color-text-danger); }
+.dot[data-status="running"] { background: var(--color-dot-success); }
+.dot[data-status="failed"] { background: var(--color-dot-danger); }
+/* Header states: Ready (steady green), Running task (green, blinking), Awaiting approval (the Approve button's blue). */
+.dot[data-status="ready"] { background: var(--color-dot-success); }
+.dot[data-status="awaiting"] { background: var(--color-dot-info); } /* system blue, brighter than the Approve fill so it pops beside the green and red */
+.dot[data-status="paused"] { background: #8f8f8f; } /* solid: it sits over the avatar, so a see-through grey would pick up its colours */
+[data-theme="dark"] .dot[data-status="paused"] { background: #656565; }
+:is(.toolbar, .pin-avatar, .row-avatar) .dot { transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-standard); }
+:is(.toolbar, .pin-avatar, .row-avatar) .dot[data-status="running"] { animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.3; } }
 
 .btn {
   height: 32px; padding: 0 16px; gap: 6px;
@@ -116,8 +122,13 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
   min-width: 96px; justify-content: center; /* whole-pixel width keeps the icon beside it on the pixel grid */
 }
 @media (hover: hover) { .btn.pill:hover { background: var(--color-bg-tertiary); } }
-[data-theme="dark"] .btn.pill { background: var(--color-surface); box-shadow: inset 0 0 0 1px #303030; } /* Grok dark pill: #202020 fill, #303030 edge */
-@media (hover: hover) { [data-theme="dark"] .btn.pill:hover { background: var(--color-bg-active); } } /* 12% white */
+/* Dark: Grok's Share, measured. Solid values (alphas render off their maths here); the edge eases with the fill. */
+[data-theme="dark"] .btn.pill {
+  background: #202020; box-shadow: inset 0 0 0 1px #2a2a2a; /* rest: 32 fill, 42 edge */
+  transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out), opacity var(--duration-medium) var(--ease-out), filter var(--duration-medium) var(--ease-out);
+}
+@media (hover: hover) { [data-theme="dark"] .btn.pill:hover { background: #2f2f2f; box-shadow: inset 0 0 0 1px #383838; } } /* hover: 47 fill, 56 edge */
 /* A sheet's Cancel / Save: the Run now pill's shape. Cancel rests on the pill's hover grey; Save takes the agent "ink"
    color (black, off-white in dark mode). Fills ease out. */
 .btn:is(.soft, .ink) { border-radius: var(--radius-full); min-width: 96px; transition-timing-function: var(--ease-out); }
@@ -205,7 +216,15 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .pin[aria-current="page"] { background: color-mix(in srgb, var(--tint) 16%, transparent); }
 /* z-index: an avatar flying between a row and a tile (Sidebar.js flip) passes over the rows it crosses. */
 .pin-avatar, .row-avatar { display: block; position: relative; z-index: 1; flex: none; }
-.pin-avatar .dot { position: absolute; right: -1px; bottom: 1px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--color-sidebar-tint); }
+/* Every agent avatar carries its state dot, cut out of the avatar by a ring in the colour behind it (--dot-ring follows the row). */
+:is(.pin-avatar, .row-avatar) .dot { position: absolute; right: -1px; bottom: 1px; width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--dot-ring, var(--color-sidebar-tint)); }
+.row-avatar .dot { width: 8px; height: 8px; } /* a step smaller beside the 44px row avatars than on the pinned tiles */
+.side-row[aria-current="page"] { --dot-ring: color-mix(in srgb, var(--color-sidebar-tint), #0a0a0a 6%); } /* renders as the pill: 232 */
+[data-theme="dark"] .side-row[aria-current="page"] { --dot-ring: var(--color-sidebar-selected); }
+@media (hover: hover) {
+  .side-row:not([aria-current]):hover { --dot-ring: color-mix(in srgb, var(--color-sidebar-tint), #0a0a0a 4%); }
+  [data-theme="dark"] .side-row:not([aria-current]):hover { --dot-ring: color-mix(in srgb, var(--color-sidebar-tint), #fff 5%); }
+}
 .pin-name { max-width: 100%; font-size: var(--text-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) {
   .pin:not([aria-current]):hover { background: var(--color-sidebar-hover); }
@@ -243,9 +262,6 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   display: inline-flex; align-items: center; gap: 4px; flex: none;
   font-size: var(--text-caption); color: var(--color-sidebar-text-secondary);
 }
-/* Activity's count (items that need you or failed) centers on the section + buttons' axis:
-   the same width and right edge as .side-head .icon-btn.small (4px + 8px in from the sidebar's edge). */
-.side-count { width: 26px; margin-right: -8px; justify-content: center; color: var(--color-text-danger); font-weight: 500; } /* medium: between regular (390) and semibold (585) */
 .checks label:has(:disabled) { cursor: default; color: var(--color-text-secondary); }
 .checks input:disabled { opacity: 0.42; }
 .side-foot {
@@ -555,7 +571,7 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .details .routine { cursor: pointer; }
 .routine-sub { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
 .details .instructions { display: block; padding: 12px; white-space: pre-wrap; color: var(--color-text-secondary); }
-.push { margin-left: auto; }
+.push { margin-left: auto; white-space: nowrap; } /* a trailing label ("Read and write", "Agent") stays on one line */
 
 /* ---------- Sheet (dialog) ---------- */
 dialog { padding: 0; border: 0; color: var(--color-text); }
@@ -991,18 +1007,12 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .menu-hint { font-size: var(--text-caption); }
 .menu-sep { height: 0.5px; margin: 4px 10px; background: var(--color-divider); }
 
-/* ---------- Wide windows: chat and Details as one card ----------
-   One surface split by Grok's seam, measured: a crisp solid 1px, #ededed in light and #232323 in dark (Details' inset left
-   edge; solid because alphas render off their maths on this display).
-   Details takes the card's right corners and shadow. Both cards are clipped at the seam so their rings don't stack
-   on the line; the 8px ground gap runs around both.
-   The column grows 8px so the panel itself stays at --details-width. */
+/* ---------- Wide windows: Details beside the chat ----------
+   Edge to edge with the chat, split by Grok's seam, measured: a crisp solid 1px, #ededed in light and #232323 in dark
+   (Details' inset left edge; solid because alphas render off their maths on this display). */
 @media (min-width: 1181px) {
-  .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) calc(var(--details-width) + 8px); }
-  .app[data-details="true"] .main { margin-right: 0; border-radius: var(--radius-xl) 0 0 var(--radius-xl); clip-path: inset(-24px 0 -24px -24px); }
-  .details { margin: 8px 8px 8px 0; border-radius: 0 var(--radius-xl) var(--radius-xl) 0; box-shadow: var(--shadow-raised), inset 1px 0 0 #ededed; clip-path: inset(-24px -24px -24px 0); }
-  /* Dark: Grok's panel edge (1px #202020, no drop) around the joined card, and its seam, #232323. */
-  [data-theme="dark"] .details { box-shadow: 0 0 0 1px #202020, inset 1px 0 0 #232323; }
+  .details { box-shadow: inset 1px 0 0 #ededed; }
+  [data-theme="dark"] .details { box-shadow: inset 1px 0 0 #232323; }
 }
 
 /* ---------- Narrow windows ---------- */
@@ -1052,8 +1062,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .field-error, .field-hint { @starting-style { opacity: 0; transform: none; } }
   .day-row button:active { transform: none; }
   .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
-  .segmented::before, .app, .main { transition: none; }
-  .dots i { animation: none; }
+  .segmented::before, .app { transition: none; }
+  .dots i, :is(.toolbar, .pin-avatar, .row-avatar) .dot { animation: none; }
   .pin:active { scale: 1; }
   .menu { @starting-style { opacity: 0; scale: 1; } }
   .nav-indicator, .switch::before { transition: none; }

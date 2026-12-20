@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark, clock, stamp } from '../ui.js';
+import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark, clock, stamp, isAwaiting } from '../ui.js';
 import { me } from '../data.js';
 
 export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
@@ -21,6 +21,8 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
   const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
   const sender = (id) => (id === 'me' ? me : agents.find((a) => a.id === id));
+  // An approval card still waiting on you (state null) puts the header in "Awaiting approval".
+  const awaiting = !!agent && isAwaiting(messages);
   // A time header goes before any row that comes more than an hour after the last timed row.
   let last = null;
   const rows = messages.map((m, i) => {
@@ -37,7 +39,7 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent
-              ? html`<${StatusLine} agent=${agent} live lastOnly />`
+              ? html`<${StatusLine} agent=${agent} live header awaiting=${awaiting} />`
               : html`<p class="status-line">${room.members.map((m) => { const s = sender(m); return s.icon ? s.name : s.name.split(' ')[0]; }).join(', ')}</p>`}
           </div>
           <div class="toolbar-actions">
@@ -122,7 +124,7 @@ function Message({ m, i, first, sender, thread, agent, actions }) {
 function Approval({ a, id, onAnswer }) {
   const [open, setOpen] = useState(false);
   const s = a.state || 'pending';
-  const label = { pending: 'Needs your OK', sending: 'Approved', approved: 'Approved', failed: a.failed, denied: 'Denied' }[s];
+  const label = { pending: 'Awaiting approval', sending: 'Approved', approved: 'Approved', failed: a.failed, denied: 'Denied' }[s];
   return html`
     <section class="result-card approval" data-state=${s} aria-label=${a.title}>
       <p class="card-label" key=${label}>${label}</p>

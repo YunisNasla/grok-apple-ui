@@ -47,15 +47,9 @@ function statusShortLine(a) {
   return next[0].toUpperCase() + next.slice(1);
 }
 
-// lastOnly (the chat header): what it did last, no next run. "Paused" stays, it's a state, not a time.
-export function statusLine(a, lastOnly) {
+export function statusLine(a) {
   const lc = (t) => (t || '').replace(/^(Today|Tomorrow|Yesterday)/, (w) => w.toLowerCase());
   const when = lc(a.next), last = lc(a.last);
-  if (lastOnly && a.status !== 'paused') {
-    if (a.status === 'running') return (a.doing || 'Working') + (a.wasPaused ? ' · schedule paused' : '');
-    if (a.status === 'failed') return `Last run failed ${last}`;
-    return !a.last || a.last === 'Never' ? "Hasn't run yet" : `Last ran ${last}`;
-  }
   const next = a.wasPaused ? 'schedule paused' // a manual run on a paused agent
     : isManual(a) || !when ? 'runs when you start it' : `next run ${when}`;
   if (a.status === 'running') return `${a.doing || 'Working'} · ${next}`;
@@ -68,9 +62,30 @@ export function statusLine(a, lastOnly) {
 export const stopTitle = (a) => (isManual(a) ? 'Ends this run'
   : a.wasPaused ? 'Ends this run. The schedule stays paused.' : 'Ends this run. Scheduled runs continue.');
 
+// The chat header's state: one word that matches its dot. A waiting approval outranks everything, as it needs you.
+export function headerStatus(a, awaiting) {
+  if (awaiting) return { state: 'awaiting', text: 'Awaiting approval' };
+  if (a.status === 'running') return { state: 'running', text: 'Running task' };
+  if (a.status === 'paused') return { state: 'paused', text: 'Paused' };
+  if (a.status === 'failed') return { state: 'failed', text: `Failed task ${(a.last || '').match(/\d{1,2}:\d{2} [AP]M/)?.[0] ?? ''}`.trim() };
+  return { state: 'ready', text: 'Ready' };
+}
+
+// A thread with an approval card still waiting on you (state null). Header and sidebar dots share it via agentState.
+export const isAwaiting = (msgs) => !!msgs?.some((m) => m.approval && !m.approval.state);
+export const agentState = (a, msgs) => headerStatus(a, isAwaiting(msgs));
+
 // Keyed by its text, so each change crossfades in (see .status-text in app.css).
-export function StatusLine({ agent, live, short, lastOnly }) {
-  const full = statusLine(agent, lastOnly);
+// header: the chat header's state line (headerStatus); otherwise the sidebar's short line.
+export function StatusLine({ agent, live, short, header, awaiting }) {
+  if (header) {
+    const { state, text } = headerStatus(agent, awaiting);
+    return html`
+      <p class="status-line" data-status=${state} aria-live=${live ? 'polite' : null}>
+        ${state !== 'paused' && html`<${StatusDot} status=${state} />`}<span class="status-text" key=${text}>${text}</span>
+      </p>`;
+  }
+  const full = statusLine(agent);
   const text = short ? statusShortLine(agent) : full;
   return html`
     <p class="status-line" data-status=${agent.status} aria-live=${live ? 'polite' : null} title=${short ? full : null}>

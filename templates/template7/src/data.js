@@ -97,6 +97,39 @@ export const agents = [
     m365: { outlook: 'read_only' }, sources: [],
     runs: [['Dec 5 3:00 PM', '1 min']],
   },
+  {
+    id: 'eac', name: 'EAC Tracker', icon: 'jetpack', tint: 'brown', status: 'idle',
+    description: 'Checks each Monday which control accounts are drifting from their estimate at completion.',
+    instructions: 'Every Monday, pull EAC and EV data for my control accounts. List any with a cost or schedule variance over 10%, with the driver in one line. Don\'t change anything in CAM.',
+    auto: true, days: [1], every: 1440, from: '08:00', until: '09:00', next: 'Mon 8:00 AM', last: 'Mon 8:00 AM',
+    sources: ['cam'],
+    runs: [['Mon 8:00 AM', '5 min'], ['Dec 8 8:00 AM', '4 min']],
+  },
+  {
+    id: 'po', name: 'PO Chaser', icon: 'ringed', tint: 'ink', status: 'idle',
+    description: 'Finds late purchase orders for your parts and drafts the expedite note to the supplier.',
+    instructions: 'Each weekday, check open POs for my programs. For any past its promised date, draft a polite expedite email to the supplier contact. Never send without my OK.',
+    auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '10:00', until: '11:00', next: 'Tomorrow 10:00 AM', last: 'Today 10:00 AM',
+    m365: { outlook: 'read_write' }, sources: ['procurement'],
+    runs: [['Today 10:00 AM', '3 min'], ['Yesterday 10:00 AM', '2 min']],
+  },
+  {
+    id: 'ncr', name: 'NCR Watch', icon: 'wizard', tint: 'green', status: 'running',
+    doing: 'Checking 12 new NCRs',
+    description: 'Watches new non-conformance reports and flags the ones that hold up a build.',
+    instructions: 'Every 4 hours on weekdays, read new NCRs in Manufacturo. Flag any that block an open MO, with the part, the MO and who owns the disposition.',
+    auto: true, days: [1, 2, 3, 4, 5], every: 240, from: '08:00', until: '18:00', next: 'Today 4:00 PM', last: 'Today 12:00 PM',
+    sources: ['manufacturing'],
+    runs: [['Today 8:00 AM', '6 min'], ['Yesterday 4:00 PM', '5 min']],
+  },
+  {
+    id: 'standup', name: 'Standup Notes', icon: 'moonlet', tint: 'blue', status: 'idle',
+    description: 'Turns the morning standup transcript into notes with owners, saved to the team folder.',
+    instructions: 'After the 9:00 AM standup, read the Teams transcript. Write short notes with each action and its owner, and save them to the team\'s SharePoint folder.',
+    auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '09:30', until: '10:30', next: 'Tomorrow 9:30 AM', last: 'Today 9:30 AM',
+    m365: { teams: 'read_only', sharepoint: 'read_write' }, sources: [],
+    runs: [['Today 9:30 AM', '2 min'], ['Yesterday 9:30 AM', '2 min']],
+  },
 ];
 
 export const rooms = [
@@ -159,6 +192,36 @@ export const threads = {
   timesheet: [
     { from: 'timesheet', at: ago(13, 15, 1), text: 'Your timesheet draft is ready: 40 hours across 3 charge codes. It is not submitted.' },
   ],
+  eac: [
+    { from: 'eac', at: ago(3, 8, 5), text: 'Three control accounts are more than 10% off their EAC this week.',
+      card: { title: 'Over 10% variance', rows: [
+        ['CA 1.3.2 Avionics', 'CV −14%: harness rework after the October test.'],
+        ['CA 1.4.1 Structures', 'SV −11%: panel delivery slipped two weeks.'],
+        ['CA 2.1.0 Ground SW', 'CV −12%: extra contractor hours in November.'],
+      ] } },
+  ],
+  po: [
+    { from: 'po', at: ago(0, 10, 3), text: 'Two POs for your programs are past their promised date.',
+      card: { title: 'Late POs', rows: [
+        ['PO 45120', 'Star tracker brackets, Vendor 12: promised Dec 12.'],
+        ['PO 45177', 'Thermal straps, Vendor 4: promised Dec 15.'],
+      ] } },
+    { from: 'po', at: ago(0, 10, 4), text: 'I drafted an expedite note to Vendor 12 for the brackets. I\'ll send it from your Outlook once you say so.',
+      approval: { title: 'Expedite PO 45120 with Vendor 12', meta: 'Asks for a new ship date · 1 recipient', state: null,
+        doing: 'Sending', done: 'Sent', notDone: 'Not sent', failed: 'Couldn\'t send. Outlook didn\'t respond.', denyReply: 'OK, I won\'t send it.',
+        preview: {
+          rows: [['To', 'Vendor 12 Order Desk'], ['Subject', 'PO 45120: request for updated ship date']],
+          body: 'Hello,\n\nPO 45120 for the star tracker brackets was promised for December 12. Could you share an updated ship date?\n\nThank you,\nJordan',
+        } } },
+  ],
+  ncr: [
+    { from: 'ncr', at: ago(0, 8, 6), text: 'One new NCR blocks a build.',
+      card: { title: 'Blocking NCRs', rows: [['NCR-2291', 'Reaction wheel mount, out of flatness. Blocks MO 7714. Owner: Dana (MRB).']] } },
+    { event: 'Run started 12:00 PM', at: ago(0, 12, 0) },
+  ],
+  standup: [
+    { from: 'standup', at: ago(0, 9, 32), text: 'Notes from today\'s standup are saved to Team Notes in SharePoint.\n- Thermal vac slot moved to 1:00 PM. Owner: Priya.\n- Range safety brief draft due Thursday. Owner: Jordan.\n- Harness rework parts arrive Monday. Owner: Sam.' },
+  ],
   'room:launch': [
     { from: 'me', at: ago(1, 15, 12), text: 'Can the morning brief include the range safety update from now on? It lands in #launch-ops around 7 AM.' },
     { new: true },
@@ -172,11 +235,14 @@ export const threads = {
 
 // Activity: agent results, newest first.
 export const activity = [
+  { id: 'a8', agent: 'po', day: 'Today', at: '10:04 AM', title: 'Expedite note to Vendor 12 is waiting for your OK', needsYou: true },
+  { id: 'a9', agent: 'standup', day: 'Today', at: '9:32 AM', title: 'Standup notes saved to Team Notes' },
   { id: 'a1', agent: 'brief', day: 'Today', at: '7:34 AM', title: 'Two items need a reply before noon', needsYou: true },
   { id: 'a2', agent: 'brief', day: 'Today', at: '7:41 AM', title: 'Reply to Ops is waiting for your OK', needsYou: true },
   { id: 'a3', agent: 'jira', day: 'Yesterday', at: '4:02 PM', title: 'Closed 6 stale tickets, 2 need your call', needsYou: true },
   { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect DuckDB', needsYou: true },
   { id: 'a4', agent: 'contracts', day: 'Monday', at: '9:00 AM', title: 'Couldn\'t open Vendor 7 MSA.pdf', failed: true },
   { id: 'a5', agent: 'teams', day: 'Monday', at: '12:01 PM', title: 'Digest of 3 channels' },
+  { id: 'a10', agent: 'eac', day: 'Monday', at: '8:05 AM', title: '3 control accounts over 10% variance' },
   { id: 'a6', agent: 'timesheet', day: 'December 5', at: '3:01 PM', title: 'Timesheet draft ready, 40 hours', needsYou: true },
 ];
