@@ -161,8 +161,14 @@ function App() {
     toggleDetails() { localStorage.setItem('sa4-details', details.toggle()); },
     toggleTheme() {
       const t = theme === 'light' ? 'dark' : 'light';
-      setTheme(t);
+      // Colours flip in one frame: transitions are off for the swap and come back next frame.
+      const still = document.createElement('style');
+      still.textContent = '*, *::before, *::after, ::backdrop { transition: none !important; }';
+      document.head.append(still);
       document.documentElement.dataset.theme = t;
+      document.body.offsetHeight; // apply the new colours now, while transitions are off
+      requestAnimationFrame(() => still.remove());
+      setTheme(t);
       localStorage.setItem('sa4-theme', t);
     },
     openPalette() { palette.show(); },
