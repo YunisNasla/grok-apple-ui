@@ -15,6 +15,7 @@ const now = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '
 const savedTheme = localStorage.getItem('sa4-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = savedTheme;
 const MAX_PINS = 3; // tiles atop the sidebar
+const wide = matchMedia('(min-width: 1181px)'); // Details fits beside the chat (app.css)
 
 
 function App() {
@@ -22,8 +23,10 @@ function App() {
   const [threads, setThreads] = useState(demo.threads);
   const [rooms, setRooms] = useState(demo.rooms);
   const [view, setView] = useState({ kind: 'agent', id: 'brief' });
-  // Third pane: open by default where it fits beside the chat (below 1180px it overlays the chat, see app.css).
-  const details = usePresence((localStorage.getItem('sa4-details') ?? String(matchMedia('(min-width: 1181px)').matches)) === 'true', 240); // 240ms = .app column close in app.css
+  // Third pane: open where it fits beside the chat. Below 1180px it would cover the chat (app.css), so it starts
+  // closed there and closes when the window narrows; the Details button can still open it over the chat.
+  const details = usePresence(wide.matches && localStorage.getItem('sa4-details') !== 'false', 240); // 240ms = .app column close in app.css
+  const [overlay, setOverlay] = useState(false); // opened in a narrow window, so it floats over the chat (app.css)
   const [sheet, setSheet] = useState(null); // { agent } to edit, { agent: null } to create
   const [roomSheet, setRoomSheet] = useState(null); // { room } to edit, { room: null } to create
   const palette = usePresence(false, 160); // 160ms = .palette[data-closing] in app.css
@@ -37,6 +40,17 @@ function App() {
     };
     addEventListener('keydown', onKey);
     return () => { removeEventListener('keydown', onKey); Object.values(timers.current).flat().forEach(clearTimeout); };
+  }, []);
+
+  // Narrowing past 1180px closes Details; widening brings it back if the saved choice is open. Not saved: it's the window's doing.
+  useEffect(() => {
+    const onWidth = (e) => {
+      setOverlay(false); // narrowing: close in its column; widening: sit beside the chat
+      if (!e.matches) details.hide();
+      else if (localStorage.getItem('sa4-details') !== 'false') details.show();
+    };
+    wide.addEventListener('change', onWidth);
+    return () => wide.removeEventListener('change', onWidth);
   }, []);
 
   const later = (id, ms, fn) => (timers.current[id] ||= []).push(setTimeout(fn, ms));
@@ -158,7 +172,7 @@ function App() {
       setRooms((list) => list.filter((r) => r.id !== id));
       setView((v) => (v.kind === 'room' && v.id === id ? { kind: 'activity' } : v));
     },
-    toggleDetails() { localStorage.setItem('sa4-details', details.toggle()); },
+    toggleDetails() { setOverlay(!wide.matches); localStorage.setItem('sa4-details', details.toggle()); },
     toggleTheme() {
       const t = theme === 'light' ? 'dark' : 'light';
       // Colours flip in one frame: transitions are off for the swap and come back next frame.
@@ -182,7 +196,7 @@ function App() {
   const pinFull = live.filter((a) => a.pinned).length >= MAX_PINS;
 
   return html`
-    <div class="app" data-details=${showDetails && !details.closing}>
+    <div class="app" data-details=${showDetails && !details.closing} data-overlay=${overlay || null}>
       <${Sidebar} agents=${live} threads=${threads} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
       <main class="main">
         ${view.kind === 'activity'

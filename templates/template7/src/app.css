@@ -1000,18 +1000,20 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .menu-hint { font-size: var(--text-caption); }
 .menu-sep { height: 0.5px; margin: 4px 10px; background: var(--color-divider); }
 
-/* ---------- Wide windows: Details beside the chat ----------
+/* ---------- Details beside the chat ----------
    Edge to edge with the chat, split by Grok's seam, measured: a crisp solid 1px, #ededed in light and #232323 in dark
-   (Details' inset left edge; solid because alphas render off their maths on this display). */
-@media (min-width: 1181px) {
-  .details { box-shadow: inset 1px 0 0 #ededed; }
-  [data-theme="dark"] .details { box-shadow: inset 1px 0 0 #232323; }
-}
+   (Details' inset left edge; solid because alphas render off their maths on this display). The narrow-window
+   overlay below swaps it for the popover shadow. */
+.details { box-shadow: inset 1px 0 0 #ededed; }
+[data-theme="dark"] .details { box-shadow: inset 1px 0 0 #232323; }
 
 /* ---------- Narrow windows ---------- */
+/* Opened here, Details floats over the chat (data-overlay, set in main.js). Open beside the chat when the window
+   narrows, it closes in its column, which eases shut as on a wide window: the attribute, not this query, decides,
+   because Chrome restyles at the new width a frame before the width listener runs. */
 @media (max-width: 1180px) {
-  .app, .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
-  .details { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--details-width); box-shadow: var(--shadow-popover); }
+  .app[data-overlay] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+  .app[data-overlay] .details { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--details-width); box-shadow: var(--shadow-popover); }
 }
 /* Below 860px the sidebar becomes an icon rail (template3). */
 @media (max-width: 860px) {
