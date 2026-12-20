@@ -41,7 +41,11 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
 .main {
   min-width: 0; min-height: 0; margin: 8px 8px 8px 0; border-radius: var(--radius-xl); overflow: hidden;
   background: var(--color-bg); box-shadow: var(--shadow-raised);
+  /* Opening Details joins it to this card (see Narrow windows): the gap and right corners ease with the column. */
+  transition: margin-right var(--duration-medium) var(--ease-drawer), border-radius var(--duration-medium) var(--ease-drawer);
 }
+.app[data-details="true"] .main { transition-duration: var(--duration); }
+[data-theme="dark"] .main { box-shadow: 0 0 0 1px #202020; } /* Grok dark panel edge: 1px #202020, no drop shadow */
 
 /* ---------- Shared atoms ---------- */
 /* Agent gear color. --tint comes from data-tint; --bubble-tint is the send button (the lighter top of your bubble's sheen), --bubble-sheen your bubble. */
@@ -112,7 +116,7 @@ time, .side-meta, dd { font-variant-numeric: tabular-nums; }
   min-width: 96px; justify-content: center; /* whole-pixel width keeps the icon beside it on the pixel grid */
 }
 @media (hover: hover) { .btn.pill:hover { background: var(--color-bg-tertiary); } }
-[data-theme="dark"] .btn.pill { background: transparent; } /* the header shows through, as in Grok */
+[data-theme="dark"] .btn.pill { background: var(--color-surface); box-shadow: inset 0 0 0 1px #303030; } /* Grok dark pill: #202020 fill, #303030 edge */
 @media (hover: hover) { [data-theme="dark"] .btn.pill:hover { background: var(--color-bg-active); } } /* 12% white */
 /* A sheet's Cancel / Save: the Run now pill's shape. Cancel rests on the pill's hover grey; Save takes the agent "ink"
    color (black, off-white in dark mode). Fills ease out. */
@@ -188,6 +192,7 @@ html[data-ready] .details .routine-sub {
   color: var(--color-text-secondary); text-align: left;
 }
 .search-field span { flex: 1; }
+[data-theme="dark"] .search-field { background: #202020; box-shadow: inset 0 0 0 1px #303030; } /* Grok dark controls: #202020 fill, #303030 edge */
 kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-secondary); }
 .side-scroll { flex: 1; overflow-y: auto; min-height: 0; }
 .sidebar .pinned { grid-template-columns: repeat(var(--n), calc((100% - 8px) / 3)); justify-content: center; gap: 4px; margin-bottom: 12px; }
@@ -264,6 +269,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
 .toolbar-actions { display: flex; align-items: center; gap: 8px; }
 /* Header icons rest a step stronger than other icon buttons: 1px lines on a 1x screen read thin and grainy at 55%. */
 .toolbar { --icon-rest: color-mix(in srgb, var(--color-text) 75%, transparent); }
+[data-theme="dark"] .toolbar { --icon-rest: #e2e2e2; } /* Grok dark header icons: 226 */
 
 .messages {
   width: min(var(--chat-width), 100% - 48px); margin: 0 auto;
@@ -406,9 +412,11 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   box-shadow: 0 0 0 1px var(--edge), 0 2.5px 5px #0000000d; /* Grok's tight drop, measured: it makes the edge read darker */
   transition: box-shadow var(--duration-medium) var(--ease-out);
 }
-[data-theme="dark"] .composer-box { box-shadow: 0 0 0 1px var(--edge), 0 2px 8px var(--color-shadow); }
+[data-theme="dark"] .composer-box { --edge: #3a3a3a; box-shadow: 0 0 0 1px var(--edge), 0 2px 8px var(--color-shadow); } /* Grok dark edge, solid: 58 at rest */
 @media (hover: hover) { .composer-box:hover { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); } }
 .composer-box:has(textarea:focus) { --edge: color-mix(in srgb, var(--color-text) 22%, transparent); }
+@media (hover: hover) { [data-theme="dark"] .composer-box:hover { --edge: #565656; } }
+[data-theme="dark"] .composer-box:has(textarea:focus) { --edge: #565656; } /* Grok dark edge while hovered or typing: 86 */
 .composer-box[data-stack="true"] { grid-template-areas: "text text text" "attach . send"; border-radius: var(--radius-sheet); }
 .composer-box[data-stack="true"] { row-gap: 9px; }
 .composer-box[data-stack="true"] textarea { padding: 0 4px; min-height: 0; }
@@ -420,6 +428,7 @@ kbd { font: inherit; font-size: var(--text-caption); color: var(--color-text-sec
   field-sizing: content; line-height: var(--leading-body-sm);
 }
 textarea::placeholder, input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+[data-theme="dark"] :is(textarea, input)::placeholder { color: #7a7a7a; } /* Grok dark placeholder: 122 */
 .send {
   width: 32px; height: 32px; flex: none; border-radius: 50%;
   display: inline-grid; place-items: center;
@@ -477,6 +486,7 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .toolbar > .segmented { margin-left: auto; }
 .group-title { font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: var(--weight-semibold); color: var(--color-text-secondary); padding: 0 4px 8px; }
 .group { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: 0 0 0 0.5px var(--color-ring); overflow: hidden; }
+[data-theme="dark"] .group { box-shadow: 0 0 0 1px #303030; } /* Grok dark card edge */
 .group > * + * { border-top: 0.5px solid var(--color-divider); }
 .activity-row {
   width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
@@ -796,6 +806,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   transition: translate 160ms var(--ease-out), scale 160ms var(--ease-out);
 }
 .switch:checked { background: var(--color-fill-accent); }
+[data-theme="dark"] .switch:checked { background: #136dd2; } /* Grok dark toggle */
 .switch:checked::before { translate: 14px 0; transform-origin: right center; }
 .switch:active::before { scale: 1.1875 1; }
 .switch:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
@@ -958,6 +969,20 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .menu-hint { font-size: var(--text-caption); }
 .menu-sep { height: 0.5px; margin: 4px 10px; background: var(--color-divider); }
 
+/* ---------- Wide windows: chat and Details as one card ----------
+   One surface split by Grok's seam, measured: a crisp solid 1px, #ededed in light and #232323 in dark (Details' inset left
+   edge; solid because alphas render off their maths on this display).
+   Details takes the card's right corners and shadow. Both cards are clipped at the seam so their rings don't stack
+   on the line; the 8px ground gap runs around both.
+   The column grows 8px so the panel itself stays at --details-width. */
+@media (min-width: 1181px) {
+  .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr) calc(var(--details-width) + 8px); }
+  .app[data-details="true"] .main { margin-right: 0; border-radius: var(--radius-xl) 0 0 var(--radius-xl); clip-path: inset(-24px 0 -24px -24px); }
+  .details { margin: 8px 8px 8px 0; border-radius: 0 var(--radius-xl) var(--radius-xl) 0; box-shadow: var(--shadow-raised), inset 1px 0 0 #ededed; clip-path: inset(-24px -24px -24px 0); }
+  /* Dark: Grok's panel edge (1px #202020, no drop) around the joined card, and its seam, #232323. */
+  [data-theme="dark"] .details { box-shadow: 0 0 0 1px #202020, inset 1px 0 0 #232323; }
+}
+
 /* ---------- Narrow windows ---------- */
 @media (max-width: 1180px) {
   .app, .app[data-details="true"] { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
@@ -1005,7 +1030,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   .field-error, .field-hint { @starting-style { opacity: 0; transform: none; } }
   .day-row button:active { transform: none; }
   .send-icon { scale: 1 !important; rotate: none !important; filter: none !important; }
-  .segmented::before, .app { transition: none; }
+  .segmented::before, .app, .main { transition: none; }
   .dots i { animation: none; }
   .pin:active { scale: 1; }
   .menu { @starting-style { opacity: 0; scale: 1; } }

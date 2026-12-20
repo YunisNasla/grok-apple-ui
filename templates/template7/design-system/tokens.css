@@ -149,22 +149,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-text: #f2f2f2;
-  --color-text-secondary: #ffffff94;
+  --color-text: #f5f5f5;
+  --color-text-secondary: #afafaf;   /* solid: alphas render brighter than their maths here; matched to Grok's glyphs */
   --color-text-tertiary: #ffffff5c;
   --color-text-accent: #64b5ff;
   --color-text-danger: #ff6b5e;
   --color-text-success: #4cc79b;
   --color-text-warning: #e8a33d;
 
-  --color-bg: #191c22;
-  --color-bg-elevated: #242830;
+  --color-bg: #121212;            /* Grok's dark greys, measured: neutral, no blue */
+  --color-bg-elevated: #202020;
   --color-bg-card: #ffffff0f;
   --color-bg-tertiary: #ffffff12;
   --color-bg-hover: #ffffff0f;
   --color-bg-active: #ffffff1f;
   --color-border: #ffffff1f;
-  --color-surface: #242830;
+  --color-surface: #202020;
   --color-backdrop: #00000066;
 
   --color-fill-emphasis: #f0f0f0;
@@ -179,14 +179,15 @@
   --color-bubble-user: #ecece8;
   --color-bubble-user-sheen: var(--color-bubble-user);
   --color-bubble-user-ink: #141414;
-  --color-bubble-agent: #ffffff0f;
+  --color-bubble-agent: #242424;
 
-  --color-sidebar-tint: #0e1014;
+  --color-sidebar-tint: #0e0e0e;
   --color-sidebar-separator: #ffffff1f;
   --color-sidebar-hover: #ffffff0d;
-  --color-sidebar-selected: #ffffff17;
+  --color-sidebar-selected: #262626;
 
   --color-ring: #ffffff1a;
+  --shadow-raised: 0 0 0 1px #303030;  /* Grok's dark cards: a solid edge, no drop shadow */
   --shadow-popover: 0 0 0 0.5px var(--color-ring), 3px 5px 30px #00000038;
   --color-divider: #ffffff14;
   --color-shadow: #0000004d;
