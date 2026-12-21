@@ -143,6 +143,7 @@ export function TimePicker({ id, label, value, min = 0, max = 1439, onChange, di
 
 // The pencil badge on an agent's Roxie: the Roxie pool and a tint, in a popover.
 // Tab moves between the icon and color rows, so only Escape, a click outside or tabbing out of it closes it.
+// The tiles are labels, which can't take focus: without the preventDefault a press sends focus to the sheet, closing this before the click.
 export function IconPicker({ agent, onChange }) {
   // Icons animate only once you pick one, so the preselected icon stays still when the picker opens.
   const [picked, setPicked] = useState(false);
@@ -154,7 +155,7 @@ export function IconPicker({ agent, onChange }) {
       aria-haspopup="dialog" aria-expanded=${p.shown} onClick=${p.toggle} onKeyDown=${p.triggerKeys}><${Icon} name="pencil" size=${14} /></button>
     ${p.open && html`
       <div class="menu picker-pop icon-pop" popover="manual" ref=${p.panel} role="dialog" aria-label="Icon and color"
-        data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left}>
+        data-closing=${p.closing || null} onKeyDown=${keys} onFocusOut=${left} onMouseDown=${(e) => e.preventDefault()}>
         <div class="appearance" data-tint=${agent.tint}>
           <div class="icon-grid" role="radiogroup" aria-label="Icon" data-picked=${picked || null}>
             ${AGENT_ICONS.map(({ id, label }) => html`
