@@ -44,12 +44,11 @@ export function StarterGrid({ onPick }) {
 
 // Shown when there are no agents: the first open, or after the last one is deleted.
 export function Welcome({ actions }) {
-  // .welcome-logo is a slot: replace the empty tile with the app logo SVG.
   return html`
     <div class="conversation">
       <div class="thread">
         <div class="welcome">
-          <span class="side-icon huge welcome-logo" aria-hidden="true"></span>
+          <img class="welcome-logo" src="logo/logo.svg" width="56" height="56" alt="" />
           <h1>Welcome to Space Agents</h1>
           <p class="welcome-intro">Agents are AI helpers that keep an eye on your work systems and files, let you know what needs attention, and answer questions. Start from a template or build your own.</p>
           <${StarterGrid} onPick=${(draft) => actions.create(draft)} />
