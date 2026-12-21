@@ -529,6 +529,31 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .empty h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); margin-bottom: 8px; }
 .empty p { color: var(--color-text-secondary); }
 
+/* Welcome: the main pane when there are no agents. Centred when it fits, scrolls when it doesn't. */
+.welcome {
+  width: min(var(--chat-width), 100% - 48px); min-height: 100%; margin: 0 auto; padding: 40px 0;
+  display: grid; align-content: center; justify-items: center; text-align: center;
+}
+.welcome h1 {
+  margin-top: 20px;
+  font-size: var(--text-title); line-height: var(--leading-title); letter-spacing: var(--tracking-title); font-weight: var(--weight-semibold);
+}
+.welcome-intro { max-width: 34em; margin-top: 8px; color: var(--color-text-secondary); }
+.welcome-grid { width: 100%; margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+/* The li is the card (as .group); the button's hover tints over it, as .activity-row does. */
+.welcome-grid > li { border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: 0 0 0 0.5px var(--color-ring); }
+[data-theme="dark"] .welcome-grid > li { box-shadow: var(--shadow-raised); }
+.welcome-card {
+  width: 100%; height: 100%; display: grid; justify-items: start; align-content: start; gap: 2px;
+  padding: 16px; text-align: left; border-radius: inherit;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) { .welcome-card:hover { background: var(--color-bg-hover); } }
+.welcome-card > :first-child { margin-bottom: 10px; }
+.welcome-plus { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
+.welcome-name { font-weight: var(--weight-semibold); }
+.welcome-desc { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }
+
 /* ---------- Details ---------- */
 .details {
   min-height: 0; min-width: var(--details-width); overflow-y: auto;
@@ -603,6 +628,16 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
   transition: opacity var(--duration) var(--ease-out);
   @starting-style { opacity: 0; }
 }
+/* Create an agent → settings card: the picker's backdrop goes at once and the settings card's starts dark,
+   so the dim holds steady while the picker fades under the rising card. */
+.sheet[data-closing="handoff"]::backdrop { opacity: 0; transition: none; }
+.sheet[data-handoff]::backdrop { @starting-style { opacity: 1; } }
+/* Create an agent: the settings card's width, so the handoff swaps cards of one footprint. */
+.start-picker { width: min(820px, 100vw - 32px); overflow-y: auto; }
+.start-picker .sheet-head .icon-btn { margin-left: auto; margin-right: -8px; }
+.start-body { display: grid; gap: 20px; padding: 0 24px 24px; }
+.start-body .section-intro { margin-top: -12px; }
+.start-body .welcome-grid { margin-top: 0; }
 .btn.danger { background: var(--color-fill-danger); color: var(--color-fill-danger-ink); }
 @media (hover: hover) { .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-danger) 88%, #000); } }
 /* Delete confirmation: a small yes/no card, so it grows in quicker than the form sheets and from the center (it's a modal). */
@@ -1062,7 +1097,7 @@ html[data-rail] {
   .side-foot { flex-direction: column; gap: 10px; padding: 10px 0 2px; }
 }
 @media (max-width: 760px) {
-  .messages, .activity { width: calc(100% - 32px); }
+  .messages, .activity, .welcome { width: calc(100% - 32px); }
   .composer { padding: 0 16px 12px; }
   .result-card dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .details { width: calc(100% - var(--sidebar-width)); }

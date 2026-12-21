@@ -115,7 +115,7 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
   };
   const menuItems = ({ kind, item: a }) => {
     if (kind === 'new') return [
-      { label: 'New agent', icon: 'bot', run: pick(actions.create) },
+      { label: 'New agent', icon: 'bot', run: pick(actions.newAgent) },
       { label: 'New room', icon: 'messages-square', run: pick(actions.createRoom) }, // the rooms' own mark (RoomMark)
     ];
     if (kind === 'room') return [

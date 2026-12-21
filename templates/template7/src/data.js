@@ -45,6 +45,15 @@ export const FREQUENCIES = [[15, 'Every 15 minutes'], [30, 'Every 30 minutes'], 
 // Day buttons, Monday first. Numbers are Date.getDay() (0 = Sunday).
 export const WEEKDAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
 
+// Welcome page templates: name and description only; the New agent sheet fills in the rest.
+export const TEMPLATES = [
+  { name: 'Document Summarizer', description: 'Answers questions about the files in a folder you choose.' },
+  { name: 'Email Manager', description: 'Summarizes recent email and flags urgent messages awaiting your reply.' },
+  { name: 'Jira Triage', description: 'Summarizes new and updated issues assigned to you or your team.' },
+  { name: 'Meeting Prep', description: 'Builds a short briefing for each of your upcoming meetings.' },
+  { name: 'Teams Bot', description: 'Summarizes recent Teams chats and highlights urgent action items.' },
+];
+
 // status: running | idle | paused | failed. pinned: 0, or when it was pinned (tile order). At most 3 show as tiles atop the sidebar.
 export const agents = [
   {

@@ -126,13 +126,13 @@ const RowSelect = ({ id, label, ...props }) => html`
 
 const Callout = ({ children }) => html`<div class="callout"><${Icon} name="info" /><p>${children}</p></div>`;
 
-export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
+export function AgentSheet({ agent, draft, handoff, pinFull, onSave, onDelete, onClose }) {
   const ref = useRef(null);
   const delRef = useRef(null);
   const [confirming, setConfirming] = useState(false);
   const pageRef = useRef(null);
-  // A new agent starts on a random color; editing keeps the agent's own, and fields it lacks take the defaults.
-  const [v, setV] = useState(() => agent ? { ...BLANK, ...agent } : { ...BLANK, tint: TINTS[Math.floor(Math.random() * TINTS.length)] });
+  // A new agent starts on a random color (or a welcome template's name, description, Roxie and color); editing keeps the agent's own, and fields it lacks take the defaults.
+  const [v, setV] = useState(() => agent ? { ...BLANK, ...agent } : { ...BLANK, tint: TINTS[Math.floor(Math.random() * TINTS.length)], ...draft });
   const [page, setPage] = useState('general');
   // Keyboard page changes skip the slide and fade: they repeat quickly and should feel instant.
   const [instant, setInstant] = useState(false);
@@ -416,7 +416,7 @@ export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
   };
 
   return html`
-    <dialog class="sheet agent-card" ref=${ref} aria-labelledby="sheet-title" data-closing=${closing || null}
+    <dialog class="sheet agent-card" ref=${ref} aria-labelledby="sheet-title" data-closing=${closing || null} data-handoff=${handoff || null}
       onCancel=${(e) => { e.preventDefault(); close(); }}
       onClick=${(e) => { if (e.target === ref.current) close(); }}>
       <form onSubmit=${submit} novalidate>

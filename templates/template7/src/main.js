@@ -6,6 +6,8 @@ import { Sidebar } from './components/Sidebar.js';
 import { Conversation } from './components/Conversation.js';
 import { Activity } from './components/Activity.js';
 import { Details } from './components/Details.js';
+import { Welcome } from './components/Welcome.js';
+import { StartPicker } from './components/StartPicker.js';
 import { AgentSheet } from './components/AgentSheet.js';
 import { RoomSheet } from './components/RoomSheet.js';
 import { CommandBar } from './components/CommandBar.js';
@@ -17,18 +19,20 @@ const savedTheme = localStorage.getItem('sa4-theme') || (matchMedia('(prefers-co
 document.documentElement.dataset.theme = savedTheme;
 const MAX_PINS = 3; // tiles atop the sidebar
 const wide = matchMedia('(min-width: 1181px)'); // Details fits beside the chat (app.css)
+const fresh = new URLSearchParams(location.search).has('welcome'); // ?welcome: start with nothing, as on first open
 
 
 function App() {
-  const [agents, setAgents] = useState(demo.agents);
-  const [threads, setThreads] = useState(demo.threads);
-  const [rooms, setRooms] = useState(demo.rooms);
-  const [view, setView] = useState({ kind: 'agent', id: 'brief' });
+  const [agents, setAgents] = useState(fresh ? [] : demo.agents);
+  const [threads, setThreads] = useState(fresh ? {} : demo.threads);
+  const [rooms, setRooms] = useState(fresh ? [] : demo.rooms);
+  const [view, setView] = useState(fresh ? { kind: 'welcome' } : { kind: 'agent', id: 'brief' });
   // Third pane: open where it fits beside the chat. Below 1180px it would cover the chat (app.css), so it starts
   // closed there and closes when the window narrows; the Details button can still open it over the chat.
   const details = usePresence(wide.matches && localStorage.getItem('sa4-details') !== 'false', 240); // 240ms = .app column close in app.css
   const [overlay, setOverlay] = useState(false); // opened in a narrow window, so it floats over the chat (app.css)
-  const [sheet, setSheet] = useState(null); // { agent } to edit, { agent: null } to create
+  const [sheet, setSheet] = useState(null); // { agent } to edit, { agent: null, draft?, handoff? } to create
+  const [starting, setStarting] = useState(false); // the Create an agent picker is open
   const [roomSheet, setRoomSheet] = useState(null); // { room } to edit, { room: null } to create
   const palette = usePresence(false, 160); // 160ms = .palette[data-closing] in app.css
   const [typing, setTyping] = useState(null); // thread key an agent is replying in (thinking dots)
@@ -138,10 +142,12 @@ function App() {
       cancel(id);
       patchAgent(id, { deleted: true, pinned: 0 });
       setRooms((rs) => rs.map((r) => ({ ...r, members: r.members.filter((m) => m !== id) })));
-      setView((v) => (v.kind === 'agent' && v.id === id ? { kind: 'activity' } : v));
+      const last = !agents.some((a) => a.id !== id && !a.deleted);
+      setView((v) => (last ? { kind: 'welcome' } : v.kind === 'agent' && v.id === id ? { kind: 'activity' } : v));
     },
     edit(agent) { setSheet({ agent }); },
-    create() { setSheet({ agent: null }); },
+    create(draft) { setSheet({ agent: null, draft }); }, // draft: a welcome template
+    newAgent() { setStarting(true); }, // + and ⌘K: pick a starting point first
     save(values) {
       const next = nextRun(values);
       // Read the agent as it is now, not as it was when the sheet opened: a run may have started or ended since.
@@ -191,7 +197,7 @@ function App() {
 
   const agent = view.kind === 'agent' ? agents.find((a) => a.id === view.id) : null;
   const room = view.kind === 'room' ? rooms.find((r) => r.id === view.id) : null;
-  const showDetails = details.open && view.kind !== 'activity';
+  const showDetails = details.open && !!(agent || room);
   const live = agents.filter((a) => !a.deleted);
   const items = demo.activity.filter((i) => live.some((a) => a.id === i.agent));
   const pinFull = live.filter((a) => a.pinned).length >= MAX_PINS;
@@ -200,7 +206,8 @@ function App() {
     <div class="app" data-details=${showDetails && !details.closing} data-overlay=${overlay || null}>
       <${Sidebar} agents=${live} threads=${threads} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
       <main class="main">
-        ${view.kind === 'activity'
+        ${view.kind === 'welcome' ? html`<${Welcome} actions=${actions} />`
+          : view.kind === 'activity'
           ? html`<${Activity} agents=${live} items=${items} actions=${actions} />`
           : html`<${Conversation} key=${view.kind + view.id} agent=${agent} room=${room} agents=${agents}
               messages=${threads[agent ? agent.id : 'room:' + room.id] || []} typing=${typing}
@@ -209,9 +216,10 @@ function App() {
       ${showDetails && html`<${Details} closing=${details.closing} agent=${agent} room=${room} agents=${agents} actions=${actions} />`}
       <${Resizer} side="sidebar" />
       ${showDetails && !details.closing && !overlay && html`<${Resizer} side="details" />`}
-      ${sheet && html`<${AgentSheet} agent=${sheet.agent} pinFull=${pinFull} onSave=${actions.save}
+      ${sheet && html`<${AgentSheet} agent=${sheet.agent} draft=${sheet.draft} handoff=${sheet.handoff} pinFull=${pinFull} onSave=${actions.save}
         onDelete=${(id) => { actions.remove(id); setSheet(null); requestAnimationFrame(() => document.querySelector('[data-flip="activity"]')?.focus()); }}
         onClose=${() => setSheet(null)} />`}
+      ${starting && html`<${StartPicker} onPick=${(draft) => setSheet({ agent: null, draft, handoff: true })} onClose=${() => setStarting(false)} />`}
       ${roomSheet && html`<${RoomSheet} room=${roomSheet.room} rooms=${rooms} agents=${live} onSave=${actions.saveRoom}
         onDelete=${(id) => { actions.removeRoom(id); setRoomSheet(null); requestAnimationFrame(() => document.querySelector('[data-flip="activity"]')?.focus()); }}
         onClose=${() => setRoomSheet(null)} />`}
