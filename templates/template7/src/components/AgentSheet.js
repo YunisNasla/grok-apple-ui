@@ -146,6 +146,8 @@ export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
   const set = (k) => (e) => put({ [k]: e.currentTarget.value });
 
   useEffect(() => { ref.current.showModal(); }, []);
+  // The scrollbar's lane (0 for overlay scrollbars): .card-page takes it out of its right padding, so nothing shifts.
+  useEffect(() => { const el = pageRef.current; el.style.setProperty('--gutter', el.offsetWidth - el.clientWidth + 'px'); }, []);
   useEffect(() => { pageRef.current.scrollTop = 0; }, [page]);
 
   const go = (id, kbd) => { setInstant(kbd); setPage(id); };
@@ -259,7 +261,7 @@ export function AgentSheet({ agent, pinFull, onSave, onDelete, onClose }) {
 
     model: () => html`
       <div class="field">
-        <label for="agent-model">Model</label>
+        <label class="sr-only" for="agent-model">Model</label>
         <${Select} id="agent-model" label="Model" value=${v.model} options=${MODELS} onChange=${(model) => put({ model })} />
         <p class="field-hint">Leave this on “Use default” to follow your global choice.</p>
       </div>
