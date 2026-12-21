@@ -3,9 +3,12 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon, Avatar, PersonAvatar, StatusLine, stopTitle, RoomMark, clock, stamp, isAwaiting } from '../ui.js';
 import { me } from '../data.js';
 
-export function Conversation({ agent, room, agents, messages, typing, detailsOpen, actions }) {
-  const key = agent ? agent.id : 'room:' + room.id;
-  const name = agent ? agent.name : room.name;
+const MANAGER = { id: 'manager', name: 'Manager' };
+
+// manager: the Manage agents chat, with the built-in manager. It has no agent record, no Details and no name over its messages.
+export function Conversation({ agent, room, manager, agents, messages, typing, detailsOpen, actions }) {
+  const key = agent ? agent.id : manager ? 'manager' : 'room:' + room.id;
+  const name = agent ? agent.name : manager ? 'Manage agents' : room.name;
   const scroller = useRef(null);
   const [ready, setReady] = useState(false);
 
@@ -17,10 +20,10 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
   }, [messages.length, typing]);
 
   // Stop replaces Send while anything here is working: this agent's run or reply, or any running agent in the room.
-  const runningIds = agent ? [] : agents.filter((a) => !a.deleted && a.status === 'running' && room.members.includes(a.id)).map((a) => a.id);
-  const busy = agent ? agent.status === 'running' || typing === key : runningIds.length > 0;
-  const stop = () => (agent ? actions.stop(agent.id) : actions.stopAll(key, runningIds));
-  const sender = (id) => (id === 'me' ? me : agents.find((a) => a.id === id));
+  const runningIds = !room ? [] : agents.filter((a) => !a.deleted && a.status === 'running' && room.members.includes(a.id)).map((a) => a.id);
+  const busy = agent ? agent.status === 'running' || typing === key : manager ? typing === key : runningIds.length > 0;
+  const stop = () => (agent ? actions.stop(agent.id) : manager ? actions.stop(key) : actions.stopAll(key, runningIds));
+  const sender = (id) => (id === 'me' ? me : id === 'manager' ? MANAGER : agents.find((a) => a.id === id));
   // An approval card still waiting on you (state null) puts the header in "Awaiting approval".
   const awaiting = !!agent && isAwaiting(messages);
   // A time header goes before any row that comes more than an hour after the last timed row.
@@ -35,15 +38,18 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
     <div class="conversation">
       <div class="thread" ref=${scroller} data-ready=${ready}>
         <header class="toolbar">
-          ${agent ? html`<${Avatar} agent=${agent} size=${36} />` : html`<${RoomMark} cls="big" />`}
+          ${agent ? html`<${Avatar} agent=${agent} size=${36} />`
+            : manager ? html`<span class="side-icon big"><${Icon} name="settings-2" /></span>`
+            : html`<${RoomMark} cls="big" />`}
           <div class="toolbar-title">
             <h1>${name}</h1>
             ${agent
               ? html`<${StatusLine} agent=${agent} live header awaiting=${awaiting} />`
+              : manager ? html`<p class="status-line">Set up, edit and audit your agents</p>`
               : html`<p class="status-line">${room.members.map((m) => { const s = sender(m); return s.icon ? s.name : s.name.split(' ')[0]; }).join(', ')}</p>`}
           </div>
           <div class="toolbar-actions">
-            <button class="icon-btn has-tip" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen} aria-label="Details"><${Icon} name="panel-right" size=${18} /><span class="tip" aria-hidden="true">Details</span></button>
+            ${!manager && html`<button class="icon-btn has-tip" onClick=${actions.toggleDetails} aria-pressed=${detailsOpen} aria-label="Details"><${Icon} name="panel-right" size=${18} /><span class="tip" aria-hidden="true">Details</span></button>`}
             ${agent && (agent.status === 'running'
               ? html`<button key="stop" class="btn pill swap" onClick=${() => actions.stop(agent.id)}
                   title=${stopTitle(agent)}>Stop</button>`
@@ -55,14 +61,14 @@ export function Conversation({ agent, room, agents, messages, typing, detailsOpe
           ${rows.map(({ m, i, header, first }) => html`
             ${header && html`<li key=${'day' + i} class="day">${stamp(m.at)}</li>`}
             <${Message} key=${i} m=${m} i=${i} first=${first}
-              sender=${m.from && sender(m.from)} thread=${key} agent=${agent} actions=${actions} />`)}
+              sender=${m.from && sender(m.from)} solo=${!room} thread=${key} agent=${agent} actions=${actions} />`)}
           ${typing === key && html`
             <li class="thinking" data-tint=${agent?.tint} aria-live="polite">
-              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${name} is thinking</span>
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${manager ? 'Thinking' : `${name} is thinking`}</span>
             </li>`}
         </ol>
       </div>
-      <${Composer} key=${key} name=${name} tint=${agent?.tint} isRoom=${!agent} ready=${ready} busy=${busy} onStop=${stop} onSend=${(text) => actions.send(key, text)} />
+      <${Composer} key=${key} name=${name} placeholder=${manager ? 'Ask to set up, edit or audit agents' : null} tint=${agent?.tint} isRoom=${!!room} audit=${!!manager} ready=${ready} busy=${busy} onStop=${stop} onSend=${(text) => actions.send(key, text)} />
     </div>`;
 }
 
@@ -80,13 +86,13 @@ function Text({ text }) {
   });
 }
 
-function Message({ m, i, first, sender, thread, agent, actions }) {
+function Message({ m, i, first, sender, solo, thread, agent, actions }) {
   if (m.event) return html`<li class="event">${m.event}</li>`;
   if (m.new) return html`<li class="new-divider"><span>New</span></li>`;
   if (!m.from) return null; // a time-only row: its header is all it shows
   if (m.from === 'me') return html`<li class="msg mine" data-first=${first} data-tint=${agent?.tint}><div class="bubble"><${Text} text=${m.text} /></div><span class="sr-only">sent ${clock(m.at)}</span></li>`;
   const isAgent = !!sender.icon;
-  const solo = !!agent; // one agent in the chat: no picture, name or time over its messages
+  // solo: one agent (or the manager) in the chat: no picture, name or time over its messages
   return html`
     <li class=${solo ? 'msg solo' : 'msg'} data-first=${first}>
       ${!solo && (first ? (isAgent ? html`<${Avatar} agent=${sender} size=${30} />` : html`<${PersonAvatar} person=${sender} size=${30} />`) : html`<span></span>`)}
@@ -150,7 +156,7 @@ function Approval({ a, id, onAnswer }) {
 const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'; // --ease-out in tokens.css
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Composer({ name, tint, isRoom, ready, busy, onStop, onSend }) {
+function Composer({ name, placeholder, tint, isRoom, audit, ready, busy, onStop, onSend }) {
   const [text, setText] = useState('');
   const file = useRef(null);
   const input = useRef(null);
@@ -195,8 +201,9 @@ function Composer({ name, tint, isRoom, ready, busy, onStop, onSend }) {
       <div class="composer-box" ref=${box}>
         <input type="file" ref=${file} hidden onChange=${attach} />
         <button type="button" class="attach" disabled=${busy} onClick=${() => file.current.click()} aria-label="Attach a file" title="Attach a file"><${Icon} name="plus" /></button>
-        <label class="sr-only" for="composer-input">Message ${name}</label>
-        <textarea id="composer-input" ref=${input} rows="1" placeholder="Message ${name}" value=${text}
+        ${audit && html`<button type="button" class="composer-tool has-tip" disabled=${busy} onClick=${() => onSend('/audit')} aria-label="Audit"><${Icon} name="shield-check" /><span class="tip" aria-hidden="true">Audit</span></button>`}
+        <label class="sr-only" for="composer-input">${placeholder || `Message ${name}`}</label>
+        <textarea id="composer-input" ref=${input} rows="1" placeholder=${placeholder || `Message ${name}`} value=${text}
           onInput=${(e) => setText(e.currentTarget.value)}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) submit(e); }}></textarea>
         <button class="send" type=${busy ? 'button' : 'submit'} data-busy=${busy} disabled=${!busy && !text.trim()}

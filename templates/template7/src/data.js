@@ -231,6 +231,12 @@ export const threads = {
   standup: [
     { from: 'standup', at: ago(0, 9, 32), text: 'Notes from today\'s standup are saved to Team Notes in SharePoint.\n- Thermal vac slot moved to 1:00 PM. Owner: Priya.\n- Range safety brief draft due Thursday. Owner: Jordan.\n- Harness rework parts arrive Monday. Owner: Sam.' },
   ],
+  // Manage agents: the built-in manager's chat (no agent of its own, so no name or avatar over its messages).
+  manager: [
+    { from: 'me', at: ago(0, 8, 50), text: 'Make Jira Sweeper run every 2 hours on weekdays.' },
+    { from: 'manager', at: ago(0, 8, 50), text: 'Done. Jira Sweeper\'s schedule is updated.',
+      checks: [['Every 2 hours', 'from 8:00 AM to 6:00 PM'], ['Weekdays', 'Monday to Friday'], ['Next run', 'today at 10:00 AM']] },
+  ],
   'room:launch': [
     { from: 'me', at: ago(1, 15, 12), text: 'Can the morning brief include the range safety update from now on? It lands in #launch-ops around 7 AM.' },
     { new: true },
@@ -240,6 +246,17 @@ export const threads = {
     { from: 'contracts', at: ago(13, 11, 4), text: 'Vendor 7 sent the renewed MSA. It is in the Contracts folder.' },
     { from: 'me', at: ago(13, 11, 30), text: 'Thanks, I\'ll check the lead times with Ops.' },
   ],
+};
+
+// The manager's demo reply to Audit.
+export const audit = {
+  text: 'I checked all your agents. Four need a look.',
+  card: { title: 'Audit · 10 agents', rows: [
+    ['Contract Reader', 'Last run failed: Vendor 7 MSA.pdf was open in another program.'],
+    ['Teams Digest', 'Schedule paused for 4 days.'],
+    ['Telemetry Watch', 'Asked for DuckDB, which isn\'t connected yet.'],
+    ['Timesheet Helper', 'No runs in 2 weeks. Delete it, or give it a schedule?'],
+  ] },
 };
 
 // Activity: agent results, newest first.

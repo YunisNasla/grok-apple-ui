@@ -162,6 +162,10 @@ export function Sidebar({ agents, threads, rooms, view, theme, actions }) {
           <span class="side-icon"><${Icon} name="activity" /></span>
           <span class="side-name">Activity</span>
         </a>
+        <a class="side-row" href="#" data-flip="manager" aria-current=${view.kind === 'manager' ? 'page' : null} title="Manage agents" onClick=${go({ kind: 'manager' })}>
+          <span class="side-icon"><${Icon} name="settings-2" /></span>
+          <span class="side-name">Manage agents</span>
+        </a>
 
         <div class="side-head" data-flip="rooms-head">
           <h2>Rooms</h2>

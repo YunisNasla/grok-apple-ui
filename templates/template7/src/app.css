@@ -250,7 +250,9 @@ html[data-ready] .details .routine-sub {
 @media (hover: hover) { .side-row:not([aria-current]):hover { background: var(--color-sidebar-hover); } }
 :is(.agent-row, .room-row) { height: auto; min-height: 48px; padding: 6px 8px; }
 /* The gap between stacked items belongs to the item after it, so the pointer never drops into dead space. */
+.side-row + .side-row { margin-top: 2px; } /* Activity, Manage agents: the lists' 2px gap */
 .sidebar ul:not(.pinned) li + li > .side-row::before,
+.side-row + .side-row::before,
 .card-tabs [role="tab"] + [role="tab"]::before,
 .time-opt + .time-opt::before { content: ""; position: absolute; inset: -2px 0 auto; height: 2px; }
 .pinned li + li > .pin::before { content: ""; position: absolute; inset: 0 auto 0 -4px; width: 4px; }
@@ -445,6 +447,20 @@ html[data-ready] .details .routine-sub {
 .composer-box[data-stack="true"] { row-gap: 9px; }
 .composer-box[data-stack="true"] textarea { padding: 0 4px; min-height: 0; }
 .composer-box .attach { grid-area: attach; }
+/* Manage agents: an Audit circle beside Send, the + button's shape and fill, named by a tip above it. */
+.composer-box:has(.composer-tool) { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "attach text tool send"; }
+.composer-box:has(.composer-tool)[data-stack="true"] { grid-template-areas: "text text text text" "attach . tool send"; }
+.composer-tool {
+  grid-area: tool; width: 32px; height: 32px; flex: none; border-radius: 50%;
+  display: inline-grid; place-items: center; --tip-from: -50% 4px;
+  background: var(--color-bg-tertiary); color: var(--color-text-tertiary); /* the resting Send arrow's grey, its neighbour */
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-out), opacity var(--duration-medium) var(--ease-out);
+}
+.composer-tool:disabled { opacity: 0.42; } /* as .btn: it already rests in the light grey, so it fades while a reply is on */
+.composer-tool:active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) { .composer-tool:hover:not(:disabled) { background: var(--color-bg-active); color: var(--color-text); } }
+.composer-tool .tip { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
 .composer-box .send { grid-area: send; }
 .composer textarea {
   grid-area: text; min-width: 0; min-height: 32px; max-height: 200px; padding: 6px 0;
@@ -1111,7 +1127,7 @@ html[data-rail] {
   .spinner { animation: none; }
   .draft { transition-property: opacity; }
   .btn.ghost svg { transition: none; }
-  .btn:active:not(:disabled), .send:active:not(:disabled), .icon-btn:active { transform: none; }
+  .btn:active:not(:disabled), .send:active:not(:disabled), .icon-btn:active, .composer-tool:active:not(:disabled) { transform: none; }
   .thread[data-ready="true"] :is(.msg, .day, .event, .thinking) { @starting-style { opacity: 0; transform: none; } }
   html[data-ready] .toolbar .status-text { @starting-style { opacity: 0; filter: blur(2px); transform: none; } }
   .sheet { @starting-style { opacity: 0; transform: none; } }

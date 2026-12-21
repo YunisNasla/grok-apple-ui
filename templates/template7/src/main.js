@@ -77,7 +77,11 @@ function App() {
     send(key, text) {
       post(key, { from: 'me', text });
       const agent = agents.find((a) => a.id === key);
-      if (agent) reply(key, 'Got it. I\'ll work on that now and post the result here when it\'s done.');
+      // shortcut: canned demo replies; ask the manager service once it exists.
+      if (key === 'manager' && text.startsWith('/audit')) {
+        setTyping(key);
+        later(key, 1600, () => { setTyping(null); post(key, { from: key, ...demo.audit }); });
+      } else if (agent || key === 'manager') reply(key, 'Got it. I\'ll work on that now and post the result here when it\'s done.');
     },
     approve(key, i, choice) {
       const a = threads[key][i].approval;
@@ -108,6 +112,7 @@ function App() {
       cancel(id);
       if (typing === id) setTyping(null);
       const a = agents.find((x) => x.id === id);
+      if (!a) return post(id, { event: `Stopped by you, ${now()}` }); // the manager's chat: only its reply to stop
       patchAgent(id, { status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null });
       // Say the schedule survives, so Stop isn't mistaken for Pause.
       const still = !isManual(a) && a.next && !a.wasPaused
@@ -209,6 +214,8 @@ function App() {
         ${view.kind === 'welcome' ? html`<${Welcome} actions=${actions} />`
           : view.kind === 'activity'
           ? html`<${Activity} agents=${live} items=${items} actions=${actions} />`
+          : view.kind === 'manager'
+          ? html`<${Conversation} key="manager" manager agents=${agents} messages=${threads.manager || []} typing=${typing} actions=${actions} />`
           : html`<${Conversation} key=${view.kind + view.id} agent=${agent} room=${room} agents=${agents}
               messages=${threads[agent ? agent.id : 'room:' + room.id] || []} typing=${typing}
               detailsOpen=${showDetails && !details.closing} actions=${actions} />`}
