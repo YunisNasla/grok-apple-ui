@@ -7,7 +7,7 @@ export function Details({ agent, room, agents, actions, closing }) {
   return html`
     <aside class="details" aria-label="Details" data-closing=${closing || null}>
       <h2 class="sr-only">Details</h2>
-      ${agent ? html`<${AgentDetails} agent=${agent} actions=${actions} />` : html`<${RoomDetails} room=${room} agents=${agents} />`}
+      ${agent ? html`<${AgentDetails} agent=${agent} actions=${actions} />` : html`<${RoomDetails} room=${room} agents=${agents} actions=${actions} />`}
     </aside>`;
 }
 
@@ -75,12 +75,16 @@ function AgentDetails({ agent: a, actions }) {
     </div>`;
 }
 
-function RoomDetails({ room, agents }) {
+function RoomDetails({ room, agents, actions }) {
   const member = (id) => (id === 'me' ? { ...me, name: me.name + ' (you)' } : agents.find((a) => a.id === id));
   return html`
     <div class="details-body">
       <div class="identity">
-        <${RoomMark} cls="huge" size=${24} />
+        <button type="button" class="avatar-hit has-tip" aria-label="Edit room" onClick=${() => actions.editRoom(room)}>
+          <${RoomMark} cls="huge" size=${24} />
+          <span class="avatar-pencil" aria-hidden="true"><${Icon} name="pencil" size=${20} /></span>
+          <span class="tip" aria-hidden="true">Edit room</span>
+        </button>
         <h3>${room.name}</h3>
         <p class="description">${room.members.length} members</p>
       </div>

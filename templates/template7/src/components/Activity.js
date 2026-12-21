@@ -4,11 +4,11 @@ import { Avatar } from '../ui.js';
 
 const FILTERS = [
   ['all', 'All', () => true],
-  ['needs', 'Needs you', (i) => i.needsYou],
+  ['needs', 'Awaiting approval', (i) => i.needsYou],
   ['failed', 'Failed', (i) => i.failed],
 ];
 const EMPTY = {
-  needs: ['Nothing needs you', 'Results that ask for a reply or a decision show up here.'],
+  needs: ['Nothing awaiting approval', 'Results that ask for a reply or a decision show up here.'],
   failed: ['No failed runs', 'When a run fails, it shows up here with the reason.'],
   all: ['No results yet', 'Each agent posts its results here after a run.'],
 };
@@ -47,7 +47,7 @@ export function Activity({ agents, items, actions }) {
                         <span class="activity-agent">${a.name}</span>
                         <span class="activity-title" data-tone=${i.failed ? 'danger' : null}>${i.title}</span>
                       </span>
-                      ${i.needsYou && html`<span class="tag">Needs you</span>`}
+                      ${i.needsYou && html`<span class="tag">Awaiting approval</span>`}
                       ${i.failed && html`<span class="tag" data-tone="danger">Failed</span>`}
                       <time>${i.at}</time>
                     </button>

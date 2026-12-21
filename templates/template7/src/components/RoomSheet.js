@@ -24,12 +24,14 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
   const [hopError, setHopError] = useState('');
   const [closing, setClosing] = useState(false);
   const close = (after = onClose) => { if (closing) return; setClosing(true); setTimeout(after, 140); };
+  const blocked = !room && !agents.length; // a room needs at least one agent to work with
   const toggle = (id) => setMembers(members.includes(id) ? members.filter((m) => m !== id) : [...members, id]);
 
   useEffect(() => { ref.current.showModal(); }, []);
 
   const submit = (e) => {
     e.preventDefault();
+    if (blocked) return;
     const n = name.trim();
     const taken = rooms.some((r) => r.id !== room?.id && r.name.trim().toLowerCase() === n.toLowerCase());
     const err = !n ? 'Give the room a name' : taken ? 'A room with this name already exists' : '';
@@ -49,6 +51,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
         </header>
 
         <div class="sheet-body">
+          ${blocked && html`<div class="callout"><${Icon} name="info" /><p>Create an agent before creating a room.</p></div>`}
           <div class="field">
             <label for="room-name">Room name</label>
             <input id="room-name" autofocus value=${name} onInput=${(e) => { setName(e.currentTarget.value); setError(''); }}
@@ -103,7 +106,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
         <footer class="sheet-foot">
           ${room && html`<button type="button" class="btn danger" ref=${delRef} onClick=${() => setConfirming(true)}><${Icon} name="trash-2" size=${14} />Delete room</button>`}
           <button type="button" class="btn soft" onClick=${() => close()}>Cancel</button>
-          <button type="submit" class="btn ink">${room ? 'Save' : 'Create room'}</button>
+          <button type="submit" class="btn ink" disabled=${blocked}>${room ? 'Save' : 'Create room'}</button>
         </footer>
       </form>
     </dialog>
