@@ -593,7 +593,7 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 [data-theme="dark"] .avatar-hit .side-icon { --dim: #0c0c0c; } /* 40% of #1f1f1f */
 .avatar-hit .side-icon svg { transition: opacity var(--duration-fast) var(--ease-out); }
 .avatar-pencil { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
-/* A small label pill for an icon-only control (Edit agent, Search, New, Details): it waits 250ms (these get clicked
+/* A small label pill for an icon-only control (Edit agent, Search, New, Details): it waits 400ms (these get clicked
    often, so it only shows when someone pauses on one), then grows out of
    the control over 200ms ease-out; it leaves in 150ms. Below the control by default; the control can move it with
    --tip-from / --tip-to (its hidden and shown translate) plus its own top/left. z-index 3 clears the sticky chat header (2). */
@@ -607,13 +607,13 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 }
 .avatar-hit { --tip-from: -50% 4px; }
 .avatar-hit .tip { top: auto; bottom: calc(100% + 3px); transform-origin: bottom center; }
-.has-tip:focus-visible > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 250ms; }
+.has-tip:focus-visible > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 400ms; }
 .avatar-hit:focus-visible .avatar { filter: brightness(0.4); }
 .avatar-hit:focus-visible .side-icon { background: var(--dim); }
 .avatar-hit:focus-visible .avatar-pencil { opacity: 1; }
 .avatar-hit:focus-visible .side-icon svg { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
-  .has-tip:hover > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 250ms; }
+  .has-tip:hover > .tip { opacity: 1; scale: 1; translate: var(--tip-to, -50% 0); transition-duration: 200ms; transition-delay: 400ms; }
   .avatar-hit:hover .avatar { filter: brightness(0.4); }   /* Grok dims to about 35–40% */
   .avatar-hit:hover .side-icon { background: var(--dim); }
   .avatar-hit:hover .avatar-pencil { opacity: 1; }
