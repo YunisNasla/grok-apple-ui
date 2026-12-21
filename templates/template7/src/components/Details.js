@@ -39,7 +39,7 @@ function AgentDetails({ agent: a, actions }) {
       <section>
         <h4 class="group-title">Schedule</h4>
         <div class="group">
-          ${isManual(a) ? html`<div><${Icon} name="clock" /><span>Only when you start it</span></div>` : html`
+          ${isManual(a) ? html`<div class="muted">None yet</div>` : html`
             <label class="routine">
               <${Icon} name="clock" />
               <span class="toggle-text">
