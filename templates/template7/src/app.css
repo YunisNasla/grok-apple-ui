@@ -214,7 +214,21 @@ html[data-ready] .details .routine-sub {
 /* Grok's top-right round buttons: the Share pill's look as a 36px circle. */
 .side-top { display: flex; justify-content: flex-end; gap: 15px; margin: 0 8px 12px 0; }
 .btn.pill.side-round { width: 36px; height: 36px; min-width: 0; padding: 0; color: var(--color-text); }
-.side-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.side-scroll { flex: 1; overflow-y: auto; min-height: 0; scroll-padding-top: 31px; } /* a row reached by keyboard stops below the fade */
+/* Scrolled rows dissolve into the ground under Search and New, as in Grok Bot (a straight fade, 31px). It grows
+   down from the edge over the first 16px of scrolling: none at rest, and no hard line even
+   when the list barely scrolls. z-index: over the avatars (1), under the tips (3). */
+.side-scroll::before {
+  content: ""; display: block; position: sticky; top: 0; z-index: 2; height: 31px; margin-bottom: -31px;
+  background: linear-gradient(var(--color-sidebar-tint), transparent); pointer-events: none; transform: scaleY(0); transform-origin: top;
+}
+@supports (animation-timeline: scroll()) {
+  .side-scroll::before { animation: side-fade linear both; animation-timeline: scroll(); animation-range: 0 16px; }
+}
+/* Chrome holds the last frame when a scrolled list stops needing to scroll (window enlarged, agent deleted): drop it there. */
+.side-scroll { container-type: scroll-state; }
+@container not scroll-state(scrollable: top) { .side-scroll::before { animation: none; } }
+@keyframes side-fade { to { transform: none; } }
 .sidebar .pinned { grid-template-columns: repeat(var(--n), calc((100% - 8px) / 3)); justify-content: center; gap: 4px; margin-bottom: 12px; }
 .pin {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -1129,7 +1143,7 @@ html[data-rail] {
      and New. The scrollbar is see-through until the pointer is over the list, then sits against the chat's edge. */
   .side-scroll { margin-inline: -13px; scrollbar-gutter: stable both-edges; scrollbar-color: transparent transparent; }
   .side-scroll:hover { scrollbar-color: var(--color-bg-active) transparent; } /* the app's scrollbar colour (top of file) */
-  .side-scroll > * { width: 70px; margin-inline: auto; } /* the 70px under Search and New (96 − 2 × 13) */
+  .side-scroll > *, .side-scroll::before { width: 70px; margin-inline: auto; } /* the 70px under Search and New (96 − 2 × 13) */
   .sidebar .pinned { grid-template-columns: 1fr; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-sidebar-separator); }
   .pin { padding: 6px; }
   .pinned li + li > .pin::before { inset: -4px 0 auto; width: auto; height: 4px; }
