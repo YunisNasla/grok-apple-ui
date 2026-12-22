@@ -170,7 +170,7 @@ export function AgentSheet({ agent, draft, handoff, pinFull, onSave, onDelete, o
       requestAnimationFrame(() => ref.current.querySelector('#agent-name').focus());
       return;
     }
-    // Only the sheet's own fields go back: `v` copied the agent when the sheet opened, and its status, runs etc. may be stale now.
+    // Only the sheet's own fields go back: `v` copied the agent when the sheet opened, and its status etc. may be stale now.
     const fields = Object.fromEntries(Object.keys(BLANK).map((k) => [k, v[k]]));
     for (const [k] of NUMBERS) fields[k] = clamp(k, v[k]);
     const values = { ...fields, id: agent?.id, name, description: v.description.trim(), instructions: v.instructions.trim(), task: v.task.trim() };

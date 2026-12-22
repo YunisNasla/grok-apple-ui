@@ -626,13 +626,8 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .identity h3 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-regular); }
 .description { color: var(--color-text-secondary); }
 .details .group > * { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-.details dl.group > div { justify-content: space-between; }
-.details .group dd { color: var(--color-text-secondary); text-align: right; }
-.details .group dd[data-tone="danger"] { color: var(--color-text-danger); }
 .details .group svg { color: var(--color-text-secondary); flex: none; }
-.details .runs > div:has(dd) dt { display: flex; align-items: center; gap: 8px; }
-.details .runs > div:has(dd) dt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-success); }
-.details .runs > div:has(dd[data-tone="danger"]) dt::before { background: var(--color-text-danger); }
+.details .folders > li { overflow-wrap: anywhere; } /* a long folder name wraps instead of pushing its access label out */
 /* Schedule: one routine row, like Grok's. The whole row is the switch's label. */
 .details .routine { cursor: pointer; }
 .routine-sub { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-text-secondary); }

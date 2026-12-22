@@ -63,7 +63,6 @@ export const agents = [
     instructions: 'Every weekday, read my unread email and today\'s calendar. List what needs a reply today, with the deadline. Keep it under 150 words. Never send email without my OK.',
     auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '07:30', until: '09:00', next: 'Tomorrow 7:30 AM', last: 'Today 7:30 AM',
     m365: { outlook: 'read_write' }, sources: [],
-    runs: [['Today 7:30 AM', '4 min'], ['Yesterday 7:30 AM', '3 min'], ['Mon 7:30 AM', '3 min']],
   },
   {
     id: 'jira', name: 'Jira Sweeper', icon: 'meteor', tint: 'blue', status: 'idle', pinned: 2,
@@ -71,7 +70,6 @@ export const agents = [
     instructions: 'In SAT-BUS and GND-OPS, find tickets with no update for 30 days. Close the ones marked Done in comments. List the rest for me with one line each.',
     auto: true, days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '16:00', until: '17:00', next: 'Today 4:00 PM', last: 'Yesterday 4:02 PM',
     sources: ['jira'],
-    runs: [['Yesterday 4:00 PM', '6 min'], ['Mon 4:00 PM', '5 min']],
   },
   {
     id: 'telemetry', name: 'Telemetry Watch', icon: 'satellite', tint: 'violet', status: 'idle', pinned: 3,
@@ -79,7 +77,6 @@ export const agents = [
     instructions: 'Each morning, read yesterday\'s thermal vac telemetry. Flag any channel outside its limits, with the time it happened. Never change the archive.',
     auto: true, days: [0, 1, 2, 3, 4, 5, 6], every: 1440, from: '06:00', until: '08:00', next: 'Tomorrow 6:00 AM', last: 'Never',
     sources: [],
-    runs: [],
   },
   {
     id: 'teams', name: 'Teams Digest', icon: 'headset', tint: 'pink', status: 'paused',
@@ -87,7 +84,6 @@ export const agents = [
     instructions: 'Summarize #program-office, #thermal and #launch-ops. Skip bot messages. Mention me only when someone asks me something.',
     auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '12:00', until: '13:00', next: '', last: 'Mon 12:00 PM',
     m365: { teams: 'read_only' }, sources: [],
-    runs: [['Mon 12:00 PM', '2 min'], ['Fri 12:00 PM', '2 min']],
   },
   {
     id: 'contracts', name: 'Contract Reader', icon: 'shades', tint: 'teal', status: 'failed',
@@ -96,7 +92,6 @@ export const agents = [
     instructions: 'Watch Documents\\Contracts. For each new file, list indemnity, liability cap and termination clauses that differ from our standard terms.',
     auto: true, days: [5], every: 1440, from: '09:00', until: '11:00', next: 'Fri 9:00 AM', last: 'Mon 9:00 AM',
     sources: ['contracts'], folders: [{ name: 'Contracts', path: '~/Documents/Contracts', access: 'read' }],
-    runs: [['Mon 9:00 AM', 'Failed'], ['Dec 1 9:00 AM', '7 min']],
   },
   {
     id: 'timesheet', name: 'Timesheet Helper', icon: 'hardhat', tint: 'green', status: 'idle',
@@ -104,7 +99,6 @@ export const agents = [
     instructions: 'Every Friday, draft my timesheet from calendar events, by charge code. Leave it unsubmitted for me to review.',
     auto: true, days: [5], every: 1440, from: '15:00', until: '16:00', next: 'Fri 3:00 PM', last: 'Dec 5 3:00 PM',
     m365: { outlook: 'read_only' }, sources: [],
-    runs: [['Dec 5 3:00 PM', '1 min']],
   },
   {
     id: 'eac', name: 'EAC Tracker', icon: 'jetpack', tint: 'brown', status: 'idle',
@@ -112,7 +106,6 @@ export const agents = [
     instructions: 'Every Monday, pull EAC and EV data for my control accounts. List any with a cost or schedule variance over 10%, with the driver in one line. Don\'t change anything in CAM.',
     auto: true, days: [1], every: 1440, from: '08:00', until: '09:00', next: 'Mon 8:00 AM', last: 'Mon 8:00 AM',
     sources: ['cam'],
-    runs: [['Mon 8:00 AM', '5 min'], ['Dec 8 8:00 AM', '4 min']],
   },
   {
     id: 'po', name: 'PO Chaser', icon: 'ringed', tint: 'ink', status: 'idle',
@@ -120,7 +113,6 @@ export const agents = [
     instructions: 'Each weekday, check open POs for my programs. For any past its promised date, draft a polite expedite email to the supplier contact. Never send without my OK.',
     auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '10:00', until: '11:00', next: 'Tomorrow 10:00 AM', last: 'Today 10:00 AM',
     m365: { outlook: 'read_write' }, sources: ['procurement'],
-    runs: [['Today 10:00 AM', '3 min'], ['Yesterday 10:00 AM', '2 min']],
   },
   {
     id: 'ncr', name: 'NCR Watch', icon: 'wizard', tint: 'green', status: 'running',
@@ -129,7 +121,6 @@ export const agents = [
     instructions: 'Every 4 hours on weekdays, read new NCRs in Manufacturo. Flag any that block an open MO, with the part, the MO and who owns the disposition.',
     auto: true, days: [1, 2, 3, 4, 5], every: 240, from: '08:00', until: '18:00', next: 'Today 4:00 PM', last: 'Today 12:00 PM',
     sources: ['manufacturing'],
-    runs: [['Today 8:00 AM', '6 min'], ['Yesterday 4:00 PM', '5 min']],
   },
   {
     id: 'standup', name: 'Standup Notes', icon: 'moonlet', tint: 'blue', status: 'idle',
@@ -137,7 +128,6 @@ export const agents = [
     instructions: 'After the 9:00 AM standup, read the Teams transcript. Write short notes with each action and its owner, and save them to the team\'s SharePoint folder.',
     auto: true, days: [1, 2, 3, 4, 5], every: 1440, from: '09:30', until: '10:30', next: 'Tomorrow 9:30 AM', last: 'Today 9:30 AM',
     m365: { teams: 'read_only', sharepoint: 'read_write' }, sources: [],
-    runs: [['Today 9:30 AM', '2 min'], ['Yesterday 9:30 AM', '2 min']],
   },
 ];
 

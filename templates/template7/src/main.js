@@ -104,7 +104,7 @@ function App() {
       later(id, 1500, () => patchAgent(id, { doing: 'Reading sources' }));
       later(id, 4500, () => {
         setAgents((list) => list.map((a) => (a.id === id && a.status === 'running'
-          ? { ...a, status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null, last: `Today ${now()}`, runs: [[`Today ${now()}`, '1 min'], ...a.runs] } : a)));
+          ? { ...a, status: a.wasPaused ? 'paused' : 'idle', wasPaused: false, doing: null, last: `Today ${now()}` } : a)));
         post(id, { from: id, text: 'Run finished. Nothing new since my last result.' });
       });
     },
@@ -160,7 +160,7 @@ function App() {
         ? { ...a, ...values, next: a.status === 'paused' || a.wasPaused ? '' : next } : a)));
       else {
         const id = 'agent-' + Date.now();
-        setAgents((list) => [...list, { ...values, id, status: 'idle', next, last: 'Never', runs: [] }]);
+        setAgents((list) => [...list, { ...values, id, status: 'idle', next, last: 'Never' }]);
         setThreads((t) => ({ ...t, [id]: [{ at: Date.now() }] }));
         setView({ kind: 'agent', id });
       }

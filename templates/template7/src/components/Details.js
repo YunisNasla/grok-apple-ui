@@ -60,17 +60,17 @@ function AgentDetails({ agent: a, actions }) {
         </ul>
       </section>
 
+      ${a.folders?.length > 0 && html`
+        <section>
+          <h4 class="group-title">Files & folders</h4>
+          <ul class="group folders" role="list">
+            ${a.folders.map((f) => html`<li key=${f.path} title=${f.path}><${Icon} name="folder" />${f.name}<span class="muted push">${f.access === 'write' ? 'Read and write' : 'Read only'}</span></li>`)}
+          </ul>
+        </section>`}
+
       <section>
         <h4 class="group-title">Instructions</h4>
         <p class="group instructions">${a.instructions || 'No instructions yet.'}</p>
-      </section>
-
-      <section>
-        <h4 class="group-title">Recent runs</h4>
-        <dl class="group runs">
-          ${a.runs.length === 0 && html`<div><dt class="muted">No runs yet</dt></div>`}
-          ${a.runs.map(([when, result]) => html`<div><dt>${when}</dt><dd data-tone=${result === 'Failed' ? 'danger' : null}>${result}</dd></div>`)}
-        </dl>
       </section>
     </div>`;
 }
