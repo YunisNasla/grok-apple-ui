@@ -110,9 +110,9 @@ html[data-resizing]:not([data-snap]) .app { transition: none; }
 .dot[data-status="idle"] { display: none; }
 .dot[data-status="running"] { background: var(--color-dot-success); }
 .dot[data-status="failed"] { background: var(--color-dot-danger); }
-/* Header states: Ready (steady green), Running task (green, blinking), Awaiting approval (the Approve button's blue). */
+/* Header states: Ready (steady green), Running task (green, blinking), Awaiting approval (amber, like its words; blue is for new items and buttons). */
 .dot[data-status="ready"] { background: var(--color-dot-success); }
-.dot[data-status="awaiting"] { background: var(--color-dot-info); } /* system blue, brighter than the Approve fill so it pops beside the green and red */
+.dot[data-status="awaiting"] { background: var(--color-waiting); }
 .dot[data-status="paused"] { background: #8f8f8f; } /* solid: it sits over the avatar, so a see-through grey would pick up its colours */
 [data-theme="dark"] .dot[data-status="paused"] { background: #656565; }
 :is(.toolbar, .pin-avatar, .row-avatar) .dot { transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-standard); }
@@ -234,6 +234,20 @@ html[data-ready] .details .routine-sub {
   .side-row:not([aria-current]):hover { --dot-ring: color-mix(in srgb, var(--color-sidebar-tint), #0a0a0a 4%); }
   [data-theme="dark"] .side-row:not([aria-current]):hover { --dot-ring: color-mix(in srgb, var(--color-sidebar-tint), #fff 5%); }
 }
+/* New items you haven't seen: a number at a full row's right end, or on the avatar's top-right corner (pinned tiles, the
+   icon rail). The bottom-right corner stays the state dot's. Display is held through the exit so the text beside it widens only once it's gone. */
+.count {
+  flex: none; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full);
+  background: var(--color-fill-accent); color: var(--color-fill-accent-ink);
+  font-size: 11px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; /* below the 13px caption on purpose: at 13 semibold the pill looked bulky */
+  transition: opacity var(--duration-medium) var(--ease-out), scale var(--duration-medium) var(--ease-out);
+}
+.count[data-on="false"] {
+  display: none; opacity: 0; scale: 0.9;
+  transition: opacity var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out), display var(--duration-fast) allow-discrete;
+}
+html[data-ready] .count[data-on="true"] { @starting-style { opacity: 0; scale: 0.9; } }
+.pin-avatar .count { position: absolute; top: -1px; left: calc(100% - 13px); box-shadow: 0 0 0 2px var(--dot-ring, var(--color-sidebar-tint)); }
 .pin-name { max-width: 100%; font-size: var(--text-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) {
   .pin:not([aria-current]):hover { background: var(--color-sidebar-hover); }
@@ -353,15 +367,15 @@ html[data-ready] .details .routine-sub {
 .result-card dl > div { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 0.5px solid var(--color-divider); }
 .result-card dl > div:first-child { border-top: 0; }
 .result-card dd { color: var(--color-text-secondary); }
-/* The card that waits on you. Wash and label follow its state: blue while it needs you or is running,
-   green once done, red if it failed, grey if denied. --state is a registered colour (@property at the end of
+/* The card that waits on you. Wash and label follow its state: orange while it needs you,
+   green once approved (sending included), red if it failed, grey if denied. --state is a registered colour (@property at the end of
    this file) so both fade between states; a gradient alone can't transition. */
 .approval {
-  --state: var(--color-text-accent); /* its label is text: the text blue (same as the fill in light) */
+  --state: var(--color-waiting);
   align-self: flex-start; width: min(440px, 100%); position: relative; overflow: hidden; isolation: isolate;
   transition: --state var(--duration-medium) var(--ease-out);
 }
-.approval[data-state="approved"] { --state: var(--color-text-success); }
+.approval:is([data-state="sending"], [data-state="approved"]) { --state: var(--color-text-success); }
 .approval[data-state="failed"] { --state: var(--color-text-danger); }
 .approval[data-state="denied"] { --state: var(--color-text-tertiary); }
 .approval::after {
@@ -532,17 +546,26 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .group > * + * { border-top: 0.5px solid var(--color-divider); }
 .activity-row {
   width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
-  padding: 10px 12px; text-align: left;
+  padding: 10px 24px 10px 12px; text-align: left;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .activity-row:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { .activity-row:hover { background: var(--color-bg-hover); } }
+/* A new row: a dot on the avatar's top-right corner, where the sidebar's counts sit. */
+.activity-avatar { position: relative; display: block; }
+.activity-avatar .dot { position: absolute; top: -3px; right: -5px; width: 8px; height: 8px; background: var(--color-dot-info); box-shadow: 0 0 0 2px var(--dot-ring, var(--color-surface)); }
+@media (hover: hover) {
+  .activity-row:hover { --dot-ring: color-mix(in srgb, var(--color-surface), #0a0a0a 4%); }
+  [data-theme="dark"] .activity-row:hover { --dot-ring: color-mix(in srgb, var(--color-surface), #fff 6%); }
+}
 .activity-text { display: grid; min-width: 0; }
 .activity-agent { font-size: var(--text-caption); color: var(--color-text-secondary); }
 .activity-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.activity-row time { font-size: var(--text-caption); color: var(--color-text-secondary); }
-.tag { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-text-accent); }
+.activity-row time { grid-column: 4; font-size: var(--text-caption); color: var(--color-text-secondary); }
+.tag { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-waiting); }
 [data-tone="danger"] { color: var(--color-text-danger); }
+[data-tone="success"] { color: var(--color-text-success); }
+[data-tone="muted"] { color: var(--color-text-secondary); }
 .empty { text-align: center; padding: 96px 24px; }
 .empty h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); margin-bottom: 8px; }
 .empty p { color: var(--color-text-secondary); }
@@ -1112,6 +1135,8 @@ html[data-rail] {
   .pinned li + li > .pin::before { inset: -4px 0 auto; width: auto; height: 4px; }
   .pin-avatar .avatar { width: 44px; height: 44px; }
   .side-row { justify-content: center; padding-inline: 0; }
+  .side-row .count { position: absolute; z-index: 1; top: 5px; left: calc(50% + 9px); box-shadow: 0 0 0 2px var(--dot-ring, var(--color-sidebar-tint)); }
+  .side-row[data-flip="activity"] .count { top: 4px; left: calc(50% + 6px); } /* its icon is 18px, not 44 */
   /* Sections 16px apart. Room rows drop to the Activity row's 38px (same 18px icon) so rooms sit as close as the
      agents do and the 16px still reads as a break. */
   .side-head { justify-content: center; min-height: 0; padding: 8px 0; }
@@ -1148,6 +1173,8 @@ html[data-rail] {
   .segmented::before, .app { transition: none; }
   .dots i, :is(.toolbar, .pin-avatar, .row-avatar) .dot { animation: none; }
   .pin:active { scale: 1; }
+  .count[data-on="false"] { scale: 1; }
+  html[data-ready] .count[data-on="true"] { @starting-style { opacity: 0; scale: 1; } }
   .menu { @starting-style { opacity: 0; scale: 1; } }
   .nav-indicator, .switch::before { transition: none; }
   .card-page-inner, :is(.reveal, .row-select, .folder-list > li, .folder-list, .folder-empty) { @starting-style { opacity: 0; translate: none; } }

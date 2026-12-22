@@ -26,6 +26,7 @@ function App() {
   const [agents, setAgents] = useState(fresh ? [] : demo.agents);
   const [threads, setThreads] = useState(fresh ? {} : demo.threads);
   const [rooms, setRooms] = useState(fresh ? [] : demo.rooms);
+  const [activity, setActivity] = useState(demo.activity);
   const [view, setView] = useState(fresh ? { kind: 'welcome' } : { kind: 'agent', id: 'brief' });
   // Third pane: open where it fits beside the chat. Below 1180px it would cover the chat (app.css), so it starts
   // closed there and closes when the window narrows; the Details button can still open it over the chat.
@@ -70,8 +71,10 @@ function App() {
   };
 
   const actions = {
+    // Seen: one Activity row clears only itself (next.item); opening an agent any other way clears all of its items.
     open(next) {
       setView(next);
+      if (next.kind === 'agent') setActivity((list) => list.map((i) => (i.unread && (next.item ? i.id === next.item : i.agent === next.id) ? { ...i, unread: false } : i)));
       if (next.kind === 'room') setRooms((rs) => rs.map((r) => (r.id === next.id ? { ...r, unread: 0 } : r)));
     },
     send(key, text) {
@@ -204,16 +207,16 @@ function App() {
   const room = view.kind === 'room' ? rooms.find((r) => r.id === view.id) : null;
   const showDetails = details.open && !!(agent || room);
   const live = agents.filter((a) => !a.deleted);
-  const items = demo.activity.filter((i) => live.some((a) => a.id === i.agent));
+  const items = activity.filter((i) => live.some((a) => a.id === i.agent));
   const pinFull = live.filter((a) => a.pinned).length >= MAX_PINS;
 
   return html`
     <div class="app" data-details=${showDetails && !details.closing} data-overlay=${overlay || null}>
-      <${Sidebar} agents=${live} threads=${threads} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
+      <${Sidebar} agents=${live} items=${items} threads=${threads} rooms=${rooms} view=${view} theme=${theme} actions=${actions} />
       <main class="main">
         ${view.kind === 'welcome' ? html`<${Welcome} actions=${actions} />`
           : view.kind === 'activity'
-          ? html`<${Activity} agents=${live} items=${items} actions=${actions} />`
+          ? html`<${Activity} agents=${live} items=${items} threads=${threads} actions=${actions} />`
           : view.kind === 'manager'
           ? html`<${Conversation} key="manager" manager agents=${agents} messages=${threads.manager || []} typing=${typing} actions=${actions} />`
           : html`<${Conversation} key=${view.kind + view.id} agent=${agent} room=${room} agents=${agents}

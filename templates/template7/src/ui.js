@@ -76,6 +76,15 @@ export function headerStatus(a, awaiting) {
 export const isAwaiting = (msgs) => !!msgs?.some((m) => m.approval && !m.approval.state);
 export const agentState = (a, msgs) => headerStatus(a, isAwaiting(msgs));
 
+// An Activity row's state, read from the message it's about so it follows your answer: awaiting, approved, denied, failed, connected or null.
+export function itemState(item, threads) {
+  if (item.failed) return 'failed';
+  const { approval, connect } = threads[item.agent]?.[item.msg] ?? {};
+  if (connect) return connect.connected ? 'connected' : 'awaiting';
+  if (approval) return approval.state === 'sending' ? 'approved' : approval.state ?? 'awaiting';
+  return null;
+}
+
 // Keyed by its text, so each change crossfades in (see .status-text in app.css).
 // header: the chat header's state line (headerStatus); otherwise the sidebar's short line.
 export function StatusLine({ agent, live, short, header, awaiting }) {
@@ -104,6 +113,13 @@ export function statusShort(a) {
 }
 
 export const StatusDot = ({ status }) => html`<span class="dot" data-status=${status} aria-hidden="true"></span>`;
+
+// How many new items an agent (or Activity) has. Stays mounted at zero, holding its last number while it fades out.
+export function Count({ n }) {
+  const last = useRef(n);
+  if (n) last.current = n;
+  return html`<span class="count" data-on=${n > 0}>${last.current > 99 ? '99+' : last.current}<span class="sr-only"> new</span></span>`;
+}
 
 export function formatTime(hhmm) {
   const [h, m] = hhmm.split(':').map(Number);

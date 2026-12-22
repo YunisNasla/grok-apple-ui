@@ -249,16 +249,18 @@ export const audit = {
   ] },
 };
 
-// Activity: agent results, newest first.
+// Activity: agent results, newest first. unread: you haven't opened it or its agent's chat yet (counts in the sidebar).
+// msg: index of the message in the agent's thread that asks for something; the row's tag follows it (itemState in ui.js).
 export const activity = [
-  { id: 'a8', agent: 'po', day: 'Today', at: '10:04 AM', title: 'Expedite note to Vendor 12 is waiting for your OK', needsYou: true },
-  { id: 'a9', agent: 'standup', day: 'Today', at: '9:32 AM', title: 'Standup notes saved to Team Notes' },
-  { id: 'a1', agent: 'brief', day: 'Today', at: '7:34 AM', title: 'Two items need a reply before noon', needsYou: true },
-  { id: 'a2', agent: 'brief', day: 'Today', at: '7:41 AM', title: 'Reply to Ops is waiting for your OK', needsYou: true },
-  { id: 'a3', agent: 'jira', day: 'Yesterday', at: '4:02 PM', title: 'Closed 6 stale tickets, 2 need your call', needsYou: true },
-  { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect DuckDB', needsYou: true },
-  { id: 'a4', agent: 'contracts', day: 'Monday', at: '9:00 AM', title: 'Couldn\'t open Vendor 7 MSA.pdf', failed: true },
+  { id: 'a8', agent: 'po', day: 'Today', at: '10:04 AM', title: 'Expedite note to Vendor 12', msg: 1, unread: true },
+  { id: 'a11', agent: 'po', day: 'Today', at: '10:03 AM', title: 'Two POs are past their promised date', unread: true },
+  { id: 'a9', agent: 'standup', day: 'Today', at: '9:32 AM', title: 'Standup notes saved to Team Notes', unread: true },
+  { id: 'a1', agent: 'brief', day: 'Today', at: '7:34 AM', title: 'Two items need a reply before noon' },
+  { id: 'a2', agent: 'brief', day: 'Today', at: '7:41 AM', title: 'Reply to Ops', msg: 2 },
+  { id: 'a3', agent: 'jira', day: 'Yesterday', at: '4:02 PM', title: 'Closed 6 stale tickets, 2 need your call', msg: 2, unread: true },
+  { id: 'a7', agent: 'telemetry', day: 'Yesterday', at: '8:31 AM', title: 'Wants to connect DuckDB', msg: 1 },
+  { id: 'a4', agent: 'contracts', day: 'Monday', at: '9:00 AM', title: 'Couldn\'t open Vendor 7 MSA.pdf', failed: true, unread: true },
   { id: 'a5', agent: 'teams', day: 'Monday', at: '12:01 PM', title: 'Digest of 3 channels' },
   { id: 'a10', agent: 'eac', day: 'Monday', at: '8:05 AM', title: '3 control accounts over 10% variance' },
-  { id: 'a6', agent: 'timesheet', day: 'December 5', at: '3:01 PM', title: 'Timesheet draft ready, 40 hours', needsYou: true },
+  { id: 'a6', agent: 'timesheet', day: 'December 5', at: '3:01 PM', title: 'Timesheet draft ready, 40 hours' },
 ];
