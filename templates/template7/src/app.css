@@ -74,6 +74,8 @@ html[data-resizing]:not([data-snap]) .app { transition: none; }
 .avatar .speck { fill: var(--rock-shade); }
 .avatar .gear { fill: var(--tint); }
 .avatar .gear-shade { fill: color-mix(in srgb, var(--tint) 74%, #000); }
+/* Black has no darker shade, so the hard hat's ridge and brim go grey; without them it reads as a bowler. */
+[data-theme="light"] .avatar[data-icon="hardhat"][data-tint="ink"] .gear-shade { fill: #6e6e6e; }
 .avatar .eye-white { fill: var(--googly); stroke: var(--rock-shade); stroke-width: 0.5; }
 .avatar :is(.pupil, .dark) { fill: var(--pupil); }
 .avatar .device { fill: var(--device); }
