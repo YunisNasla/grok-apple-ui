@@ -828,7 +828,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 /* Room card (RoomSheet.js): the facilitator is built in, so its first row is greyed and read-only; its model sits
    beneath in the same box, a setting of the facilitator rather than a field of its own. */
 .checks label .avatar { flex: none; }
-.facilitator > * { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; }
+.facilitator > * { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .facilitator-id { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
 .facilitator-id .side-icon.big { background: var(--color-surface); }
 .facilitator .row-select { margin: 0 0 0 auto; } /* .field resets margin, so .push alone loses */
