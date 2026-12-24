@@ -61,13 +61,14 @@ def craft(C, S, small=False, plain=False):
         return s + ball(b, 0.082 if not (small or plain) else .13 if small else .1)
     def arm(deg):  # the V: a strut from mid height, a strut from the foot, a box where they meet
         if small: return ''
-        tip = out(deg, A + .56, .03)
+        reach, w1, w2 = (.56, .052, .056) if plain else (.45, .044, .047)  # the twin's arms stay longer, to read at its size
+        tip = out(deg, A + reach, .03)
         a, b = out(deg, A, .03), out(deg, A - .02, -H + .02)
-        s = bar(b, tip, .052, '#59657f', '#c3ccdd') + bar(a, tip, .056, '#8591ad', '#eef2fa')
+        s = bar(b, tip, w1, '#59657f', '#c3ccdd') + bar(a, tip, w2, '#8591ad', '#eef2fa')
         if plain: return s
-        for q in (lerp(a, tip, .93), lerp(b, tip, .93), lerp(b, tip, .06)): s += bar(q, lerp(q, tip if q != lerp(b, tip, .06) else b, .9), .07, '#2b3040')
-        e = .05; o = add(tip, (0, .06, 0))
-        for q, w in ((o, 1), (add(lerp(a, tip, .22), (0, .075, 0)), 1.1)):  # sensor boxes: lit top, mid front, dark side
+        for q in (lerp(a, tip, .93), lerp(b, tip, .93), lerp(b, tip, .06)): s += bar(q, lerp(q, tip if q != lerp(b, tip, .06) else b, .9), .059, '#2b3040')
+        e = .041; o = add(tip, (0, .05, 0))
+        for q, w in ((o, 1), (add(lerp(a, tip, .22), (0, .062, 0)), 1.1)):  # sensor boxes: lit top, mid front, dark side
             k = e * w; B = lambda x, y, z: add(q, (x * k, y * k, z * k))
             s += f([B(-1, -1, 1), B(1, -1, 1), B(1, 1, 1), B(-1, 1, 1)], '#8f9bb6') + f([B(1, -1, 1), B(1, -1, -1), B(1, 1, -1), B(1, 1, 1)], '#eef2fa') + f([B(-1, 1, 1), B(1, 1, 1), B(1, 1, -1), B(-1, 1, -1)], '#cdd5e4')
         return s
@@ -172,7 +173,7 @@ def backdrop(small):
 
 
 def logo(small):
-    body = craft((30.8, 30.5), 30.5, small=True) if small else craft((50, 9.6), 4.4, plain=True) + craft((29.7, 30.2), 21)
+    body = craft((30.8, 30.5), 30.5, small=True) if small else craft((49.5, 10.6), 5.8, plain=True) + craft((29.7, 30.2), 21)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath></defs>'
             f'<g clip-path="url(#tile)">{backdrop(small)}{body}</g></svg>\n')
 
