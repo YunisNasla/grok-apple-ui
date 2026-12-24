@@ -23,11 +23,11 @@
   --color-text-secondary: #0000008c;      /* 4.7:1 */
   --color-text-tertiary: #0000006b;       /* AA-adjusted, 3:1: placeholders, hints, icons only */
   --color-text-accent: #006ceb;           /* AA-adjusted */
-  --color-text-danger: #c0362c;
+  --color-danger: #fb2c3e;                /* Grok Bot's red, the only red, both themes: text, icons, dots, buttons, and the tints mixed from it. 3.8:1 on white, below AA: the user's choice for one vivid red */
+  --color-danger-ink: #ffffff;
   --color-text-success: #18785a;          /* AA-adjusted */
   --color-waiting: #ee8a00;               /* "Awaiting approval", words and dot alike: between system orange (#ff9500) and a warm amber (#d97706). 2.5:1 on white, below AA: the user's choice over a darker one */
   --color-dot-success: #34c759;           /* status dots: full-strength signal colours (no text sits on them, so no AA darkening) */
-  --color-dot-danger: #ff3b30;
   --color-dot-info: #007aff;              /* new, unseen */
 
   /* Surfaces */
@@ -45,8 +45,6 @@
   --color-fill-emphasis-ink: #fcfcfc;
   --color-fill-accent: #006ceb;
   --color-fill-accent-ink: #ffffff;
-  --color-fill-danger: #c0362c;          /* destructive buttons; text red is too light to carry white text in dark */
-  --color-fill-danger-ink: #ffffff;
   --color-focus: #006ceb;
 
   /* Chat */
@@ -155,11 +153,9 @@
   --color-text-secondary: #afafaf;   /* solid: alphas render brighter than their maths here; matched to Grok's glyphs */
   --color-text-tertiary: #ffffff5c;
   --color-text-accent: #3b8ef5;   /* thin text reads darker than a fill: a lighter blue so it looks like the #136dd2 buttons */
-  --color-text-danger: #ff6b5e;
   --color-text-success: #4cc79b;
   --color-waiting: #ff9f0a;
   --color-dot-success: #30d158;
-  --color-dot-danger: #ff453a;
   --color-dot-info: #0a84ff;
 
   --color-bg: #121212;            /* Grok's dark greys, measured: neutral, no blue */
@@ -175,8 +171,6 @@
   --color-fill-emphasis-ink: #1c1c1c;
   --color-fill-accent: #136dd2;
   --color-fill-accent-ink: #ffffff;
-  --color-fill-danger: #d93d30;
-  --color-fill-danger-ink: #ffffff;
   --color-focus: #136dd2;
 
   --color-bubble-user-sheen: #ecece8;

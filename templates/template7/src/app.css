@@ -109,7 +109,7 @@ html[data-resizing]:not([data-snap]) .app { transition: none; }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--color-text-tertiary); }
 .dot[data-status="idle"] { display: none; }
 .dot[data-status="running"] { background: var(--color-dot-success); }
-.dot[data-status="failed"] { background: var(--color-dot-danger); }
+.dot[data-status="failed"] { background: var(--color-danger); }
 /* Header states: Ready (steady green), Running task (green, blinking), Awaiting approval (amber, like its words; blue is for new items and buttons). */
 .dot[data-status="ready"] { background: var(--color-dot-success); }
 .dot[data-status="awaiting"] { background: var(--color-waiting); }
@@ -175,7 +175,7 @@ html[data-resizing]:not([data-snap]) .app { transition: none; }
   font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caption);
   color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.status-line[data-status="failed"] { color: var(--color-text-danger); }
+.status-line[data-status="failed"] { color: var(--color-danger); }
 .status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Only the toolbar line animates, so one status change never moves in several places at once. */
 html[data-ready] .toolbar .status-text {
@@ -200,9 +200,9 @@ html[data-ready] .details .routine-sub {
 .notice {
   display: flex; align-items: flex-start; gap: 10px;
   padding: 12px; border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-text-danger) 8%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
 }
-.notice > svg { color: var(--color-text-danger); flex: none; margin-top: 2px; }
+.notice > svg { color: var(--color-danger); flex: none; margin-top: 2px; }
 .notice p { flex: 1; }
 
 /* ---------- Sidebar ---------- */
@@ -290,7 +290,7 @@ html[data-ready] .count[data-on="true"] { @starting-style { opacity: 0; scale: 0
 .side-text .status-line { color: var(--color-sidebar-text-secondary); align-items: flex-start; }
 .side-text .status-line .dot { margin-top: 5px; }
 .side-text .status-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.side-text .status-line[data-status="failed"] { color: var(--color-text-danger); }
+.side-text .status-line[data-status="failed"] { color: var(--color-danger); }
 .side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Last message under the name: the status line's type, one line (line breaks fold into spaces). */
 .side-preview {
@@ -390,7 +390,7 @@ html[data-ready] .count[data-on="true"] { @starting-style { opacity: 0; scale: 0
   transition: --state var(--duration-medium) var(--ease-out);
 }
 .approval:is([data-state="sending"], [data-state="approved"]) { --state: var(--color-text-success); }
-.approval[data-state="failed"] { --state: var(--color-text-danger); }
+.approval[data-state="failed"] { --state: var(--color-danger); }
 .approval[data-state="denied"] { --state: var(--color-text-tertiary); }
 .approval::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -577,7 +577,7 @@ textarea::placeholder, input::placeholder { color: var(--color-text-secondary); 
 .activity-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .activity-row time { grid-column: 4; font-size: var(--text-caption); color: var(--color-text-secondary); }
 .tag { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--color-waiting); }
-[data-tone="danger"] { color: var(--color-text-danger); }
+[data-tone="danger"] { color: var(--color-danger); }
 [data-tone="success"] { color: var(--color-text-success); }
 [data-tone="muted"] { color: var(--color-text-secondary); }
 .empty { text-align: center; padding: 96px 24px; }
@@ -697,8 +697,8 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .start-body { display: grid; gap: 20px; padding: 0 24px 24px; }
 .start-body .section-intro { margin-top: -12px; }
 .start-body .welcome-grid { margin-top: 0; }
-.btn.danger { background: var(--color-fill-danger); color: var(--color-fill-danger-ink); }
-@media (hover: hover) { .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-fill-danger) 88%, #000); } }
+.btn.danger { background: var(--color-danger); color: var(--color-danger-ink); }
+@media (hover: hover) { .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 88%, #000); } }
 /* Delete confirmation: a small yes/no card, so it grows in quicker than the form sheets and from the center (it's a modal). */
 .sheet.confirm {
   width: min(340px, 100vw - 32px); padding: 24px 20px 20px;
@@ -732,10 +732,10 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .field textarea { padding: 8px 12px; resize: vertical; line-height: var(--leading-body-sm); }
 .field :is(input, .picker-trigger, textarea):focus-visible { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
 .field :is(input, .picker-trigger):disabled { opacity: 0.42; }
-.field [aria-invalid="true"], .field [aria-invalid="true"]:focus-visible { border-color: var(--color-text-danger); }
-.field [aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-text-danger) 24%, transparent); }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:focus-visible { border-color: var(--color-danger); }
+.field [aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 24%, transparent); }
 .field-error {
-  font-size: var(--text-caption); color: var(--color-text-danger);
+  font-size: var(--text-caption); color: var(--color-danger);
   transition: opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
   @starting-style { opacity: 0; transform: translateY(-2px); }
 }
@@ -921,7 +921,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .danger-zone {
   display: flex; align-items: center; gap: 16px; padding: 12px 14px;
   background: var(--color-surface); border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-danger) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-danger) 55%, transparent);
 }
 .danger-text { flex: 1; min-width: 0; display: grid; gap: 6px; } /* 6px title to text, as under the other section titles */
 .danger-text .section-intro { margin-top: 0; display: grid; gap: 6px; }
@@ -1103,7 +1103,7 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 .menu-item:focus { background: var(--color-fill-accent); color: var(--color-fill-accent-ink); }
 .menu-item:focus svg { color: inherit; }
 .menu-item[data-tone="danger"] svg { color: inherit; }
-.menu-item[data-tone="danger"]:focus { background: color-mix(in srgb, var(--color-text-danger) 14%, transparent); color: var(--color-text-danger); }
+.menu-item[data-tone="danger"]:focus { background: color-mix(in srgb, var(--color-danger) 8%, transparent); color: var(--color-danger); }
 .menu-item:disabled { color: var(--color-text-tertiary); }
 .menu-item:disabled svg { color: inherit; }
 .menu-hint { font-size: var(--text-caption); }
