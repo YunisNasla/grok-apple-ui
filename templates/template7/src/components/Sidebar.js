@@ -218,9 +218,6 @@ export function Sidebar({ agents, items, threads, rooms, view, theme, actions })
       ${pop.open && menu && html`<${ContextMenu} key=${menu.n} x=${menu.x} y=${menu.y} kb=${menu.kb} label=${menu.item.name}
         items=${menuItems(menu)} closing=${pop.closing} onClose=${closeMenu} />`}
       ${doomed && html`<${ConfirmDelete} name=${doomed.item.name}
-        art=${doomed.kind === 'room'
-          ? html`<${RoomMark} cls="huge" size=${24} />`
-          : html`<${Avatar} agent=${doomed.item} size=${48} />`}
         body=${doomed.kind === 'room'
           ? 'Its conversation goes away for everyone in it. You can\'t undo this.'
           : 'It stops running and leaves its rooms. You can\'t undo this.'}

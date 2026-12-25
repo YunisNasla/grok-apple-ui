@@ -709,8 +709,6 @@ dialog { padding: 0; border: 0; color: var(--color-text); }
 /* [open] only: an author display would override the browser's hidden state for a closed dialog. */
 .sheet.confirm[open] { display: grid; }
 .sheet.confirm[data-closing] { transition-duration: var(--duration-fast); }
-.confirm :is(.avatar, .side-icon) { margin-bottom: 6px; }
-.confirm .side-icon.huge { width: 48px; height: 48px; }
 .confirm h2 { font-size: var(--text-subhead); line-height: var(--leading-subhead); letter-spacing: var(--tracking-subhead); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .confirm p { color: var(--color-text-secondary); text-wrap: balance; }
 .confirm-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }

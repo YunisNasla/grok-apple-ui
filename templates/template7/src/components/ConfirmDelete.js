@@ -1,9 +1,9 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 
-// Asks before an agent or room is deleted. `art` is its avatar or icon. Same dialog and exit as AgentSheet (.sheet in app.css).
+// Asks before an agent or room is deleted. Same dialog and exit as AgentSheet (.sheet in app.css).
 // Cancel takes focus, so Enter or a stray click never deletes.
-export function ConfirmDelete({ name, art, body, onConfirm, onClose }) {
+export function ConfirmDelete({ name, body, onConfirm, onClose }) {
   const ref = useRef(null);
   const [closing, setClosing] = useState(false);
   const close = (after = onClose) => { if (closing) return; setClosing(true); setTimeout(after, 140); }; // 140ms = .sheet[data-closing]
@@ -15,7 +15,6 @@ export function ConfirmDelete({ name, art, body, onConfirm, onClose }) {
       data-closing=${closing || null}
       onCancel=${(e) => { e.preventDefault(); close(); }}
       onClick=${(e) => { if (e.target === ref.current) close(); }}>
-      ${art}
       <h2 id="confirm-title">Delete ${name}?</h2>
       <p id="confirm-desc">${body}</p>
       <div class="confirm-actions">

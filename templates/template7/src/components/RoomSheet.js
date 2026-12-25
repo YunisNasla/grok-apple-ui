@@ -1,6 +1,6 @@
 import { html } from 'htm/preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { Avatar, Icon, RoomMark } from '../ui.js';
+import { Avatar, Icon } from '../ui.js';
 import { MODELS } from '../data.js';
 import { Select } from './Picker.js';
 import { ConfirmDelete } from './ConfirmDelete.js';
@@ -110,7 +110,7 @@ export function RoomSheet({ room, rooms, agents, onSave, onDelete, onClose }) {
         </footer>
       </form>
     </dialog>
-    ${confirming && html`<${ConfirmDelete} name=${room.name} art=${html`<${RoomMark} cls="huge" size=${24} />`}
+    ${confirming && html`<${ConfirmDelete} name=${room.name}
       body="Its conversation goes away for everyone in it. You can't undo this."
       onConfirm=${() => { setConfirming(false); close(() => onDelete(room.id)); }}
       onClose=${() => { setConfirming(false); requestAnimationFrame(() => delRef.current?.focus()); }} />`}`;
